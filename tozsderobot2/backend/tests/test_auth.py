@@ -73,3 +73,21 @@ def test_mfa_enrollment(client, clock, app_db):
                     headers={"X-CSRF-Token": csrf})
     assert r.status_code == 200
     assert client.get("/api/auth/me").json()["mfa_verified"] is True
+
+
+def test_mfa_bruteforce_blocked_across_sessions(client, clock):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+    # Két párhuzamos, jelszóval belépett (MFA előtti) munkamenet
+    others = []
+    for _ in range(2):
+        c = TestClient(create_app())
+        r = c.post("/api/auth/login", json={"username": "tulaj", "password": OWNER_PW})
+        others.append((c, r.json()["csrf_token"]))
+    c1, csrf1 = others[0]
+    for _ in range(5):
+        c1.post("/api/auth/mfa/verify", json={"code": "000000"}, headers={"X-CSRF-Token": csrf1})
+    c2, csrf2 = others[1]
+    r = c2.post("/api/auth/mfa/verify", json={"code": clock.code()}, headers={"X-CSRF-Token": csrf2})
+    assert r.status_code == 429

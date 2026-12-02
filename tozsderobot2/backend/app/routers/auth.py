@@ -89,6 +89,10 @@ def mfa_verify(data: TotpIn, request: Request, response: Response, p: Principal 
                db: Session = Depends(get_db)):
     if p.session is None or not p.user.mfa_enabled:
         raise HTTPException(400, "Az MFA nincs beállítva.")
+    if p.user.locked_until and aware(p.user.locked_until) > utcnow():
+        p.session.revoked = True
+        db.commit()
+        raise HTTPException(429, "A fiók átmenetileg zárolva a sikertelen próbálkozások miatt.")
     step = verify_totp(decrypt(p.user.totp_secret_enc), data.code, p.user.last_totp_step)
     if step is None:
         p.user.failed_logins += 1
