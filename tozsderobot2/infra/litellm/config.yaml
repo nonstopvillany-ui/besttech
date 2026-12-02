@@ -1,0 +1,26 @@
+# LiteLLM AI API Gateway – egységes kulcskezelés, költségmérés, limitek, naplózás.
+# A modellneveket a 18/6. nyitott döntés (költségkeret) alapján kell véglegesíteni.
+model_list:
+  # A backend ezt az aliast hívja (TR_ANALYSIS_MODEL=openai-elemzo).
+  - model_name: openai-elemzo
+    litellm_params:
+      model: openai/gpt-4.1          # PONTOSÍTANDÓ: a kiválasztott OpenAI-modell
+      api_key: os.environ/OPENAI_API_KEY
+      rpm: 30
+  # A Claude Code-futtató konténerek az Anthropic API-t a LiteLLM-en át érik el (saját virtuális kulccsal).
+  - model_name: claude-*
+    litellm_params:
+      model: anthropic/*
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+litellm_settings:
+  drop_params: true
+  request_timeout: 300
+  num_retries: 2
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/LITELLM_DATABASE_URL
+  # Havi globális keret (USD) – a virtuális kulcsokon további, szolgáltatásonkénti keretek állíthatók.
+  max_budget: 150
+  budget_duration: 30d

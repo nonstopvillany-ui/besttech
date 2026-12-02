@@ -41,7 +41,9 @@ def clock(monkeypatch):
 @pytest.fixture
 def app_db(tmp_path):
     get_settings.cache_clear()
-    dbmod.init_engine(f"sqlite:///{tmp_path}/test.db")
+    # TR_TEST_DATABASE_URL megadásával valódi PostgreSQL-en is futtatható (CI).
+    dbmod.init_engine(os.environ.get("TR_TEST_DATABASE_URL") or f"sqlite:///{tmp_path}/test.db")
+    dbmod.Base.metadata.drop_all(dbmod.get_engine())
     dbmod.Base.metadata.create_all(dbmod.get_engine())
     s = dbmod.SessionLocal()
     s.add(User(username="tulaj", display_name="Tulajdonos", role=Role.OWNER,
