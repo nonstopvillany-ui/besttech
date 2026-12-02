@@ -35,7 +35,7 @@ export function TaskForm({ initial, submitLabel, onSubmit, onCancel }: {
             {RISKS.map(r => <option key={r} value={r}>{RISK_LABELS[r]}</option>)}
           </select>
         </Field>
-        <Field label="Alap ág"><input name="base_branch" value={t.base_branch} onChange={e => set('base_branch', e.target.value)} pattern="[A-Za-z0-9._/\-]+" /></Field>
+        <Field label="Alap ág"><input name="base_branch" value={t.base_branch} onChange={e => set('base_branch', e.target.value)} pattern="[A-Za-z0-9._\/\-]+" /></Field>
       </div>
       <Field label="Engedélyezett útvonalak (soronként egy)" hint="Pl. docs/** vagy backend/app/routers/**. Üresen hagyva a feladat legalább „Magas” kockázatú.">
         <textarea name="allowed_paths" rows={3} className="mono" value={paths} onChange={e => setPaths(e.target.value)} />

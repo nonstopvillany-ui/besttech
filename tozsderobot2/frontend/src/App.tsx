@@ -92,10 +92,10 @@ export default function App() {
       <header className="topbar">
         <button className="btn-icon menu-toggle" aria-label="Menü" onClick={() => setMenuOpen(o => !o)}>☰</button>
         <a href="#/attekintes" className="brand">TŐZSDEROBOT <span>2.0</span></a>
-        <span className="paper-badge" title="Az első kiadás kizárólag virtuális kereskedést engedélyez.">PAPER mód – valós kereskedés tiltva</span>
+        <span className="paper-badge" title="PAPER mód – valós kereskedés tiltva. Az első kiadás kizárólag virtuális kereskedést engedélyez."><span className="hide-sm">PAPER mód – valós kereskedés tiltva</span><span className="show-sm">PAPER – csak virtuális</span></span>
         <div className="topbar-right">
           <span className="user hide-sm">{me?.display_name || me?.username} · Tulajdonos</span>
-          <button className="btn btn-sm" onClick={logout}>Kijelentkezés</button>
+          <button className="btn btn-sm" onClick={logout} aria-label="Kijelentkezés" title="Kijelentkezés"><span className="hide-sm">Kijelentkezés</span><span className="show-sm">Kilépés</span></button>
         </div>
       </header>
       <aside className="sidebar">
