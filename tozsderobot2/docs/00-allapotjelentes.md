@@ -30,7 +30,7 @@ költségbecslés, Docker Compose, VM-alapbeállító, mentési és visszaállí
 | Ellenőrzés | Eredmény |
 |---|---|
 | Backend pytest (SQLite) | **32/32 sikeres** |
-| Backend pytest (PostgreSQL 16) | **32/32 sikeres** (előző futás: 31/31, azóta +1 teszt) |
+| Backend pytest (PostgreSQL 16) | **32/32 sikeres** |
 | Alembic-migráció (SQLite, PostgreSQL) | sikeres |
 | Ruff (lint) | hibamentes |
 | Frontend typecheck / vitest / build | sikeres / **13/13** / sikeres |
