@@ -28,6 +28,6 @@ export const HIANY = [
   ['Az erkélyajtó pontos helye', 'A kétszárnyú, 1800 × 2400 mm-es ajtó mérete ismert, a helye a fotóból mérve kb. ±10 cm.', 'Az ágy fejvégének falától 320 mm-re kezdődik.'],
   ['Falvastagság', 'Nincs megadva.', '100 mm, csak a látványhoz.'],
   ['Az ablak pontos helye', 'A 880 × 2400 mm-es, padlóig érő ablak mérete ismert, a faltól mért távolsága nem.', 'Az 1. és a 9. szekrény közti 1000 mm közepén, mindkét oldalon 60 mm-rel a szekrényektől.'],
-  ['Az ágy és az éjjeliszekrények szélessége', 'Az alaprajzon az ágy 1700 mm széles, a fotókon látható ágy (MALM 160 × 200) gyári szélessége 1760 mm.', 'A gyári méret, az ágy tengelye az alaprajz szerint; a két éjjeliszekrény 40 mm-rel kijjebb került.'],
+  ['Az ágy és az éjjeliszekrények szélessége', 'Az alaprajzon az ágy 1700 mm széles, a fotókon látható ágy (MALM 160 × 200) gyári szélessége 1760 mm.', 'A gyári méret. Az ágy és a két éjjeliszekrény kérésre kb. 100 mm-rel az erkélyajtó felé került az alaprajzhoz képest, így az ágy és a tolóajtó között kb. 460 mm marad.'],
   ['A tévé helye', 'Nincs méretezve, a fotóból mérve kb. ±10 cm pontosságú.', '965 × 560 mm (43 colos), közepe 1415 mm magasan, a fürdő felőli faltól 3200 mm-re.'],
 ];

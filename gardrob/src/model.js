@@ -217,8 +217,8 @@ export function ajto() {
   };
 }
 
-// Hálószobabútorok (nem gyártandók, csak a látványhoz). Az ágy tengelye az alaprajz szerint x = 3418.
-const AGYX = 3418;
+// Hálószobabútorok (nem gyártandók, csak a látványhoz). Az ágy tengelye az alaprajzon x = 3418, kérésre kb. 100 mm-rel az erkélyajtó felé tolva.
+const AGYX = 3418 + 100;
 export const HALO = {
   agy: { x0: AGYX - 880, x1: AGYX + 880, z1: 2090, fej: 1000, lab: 380, alj: 210 },                 // IKEA MALM magas, 160 × 200
   szekrenyek: [[AGYX - 1290, AGYX - 890], [AGYX + 890, AGYX + 1290]], sz: { m: 480, y: 550 },   // IKEA MALM 2 fiókos, 400 × 480 × 550
