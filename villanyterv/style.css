@@ -88,6 +88,7 @@ thead th{font-weight:650}
 #eszkozok h3{font-size:14px;font-weight:600;color:var(--halk);margin:12px 8px 2px}
 #ter{width:100%;height:100%;display:block;touch-action:none}
 #lista{position:absolute;inset:0;overflow:auto;padding:clamp(16px,3vw,32px)}#lista>*{max-width:720px}
+#lista>.gombok{margin:0 0 20px}#lista>table{margin-bottom:22px}#lista td:last-child,#lista th:last-child{width:4.5em}
 #lista h2{margin:28px 0 8px}#lista h2:first-child{margin-top:0}
 #lista ol{margin:0 0 14px;padding-left:24px}#lista li{padding:4px 0}#lista li span,.falista span,#papir li span{display:block;color:var(--halk)}
 .falcim{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--vonal);padding:8px 0 4px}
