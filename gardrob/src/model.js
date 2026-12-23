@@ -95,7 +95,8 @@ export function testek() {
   doboz('lap', x0, x1, 0, BUTOR_Y, 0, z0, { nev: 'Közös hátlap a 6–9. mögött', elem: 'hatfal' });
   doboz('lap', x0, x1, y, BUTOR_Y - V, z0, z1, { nev: 'Átjáró fölötti lap', elem: 'athidalo' });
   doboz('lap', x0, x1, BUTOR_Y - V, BUTOR_Y, z0, H5, { nev: 'Átjáró fölötti lap', elem: 'athidalo' }); // kivágás az 5. tetőlapjának
-  doboz('lap', 0, V, 0, BUTOR_Y, Z - 100, Z, { nev: 'Élére állított takarólap', elem: 'takaro' });
+  const e2 = Z - SZEKRENYEK[1].d;                              // a 2. korpusz elejének síkja: a takarólap ezzel egy síkban áll
+  doboz('lap', 0, V, 0, BUTOR_Y, e2, e2 + 100, { nev: 'Élére állított takarólap', elem: 'takaro' });
   return T;
 }
 

@@ -7,7 +7,6 @@ export const ELLENTMONDAS = [
   ['Oldalnézetek eleje', 'Az oldalnézetek elöl és hátul is mutatnak egy 18 mm-es lapot, az elölnézet viszont nyitott, látható polcokkal.', 'Elöl nyitott, hátul 18 mm-es hátlap; a polcok 18 mm-rel beljebb kezdődnek az elülső élnél.'],
   ['Hátlap a 6–9. szekrénynél', 'Az alaprajz a korpuszok mögött külön 18 mm-es lapot jelöl, az oldalnézet a 400 mm-en belül is mutat hátlapot. A kettő együtt 36 mm.', 'Mindkettő szerepel.'],
   ['Az 5. szekrény tetőlapja és az átjáró lapja', 'A 150 mm-es túlnyúlás ugyanoda esik, ahol az átjáró fölötti lap vége van (150 × 18 × 18 mm).', 'Az átjáró lapja kapott kivágást, a tetőlap ép.'],
-  ['Élére állított takarólap', 'Az alaprajz a 2. szekrény melletti 18 mm-es hézag hátsó sarkába rajzolja, ott elölről nem takar.', 'A rajzolt helyen, 18 × 100 mm alapterülettel.'],
   ['40 cm-es felirat az alaprajzon', 'A 6–9. fölötti „40” méretvonal valójában 418 mm-t fog át, vagyis a 18 mm-es lapot is. A 2068 mm-es összeg így jön ki.', '400 mm korpusz + 18 mm lap.'],
   ['Levágott méretfelirat', 'A nyitott lift rajzán a „~188” felirat vége lemaradt a lapról.', 'A rajzból mérve 1879 mm, ami kerekítve 1880.'],
 ];
