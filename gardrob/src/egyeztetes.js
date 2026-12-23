@@ -24,7 +24,7 @@ export const HIANY = [
   ['Polcmélység az 1–2. szekrényben', 'Az oldalnézet nem mutat polcot.', '614 mm, a 3–9. szekrény logikája szerint.'],
   ['Lábazat takarása', 'A rajz 40 mm-es lábakat mutat, takarólécet nem.', 'Csak a 100 mm magas lábak.'],
   ['Függöny az 1. és a 9. szekrény mögött', 'A 70 mm-es hézag a függönynek kell. A sín és a függöny hulláma együtt ennél nem lehet mélyebb.', 'Nyitott hézag, benne 58 mm mély sín és áttetsző függöny.'],
-  ['Fürdőajtó és bejárat magassága', 'Csak a 960 mm-es szélesség adott.', '2100 mm. A fürdőajtó savmart üveg, a hálószoba ajtaja Fehér Gladstone tölgy, mint a tolóajtó. Mindkettő csukva.'],
+  ['Fürdőajtó és bejárat magassága', 'Csak a 960 mm-es szélesség adott.', '2100 mm. A fürdőajtó savmart üveg Fehér Gladstone tölgy tokkal, a hálószoba ajtaja Fehér Gladstone tölgy, mint a tolóajtó. Mindkettő csukva.'],
   ['Az erkélyajtó pontos helye', 'A kétszárnyú, 1800 × 2400 mm-es ajtó mérete ismert, a helye a fotóból mérve kb. ±10 cm.', 'Az ágy fejvégének falától 320 mm-re kezdődik.'],
   ['Falvastagság', 'Nincs megadva.', '100 mm, csak a látványhoz.'],
   ['Az ablak pontos helye', 'A 880 × 2400 mm-es, padlóig érő ablak mérete ismert, a faltól mért távolsága nem.', 'Az 1. és a 9. szekrény közti 1000 mm közepén, mindkét oldalon 60 mm-rel a szekrényektől.'],
