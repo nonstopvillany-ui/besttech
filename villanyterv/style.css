@@ -111,6 +111,7 @@ select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px s
 .kesz.ki>rect:first-child{stroke:#1f49d6;stroke-width:22}
 .tn{font-size:62px;font-weight:600;fill:#6b655c}.tf{font-weight:750;fill:#26231f}svg .tk{font-size:58px;font-weight:600;fill:#4b463f}.tnev{font-size:56px;font-weight:500;fill:#26231f;text-anchor:end!important}
 .tcim{font-size:16px;margin:6px 0 0}.tlista button{display:grid;grid-template-columns:40px auto minmax(0,1fr);gap:8px;width:100%;text-align:left;justify-content:start;border:0;border-top:1px solid var(--vonal);border-radius:0;padding:8px 4px;align-items:baseline}.tlista .ki button{background:var(--jel-h)}.halk{color:var(--halk)}
+.hibasor{display:grid;gap:8px;justify-items:start}
 .korsor{display:grid;grid-template-columns:minmax(0,1fr) 74px 88px;gap:6px;align-items:center}.korsor button{padding:2px;font-size:14px;flex-direction:column;line-height:1.1}.korsor small{color:var(--halk);font-size:12px}.korsor [aria-pressed=true]{background:#0c3bd0;border-color:#0c3bd0;color:#fff;font-weight:600}.szeg button{padding:0 4px}
 #jelszo{width:min(100%,320px)}
 .lepes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.lepes button{font-size:22px;padding:0}
