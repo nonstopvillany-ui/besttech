@@ -12,11 +12,12 @@
 <body>
 <section id="kezdo">
   <div class="fej"><h1>Villanyterv</h1><a class="gomb" href="../">Főoldal</a></div>
-  <p id="bevezeto">Nyiss meg egy alaprajzot, és tedd rá a kapcsolókat, dugaljakat, dobozokat és lámpákat. A fali nézet magától beméreteződik. A terv ezen az eszközön marad, az oldal nem tölti fel sehova.</p>
+  <p id="bevezeto">Nyiss meg egy alaprajzot, és tedd rá a kapcsolókat, dugaljakat, dobozokat és lámpákat. A fali nézet magától beméreteződik. A terv ezen az eszközön mentődik, és ha beállítod, a saját Drive-odra is.</p>
   <form id="jelszo" class="urlap" hidden><label>Jelszó<input type="password" autocomplete="off" required></label><button class="fo">Terv megnyitása</button></form>
   <label class="gomb fo" id="nyitGomb">Alaprajz vagy mentett terv megnyitása<input id="fajl" type="file" accept=".pdf,.json,.villanyterv,application/pdf,application/json,image/*"></label>
   <p id="kezdohiba" class="hiba" role="alert"></p>
   <div id="tervek" hidden><h2>Terveim ezen az eszközön</h2><ul id="tervlista"></ul></div>
+  <div id="drivetervek" hidden><h2>Terveim a Drive-on</h2><ul id="drivelista"></ul></div>
 </section>
 
 <section id="szerk" hidden>
@@ -25,7 +26,7 @@
     <button id="bezar">Tervek</button>
     <input id="nev" aria-label="A terv neve" maxlength="80">
     <nav id="nezetek" aria-label="Nézet"><button data-n="alap">Alaprajz</button><button data-n="fal">Falak</button><button data-n="3d">3D</button><button data-n="tabla">Elosztó</button><button data-n="lista">Lista</button></nav>
-    <span class="gombok"><button id="vissza" disabled>Visszavonás</button><button id="mentes">Mentés fájlba</button><button id="pdf">PDF</button><button id="nyomtat">Nyomtatás</button><button id="nezo" class="fo">Nézőmód</button><button id="oszt" class="fo">Link a kollégának</button></span>
+    <span class="gombok"><button id="vissza" disabled>Visszavonás</button><button id="drive">Drive</button><button id="mentes">Mentés fájlba</button><button id="pdf">PDF</button><button id="nyomtat">Nyomtatás</button><button id="nezo" class="fo">Nézőmód</button><button id="oszt" class="fo">Link a kollégának</button></span>
     <button id="szerkeszt" class="fo" hidden>Vissza a szerkesztéshez</button>
   </header>
   <main>

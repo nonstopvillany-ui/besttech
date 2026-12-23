@@ -26,4 +26,6 @@ Az elosztótábla készülékei a `villanyterv/tabla.js`-ben vannak.
 
 A tervek a böngészőben maradnak. A kollégának küldött link (`#k=…`) a tervet a megadott jelszóval titkosítva tartalmazza, az eredeti alaprajz képe nélkül, és csak megnézhető. Ügyfél terve ne kerüljön ebbe a nyilvános tárolóba.
 
+A tervek a „21 Villanyterv” nevű Drive-mappákba is menthetők (`villanyterv/drive.js`). A Drive gomb egy Apps Script kódot ad, amelyet a felhasználó a saját Google-fiókjában tesz közzé webalkalmazásként. A cím és a véletlen kulcs csak a böngészőben van, ebbe a tárolóba nem kerülhet.
+
 A `data-sajat` jelű kártya (villanyterv) vendégnek nem osztható meg a Beállításokban.

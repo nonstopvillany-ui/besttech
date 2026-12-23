@@ -1,7 +1,8 @@
-// Villanyterv: szerelvények alaprajzon, beméretezett fali nézettel. Nincs feltöltés: a tervek IndexedDB-ben, a megosztott terv magában a linkben (a # után) van.
+// Villanyterv: szerelvények alaprajzon, beméretezett fali nézettel. A tervek IndexedDB-ben, kérésre a Drive-on is (drive.js), a megosztott terv magában a linkben (a # után) van.
 import { GYARI, ALAP, ALAPNEV, OSZTAS, RAJZ } from './kat.js';
 import { terulet, rendez, falak, pont, vetit, bent, nyilasok, falon, falE, szobaE, kozelFal, sugarak } from './geo.js';
 import { ARAM, KESZ, FAJTA, ujTabla, foglalt, jeloles, sorszamok, MW, meret as tMeret, helye, ervenyesTabla, rajzTabla } from './tabla.js';
+import * as D from './drive.js';
 const $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
 const h = (n, o = {}, ...gy) => { const e = Object.assign(document.createElement(n), o); e.append(...gy.filter(g => g != null)); return e; };
 const sv = (n, o = {}, ...gy) => { const e = document.createElementNS(NS, n); for (const k in o) if (o[k] != null) e.setAttribute(k, o[k]); e.append(...gy); return e; };
@@ -23,7 +24,7 @@ const kepElo = async t => {
   return { ...m, kepNincs: true, kepRegi: q };
 };
 const tarol = async t => { const { kep, kepRegi, ...m } = t, o = { ...m, ido: Date.now() }, a = kep && bajtok.get(kep); if (a) return tar('readwrite', s => s.put({ ...o, kepAdat: a, kepTip: kep.type })); if (!kep && !kepRegi) return tar('readwrite', s => s.put(o)); try { return await tar('readwrite', s => s.put({ ...o, kep: kep || kepRegi })); } catch { return tar('readwrite', s => s.put({ ...o, kepNincs: true })); } };
-const ment = () => { if (nezo) return; clearTimeout(ido); const t = T; idoT = t; ido = setTimeout(() => { idoT = null; tarol(t).catch(() => sugo('A mentés nem sikerült ezen az eszközön. Használd a Mentés fájlba gombot.')); }, 400); };
+const ment = () => { if (nezo) return; if (T.drive) { T.drive.var = (T.drive.var || 0) + 1; driveKesobb(T); } clearTimeout(ido); const t = T; idoT = t; ido = setTimeout(() => { idoT = null; tarol(t).catch(() => sugo('A mentés nem sikerült ezen az eszközön. Használd a Mentés fájlba gombot.')); }, 400); };
 const katalogus = () => { K = { ...GYARI }; for (const s of T.sajat) K[s.id] = { n: s.n, r: s.r, cs: s.cs, a: 'sajat', mag: s.mag, k: s.cs === 'Egyéb' ? 0 : 1, b: 1 }; };
 const valtozott = () => { const p = pillanat(); if (p === utolso) return; elozmeny.push(utolso); if (elozmeny.length > 100) elozmeny.shift(); utolso = p; ment(); $('#vissza').disabled = false; };
 const vissza = () => { if (!elozmeny.length) return; kot = null; utolso = elozmeny.pop(); [T.szobak, T.nyil, T.elemek, T.mmpx, T.nev, T.B, T.sajat, T.tabla] = JSON.parse(utolso); $('#nev').value = T.nev; $('#vissza').disabled = !elozmeny.length; ki = null; katalogus(); paletta(); hatter(); ment(); frissit(); };
@@ -357,7 +358,8 @@ const alapok = () => { try { const [b, s] = JSON.parse(localStorage.getItem('vil
 const megnyit = t => { T = t; elozo = null; $('#szerkeszt').hidden = true; T.B = { ...ALAP, ...T.B }; T.sajat ||= []; T.tabla ||= ujTabla(); for (const o of T.tabla.sor.flat()) o.id ||= uj(); katalogus(); mod = 'alap'; ki = null; kot = null; lapNyit = null; elozmeny = []; $('#vissza').disabled = true; if (kepUrl) URL.revokeObjectURL(kepUrl); kepUrl = T.kep ? URL.createObjectURL(T.kep) : null; hatterBe = !!T.kep; utolso = pillanat(); $('#nev').value = T.nev; $('#nev').readOnly = nezo; document.title = T.nev; $('#nezetek [data-n=tabla]').hidden = nezo && !T.tabla.sor.flat().length; $('#kezdo').hidden = true; $('#szerk').hidden = false; $('#szerk').classList.toggle('nezo', nezo); paletta(); eszkozre(null); sugo(''); frissit(); teljes(); };
 const lista = async () => {
   let L = []; try { L = await tar('readonly', s => s.getAll()); } catch { $('#kezdohiba').textContent = 'Ebben a böngészőben nem menthetők a tervek. A Mentés fájlba gomb így is működik.'; } L.sort((a, b) => b.ido - a.ido); $('#tervek').hidden = !L.length;
-  $('#tervlista').replaceChildren(...L.map(t => h('li', {}, h('span', {}, h('strong', { textContent: t.nev }), bek(`${t.elemek.length} szerelvény · ${new Date(t.ido).toLocaleString('hu-HU', { dateStyle: 'medium', timeStyle: 'short' })}`)), gombok(gomb('Megnyitás', async () => megnyit(await kepElo(t))), gomb('Törlés', async () => { if (confirm(`Törlöd ezt a tervet erről az eszközről: ${t.nev}?`)) { await tar('readwrite', s => s.delete(t.id)); lista(); } })))));
+  $('#tervlista').replaceChildren(...L.map(t => h('li', {}, h('span', {}, h('strong', { textContent: t.nev }), bek(`${t.drive ? 'Drive-on is · ' : ''}${t.elemek.length} szerelvény · ${new Date(t.ido).toLocaleString('hu-HU', { dateStyle: 'medium', timeStyle: 'short' })}`)), gombok(gomb('Megnyitás', async () => { megnyit(await kepElo(t)); driveNyitva(T); }), gomb('Törlés', async () => { if (confirm(`Törlöd ezt a tervet erről az eszközről: ${t.nev}?`)) { await tar('readwrite', s => s.delete(t.id)); lista(); } })))));
+  driveLista(L);
 };
 const ujTerv = (nev, o) => ({ id: uj(), nev, szobak: [], nyil: [], elemek: [], ...alapok(), ...o });
 const kepbol = (kep, nev, mmpx) => new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(kep); i.onload = () => { URL.revokeObjectURL(u); ok(ujTerv(nev, { kep, w: i.naturalWidth, h: i.naturalHeight, mmpx: mmpx || 10000 / i.naturalWidth })); }; i.onerror = no; i.src = u; });
@@ -368,7 +370,8 @@ const pdfbol = async (f, nev) => {
   await o.render({ canvas: c, viewport: v, background: '#fff' }).promise; const t = await kepbol(await new Promise(r => c.toBlob(r, 'image/png')), nev, 25.4 / 72 * lep / sc); t.lep = M ? `A PDF szerint 1:${lep} a méretarány. A Kivágás eszközzel levághatod a felesleges részt.` : 'A PDF-ben nem találtam méretarányt, 1:100-zal számolok. Állítsd be a Méretarány eszközzel.'; return t;
 };
 const jsonE = f => /\.json$/i.test(f.name) || f.type === 'application/json', nevE2 = f => f.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ');
-const fajlbol = async f => { if (!jsonE(f)) return (/\.pdf$/i.test(f.name) || f.type === 'application/pdf' ? pdfbol : kepbol)(f, nevE2(f)); const t = JSON.parse(await f.text()); if (!ervenyes(t)) throw new Error('hibás terv'); if (t.kep) { if (!String(t.kep).startsWith('data:image/')) throw new Error('hibás kép'); t.kep = await (await fetch(t.kep)).blob(); } t.id ||= uj(); return t; };
+const fajlbol = async f => { if (!jsonE(f)) return (/\.pdf$/i.test(f.name) || f.type === 'application/pdf' ? pdfbol : kepbol)(f, nevE2(f)); return szovegbol(await f.text()); };
+const szovegbol = async x => { const t = JSON.parse(x); delete t.drive; if (!ervenyes(t)) throw new Error('hibás terv'); if (t.kep) { if (!String(t.kep).startsWith('data:image/')) throw new Error('hibás kép'); t.kep = await (await fetch(t.kep)).blob(); } t.id ||= uj(); return t; };
 // elveszett háttérkép pótlása: csak a kép cserélődik, a terv elemei maradnak
 const kepPotlas = async f => { try { const t = await fajlbol(f), e = t && await kepElo(t); if (!t) return; if (!e.kep) return sugo('Ebben a fájlban nincs alaprajz.'); if (Math.abs(e.w / e.h / (T.w / T.h) - 1) > .01) return sugo('Ez nem ugyanaz az alaprajz: mások az arányai. A tervhez használt, ugyanúgy kivágott képet válaszd.'); T.mmpx *= T.w / e.w; T.w = e.w; T.h = e.h; T.kep = e.kep; delete T.kepNincs; delete T.kepRegi; if (kepUrl) URL.revokeObjectURL(kepUrl); kepUrl = URL.createObjectURL(T.kep); hatterBe = true; ment(); frissit(); teljes(); sugo('Az alaprajz visszakerült.'); } catch (x) { console.error(x); sugo('Ezt a fájlt nem sikerült megnyitni.'); } };
 const kivag = async () => {
@@ -376,16 +379,20 @@ const kivag = async () => {
   const i = new Image(); i.src = kepUrl; await i.decode(); const c = h('canvas', { width: w, height: m }); c.getContext('2d').drawImage(i, -x0, -y0); const kep = await new Promise(q => c.toBlob(q, 'image/png')), dx = x0 * k, dy = y0 * k, tol = o => ({ ...o, x: o.x - dx, y: o.y - dy });
   megnyit(await kepElo({ ...T, kep, w, h: m, szobak: T.szobak.map(s => ({ ...s, p: s.p.map(q => [q[0] - dx, q[1] - dy]) })), elemek: T.elemek.map(tol), nyil: T.nyil.map(tol) })); ment();
 };
+// ha már van ilyen azonosítójú terv az eszközön, a megnyitott fájl külön tervként kerül mellé
+const ujAzon = async t => { try { if (await tar('readonly', s => s.get(t.id))) t.id = uj(); } catch { /* nincs adatbázis */ } };
 $('#fajl').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; const hb = $('#kezdohiba'), g = $('#nyitGomb').firstChild, js = jsonE(f); hb.textContent = ''; const regi = g.textContent; g.textContent = 'Megnyitás…';
-  try { const t = await fajlbol(f); if (t) { const u = t.lep || (js ? '' : 'Képnél állítsd be a méretarányt a Méretarány eszközzel.'); delete t.lep; megnyit(await kepElo(t)); ment(); sugo(u); } } catch (x) { console.error(x); hb.textContent = 'Ezt a fájlt nem sikerült megnyitni. PDF, kép vagy innen mentett terv nyitható meg.'; }
+  try { const t = await fajlbol(f); if (t) { if (js) await ujAzon(t); const u = t.lep || (js ? '' : 'Képnél állítsd be a méretarányt a Méretarány eszközzel.'); delete t.lep; megnyit(await kepElo(t)); ment(); sugo(u); } } catch (x) { console.error(x); hb.textContent = 'Ezt a fájlt nem sikerült megnyitni. PDF, kép vagy innen mentett terv nyitható meg.'; }
   g.textContent = regi;
 };
 $('#nev').onchange = e => { T.nev = e.target.value.trim() || 'Villanyterv'; e.target.value = T.nev; valtozott(); };
 $('#vissza').onclick = vissza;
-$('#bezar').onclick = async () => { clearTimeout(ido); try { await tarol(T); } catch {} T = null; document.title = 'Villanyterv'; $('#szerk').hidden = true; $('#kezdo').hidden = false; lista(); };
+$('#bezar').onclick = async () => { clearTimeout(ido); try { await tarol(T); } catch {} if (T.drive?.var) driveMost(T); T = null; driveJel(); document.title = 'Villanyterv'; $('#szerk').hidden = true; $('#kezdo').hidden = false; lista(); };
 addEventListener('pagehide', () => { if (idoT) tarol(idoT).catch(() => {}); });
-$('#mentes').onclick = async () => { await oldalsavra(); const kep = T.kep && await new Promise(r => { const o = new FileReader(); o.onload = () => r(o.result); o.readAsDataURL(T.kep); }); mentPanel(new File([JSON.stringify({ ...T, kep: kep || undefined, kepRegi: undefined })], fajlNev('.json'), { type: 'application/json' }), 'A terv fájlja kész'); };
+const adatUrl = b => new Promise((r, no) => { const o = new FileReader(); o.onload = () => r(o.result); o.onerror = () => no(o.error); o.readAsDataURL(b); });
+const szoveg = async t => { const kep = t.kep ? await adatUrl(t.kep) : undefined; return JSON.stringify({ ...t, kep, kepRegi: undefined, drive: undefined, ido: undefined }); };
+$('#mentes').onclick = async () => { await oldalsavra(); mentPanel(new File([await szoveg(T)], fajlNev('.json'), { type: 'application/json' }), 'A terv fájlja kész'); };
 /* ---------- PDF: minden lap egy A4 fekvő SVG (0,1 mm egységben), ezt használja a nyomtatás és a PDF is ---------- */
 const PW = 2970, PH = 2100, mero = document.createElement('canvas').getContext('2d');
 const tordel = (t, w, fs, v) => { mero.font = `${v} ${fs}px system-ui`; const L = ['']; for (const s of t.split(' ')) { const p = (L.at(-1) + ' ' + s).trim(); if (mero.measureText(p).width * 1.04 > w && L.at(-1)) L.push(s); else L[L.length - 1] = p; } return L; };
@@ -420,12 +427,53 @@ const pdfKesz = async () => {                               // kézzel összerak
   kepek.forEach((j, i) => { const a = 3 + i * 3, s = `q ${w} 0 0 ${m} 0 0 cm /I Do Q`; obj(a, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${m}]/Resources<</XObject<</I ${a + 2} 0 R>>>>/Contents ${a + 1} 0 R>>`); obj(a + 1, `<</Length ${s.length}>>stream\n${s}\nendstream`); obj(a + 2, `<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n`, j, '\nendstream'); });
   const x = n, db2 = 3 + N * 3; ki2(`xref\n0 ${db2}\n0000000000 65535 f \n${hol.slice(1).map(v => String(v).padStart(10, '0') + ' 00000 n \n').join('')}trailer<</Size ${db2}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`); return new Blob(B, { type: 'application/pdf' });
 };
-const fajlNev = v => T.nev.replace(/[\\/:*?"<>|]/g, '') + (/villanyterv/i.test(T.nev) ? '' : ' villanyterv') + v;
+const fajlNev = (v, t = T) => t.nev.replace(/[\\/:*?"<>|]/g, '') + (/villanyterv/i.test(t.nev) ? '' : ' villanyterv') + v;
 const letolt = f => { const u = URL.createObjectURL(f); h('a', { href: u, download: f.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 10000); };
 const mentPanel = (f, c) => { const megoszt = navigator.canShare?.({ files: [f] }); lapNyit = 'link'; $('#panel').replaceChildren(gomb('Vissza', () => { lapNyit = null; panel(); }), cim(c), bek(f.name), megoszt ? gomb('Mentés a Drive-ra vagy küldés', () => navigator.share({ files: [f] }).catch(() => {}), 1) : null, gomb(megoszt ? 'Letöltés erre az eszközre' : 'Letöltés', () => letolt(f), !megoszt), bek(megoszt ? 'Az első gombnál válaszd a Drive-ot, majd a munka 21 Villanyterv mappáját.' : 'Letöltés után a fájlt a munka 21 Villanyterv mappájába tedd.')); };
 const oldalsavra = async () => { if (mod === '3d' || mod === 'lista') await valt('alap'); };
-$('#pdf').onclick = async () => { await oldalsavra(); lapNyit = 'link'; $('#panel').replaceChildren(cim('PDF készül…')); await new Promise(r => setTimeout(r, 30)); try { mentPanel(new File([await pdfKesz()], fajlNev('.pdf'), { type: 'application/pdf' }), 'PDF kész'); } catch (x) { console.error(x); lapNyit = null; panel(); sugo('A PDF nem készült el. Próbáld a Nyomtatás gombot.'); } };
+$('#pdf').onclick = async () => { await oldalsavra(); lapNyit = 'link'; $('#panel').replaceChildren(cim('PDF készül…')); await new Promise(r => setTimeout(r, 30)); try { mentPanel(pdfUt = new File([await pdfKesz()], fajlNev('.pdf'), { type: 'application/pdf' }), 'PDF kész'); await drivePdf(); } catch (x) { console.error(x); lapNyit = null; panel(); sugo('A PDF nem készült el. Próbáld a Nyomtatás gombot.'); } };
 $('#nyomtat').onclick = async () => { $('#papir').replaceChildren(...oldalak()); if (T.kep && hatterBe) { const q = new Image(); q.src = kepUrl; await q.decode().catch(() => {}); } print(); };
+/* ---------- Drive ---------- */
+let pdfUt = null, driveIdo = null, driveMegy = null, driveHiba = '';
+const DH = { cim: 'Ez nem a jó cím. A /exec végű címet másold be.', valasz: 'A Google nem adott hozzáférést. Nézd meg, hogy a „Hozzáférés” Bárki legyen.', kulcs: 'A kód nem ehhez az oldalhoz való. Másold ki újra a kódot, és készíts új üzembe helyezést.' }, dHiba = x => DH[x.message] || (/fetch|network|load failed/i.test(x.message) ? 'Nem érem el a Drive-ot. Van internet?' : /fajl|mappa/.test(x.message) ? 'Nem találom a mappát vagy a fájlt a Drive-on.' : 'A Drive hibát jelzett.');
+const driveJel = () => { const d = T?.drive, b = $('#drive'); b.textContent = !d ? 'Drive' : driveMegy === T ? 'Drive: mentés…' : driveHiba ? 'Drive: nincs mentve' : d.var ? 'Drive: vár' : 'Drive: mentve'; b.classList.toggle('hiba', !!d && !!driveHiba); };
+const driveKesobb = t => { clearTimeout(driveIdo); driveIdo = setTimeout(() => driveMost(t), 3000); driveJel(); };
+const driveMost = async (t, felul) => {
+  clearTimeout(driveIdo); if (!t?.drive || !D.be()) return false; while (driveMegy) { const m = driveMegy; await m.driveIgeret; if (driveMegy === m) driveMegy = null; }
+  const d = t.drive, n = d.var || 0; let kesz2; Object.defineProperty(t, 'driveIgeret', { value: new Promise(q => { kesz2 = q; }), configurable: true }); driveMegy = t; driveJel();
+  try {
+    if (t.kepNincs && !t.kep) { driveHiba = 'Az alaprajz képe hiányzik, ezért nem írom felül a Drive-on lévő tervet. Előbb töltsd vissza a képet.'; return false; }
+    const v = await D.hiv('ment', { mappa: d.mappa, id: d.id, v: d.v, nev: fajlNev('.json', t), adat: await szoveg(t), felul: !!felul });
+    if (v.utkozes) { driveHiba = 'A Drive-on másik változat van ebből a tervből.'; d.masik = v.id; if (T === t) utkozes(t); return false; }
+    d.id = v.id; d.v = v.v; delete d.masik; driveHiba = ''; if ((d.var || 0) === n) d.var = 0; else driveKesobb(t); return true;
+  } catch (x) { console.warn(x); driveHiba = dHiba(x); return false; } finally { driveMegy = null; kesz2(); tarol(t).catch(() => {}); driveJel(); }
+};
+const driveHoz = async (id, helyi) => { const v = await D.hiv('nyit', { id }), t = await szovegbol(v.adat); if (helyi) t.id = helyi; else await ujAzon(t); t.drive = { mappa: v.mappa, nev: v.mappaNev, id, v: v.v, var: 0 }; driveHiba = ''; megnyit(await kepElo(t)); await tarol(T); driveJel(); };
+const lapra = async (...g) => { await oldalsavra(); kot = null; lapNyit = 'link'; $('#panel').hidden = false; $('#panel').replaceChildren(gomb('Vissza', () => { lapNyit = null; panel(); }), ...g.filter(Boolean)); };
+const utkozes = t => lapra(cim('Két változat van'), bek('A Drive-on másik változat van ebből a tervből, talán egy másik eszközről mentve. Melyik maradjon?'), h('div', { className: 'urlap' }, gomb('Az itteni maradjon', async () => { t.drive.id = t.drive.masik; if (await driveMost(t, true)) drivePanel(); }, 1), gomb('A Drive-on lévő maradjon', () => driveHoz(t.drive.masik, t.id).catch(x => sugo(dHiba(x))))), bek('Az itteni választásakor a Drive a felülírt változatot egy ideig megőrzi a fájl verzióelőzményeiben.'));
+// megnyitáskor: ami itt várt, felmegy; ha a Drive-on frissebb van, az jön le
+const driveNyitva = async t => { driveHiba = ''; driveJel(); if (!t.drive || !D.be()) return; if (t.drive.var || !t.drive.id) return driveMost(t); try { const v = await D.hiv('allapot', { id: t.drive.id }); if (v.v !== t.drive.v && T === t) { if (t.drive.var) return driveMost(t); await driveHoz(t.drive.id, t.id); sugo('A Drive-ról a frissebb változatot nyitottam meg.'); } } catch (x) { driveHiba = dHiba(x); driveJel(); } };
+const drivePdf = async () => { if (!T.drive || !D.be()) return; const p = bek('Mentés a Drive-ra…'); $('#panel').append(p); try { await D.hiv('pdf', { mappa: T.drive.mappa, nev: pdfUt.name, b64: (await adatUrl(pdfUt)).split(',')[1] }); p.textContent = `A PDF a Drive-ra is felkerült: ${T.drive.nev}`; } catch (x) { p.textContent = x.message === 'foglalt' ? 'A Drive-on már van ilyen nevű PDF, amit nem ez a program készített, ezért nem írtam felül.' : dHiba(x); } };
+const masol = async (b, s) => { try { await navigator.clipboard.writeText(s); b.textContent = 'Másolva'; } catch { const x = h('textarea', { value: s, readOnly: true, rows: 6 }); b.after(x); x.select(); } };
+const drivePanel = async () => {
+  if (!D.be()) {
+    const i = h('input', { placeholder: 'https://script.google.com/…/exec', autocomplete: 'off', required: true }), p = h('p', { className: 'hiba' }), kb = gomb('Kód másolása', () => masol(kb, D.kod()), 1), g = h('button', { className: 'fo', textContent: 'Bekapcsolás' }), l = (...x) => h('li', {}, ...x);
+    return lapra(cim('Mentés a Drive-ra'), bek('Egyszer kell beállítani, gépen a legkönnyebb. Utána nem kér újra belépést.'), h('ol', { className: 'lepesek' }, l('Másold ki ezt a kódot.', kb), l(h('a', { href: 'https://script.google.com/create', target: '_blank', rel: 'noopener', textContent: 'Nyisd meg a Google Apps Scriptet' }), ' azzal a fiókkal, amelyiknél a munkák vannak. Töröld, ami ott van, illeszd be a kódot, és mentsd el.'), l('Jobb fent: Üzembe helyezés, Új üzembe helyezés. A fogaskeréknél válaszd: Webalkalmazás.'), l('Végrehajtás: a saját nevedben. Hozzáférés: Bárki. A kódban lévő hosszú kulcs nélkül más nem tudja használni.'), l('Üzembe helyezés, majd engedélyezd a hozzáférést.'), l('Másold ide a webalkalmazás címét.')), h('form', { className: 'urlap', onsubmit: async v => { v.preventDefault(); g.disabled = true; p.textContent = ''; try { await D.bekapcsol(i.value); drivePanel(); } catch (x) { p.textContent = dHiba(x); } g.disabled = false; } }, h('label', {}, 'Webalkalmazás címe', i), g, p));
+  }
+  const d = T.drive, hely2 = h('div', { className: 'urlap' }, bek('Mappák betöltése…')), eb = gomb('Link a másik eszközömhöz', () => masol(eb, D.eszkozLink()));
+  await lapra(cim('Drive'), d ? bek(`Ide mentődik magától: ${d.nev}`) : bek(`Válaszd ki a munkát. A terv annak a ${D.MAPPA} mappájába mentődik.`), d && driveHiba ? h('p', { className: 'hiba', textContent: driveHiba }) : null, d ? gomb('Mentés most', async () => { if (await driveMost(T)) drivePanel(); else if (!T.drive.masik) drivePanel(); }, 1) : null, hely2, eb, bek('Ezt a linket csak a saját eszközödön nyisd meg, és ne küldd el másnak: azzal a tervek a Drive-on is elérhetők.'));
+  try { const L = (await D.hiv('mappak')).L.sort((a, b) => a.nev.localeCompare(b.nev, 'hu')); if (!L.length) return hely2.replaceChildren(bek(`Nincs ${D.MAPPA} nevű mappa a Drive-on.`));
+    const s = h('select', {}, h('option', { value: '', textContent: 'Válassz munkát…' }), ...L.map(m => h('option', { value: m.id, textContent: m.nev }))); hely2.replaceChildren(h('label', {}, d ? 'Áthelyezés másik munkához' : 'Munka', s), gomb('Mentés ebbe a mappába', async () => { const m = L.find(x => x.id === s.value); if (!m || m.id === T.drive?.mappa) return; T.drive = { mappa: m.id, nev: m.nev, var: 1 }; driveHiba = ''; const jo2 = await driveMost(T); if (jo2 || !T.drive.masik) drivePanel(); }, !d)); if (d) hely2.append(bek('Az eddigi mappában a fájl megmarad.'));
+  } catch (x) { hely2.replaceChildren(h('p', { className: 'hiba', textContent: dHiba(x) })); }
+};
+$('#drive').onclick = drivePanel;
+addEventListener('online', () => { if (T?.drive?.var) driveMost(T); });
+const driveLista = async L => {
+  const u = $('#drivelista'); $('#drivetervek').hidden = !D.be(); if (!D.be()) return; u.replaceChildren(h('li', {}, 'Betöltés…'));
+  for (const t of L) if (t.drive?.var && !t.drive.masik && T?.id !== t.id) await driveMost(await kepElo(t));
+  try { const itt = new Set((await tar('readonly', s => s.getAll()).catch(() => L)).map(t => t.drive?.id)), M = (await D.hiv('lista')).L.filter(f => !itt.has(f.id)).sort((a, b) => b.ido - a.ido); u.replaceChildren(...(M.length ? M.map(f => h('li', {}, h('span', {}, h('strong', { textContent: f.nev.replace(/( villanyterv)?\.json$/i, '') }), bek(`${f.mappaNev} · ${new Date(f.ido).toLocaleString('hu-HU', { dateStyle: 'medium', timeStyle: 'short' })}`)), gomb('Megnyitás', async () => { try { await driveHoz(f.id); } catch (x) { console.error(x); $('#kezdohiba').textContent = dHiba(x); } }))) : [h('li', {}, 'Minden Drive-on lévő terved megvan ezen az eszközön is.')])); } catch (x) { u.replaceChildren(h('li', { className: 'hiba', textContent: dHiba(x) })); }
+};
+if (location.hash.startsWith('#d=')) { const s = location.hash.slice(3); history.replaceState(null, '', location.pathname); if (confirm('Bekapcsolod ezen az eszközön a saját Drive-mentésedet? Csak akkor engedd, ha a linket te készítetted.')) try { D.linkBe(s); } catch { $('#kezdohiba').textContent = 'Ez a link hiányos vagy hibás.'; } }
 const vendegNyit = t => { nezo = true; megnyit(t); }, hibas = x => { console.error(x); $('#kezdohiba').textContent = 'Ez a link hiányos vagy hibás. Kérj újat.'; $('#nyitGomb').hidden = $('#jelszo').hidden = true; };
 if (/^#[tk]=/.test(location.hash)) {
   $('#fooldal').hidden = $('#nyitGomb').hidden = $('#bevezeto').hidden = $('#kezdo .fej a').hidden = true; addEventListener('hashchange', () => location.reload());
