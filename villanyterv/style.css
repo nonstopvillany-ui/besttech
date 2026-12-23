@@ -58,6 +58,10 @@ thead th{font-weight:650}
 #gelem .m,#papir .m{font-size:150px;font-weight:650;fill:#0c3bd0;paint-order:stroke;stroke:#fff;stroke-width:40px;stroke-linejoin:round}
 #gelem .m[text-anchor=start],#papir .m[text-anchor=start],.mag[text-anchor=start]{text-anchor:start!important}
 #gelem .m[text-anchor=end],#papir .m[text-anchor=end],.mag[text-anchor=end]{text-anchor:end!important}
+.kotv{fill:none;stroke:#0c3bd0;stroke-width:16}.kotv.ez{stroke:#d9730d;stroke-width:28}
+.friss{background:#f7f4ef;border-radius:10px;padding:12px}.friss legend{float:left;width:100%}
+.ujl{display:grid;gap:6px}.ujl button{justify-content:flex-start}.ujl button[aria-pressed=true]{background:var(--jel-h);border-color:var(--jel);color:var(--jel);font-weight:600}.kap input{flex:none}.elem.kot .fog{fill:#d9730d33;stroke:#d9730d;stroke-width:14}
+.kotg{text-align:left;justify-content:flex-start!important;padding-block:8px!important;line-height:1.25}
 .szoba path{fill:#1f49d608;stroke:#1f49d6;stroke-width:12;stroke-dasharray:70 50;stroke-opacity:.4}
 .szoba.tiszta path{fill:#fff;stroke:#26231f;stroke-width:14;stroke-dasharray:none;stroke-opacity:1}
 .szoba.ki path{fill:#1f49d61c;stroke:#1f49d6;stroke-opacity:1;stroke-width:22}
