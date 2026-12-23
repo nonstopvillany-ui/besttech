@@ -191,3 +191,22 @@ export function panel(m) {
   }
   return { elemek: L, db, koz, vagott };
 }
+
+// Kétszárnyú, falon kívül futó tolóajtó a falpanel előtt. Külön réteg, a testek() között nincs.
+// Az x a panel elülső síkjától számít (a panel vastagsága állítható), a z és az y a szoba koordinátája.
+export const AJTO = { lap: 400, vastag: 40, y0: 10, y1: 2120, keret: 60, keretV: 12, res: 8, doboz: { y0: 2105, y1: 2245, v: 18, melyseg: 88 }, fogo: { y: 1100, szel: 70, w: 46, h: 136 } };
+export function ajto() {
+  const A = AJTO, { z0, z1 } = ATJARO, k = (z0 + z1) / 2, x0 = A.keretV + A.res, x1 = x0 + A.vastag, D = A.doboz;
+  const b0 = Math.max(0, k - 2 * A.lap), b1 = Math.min(SZOBA.z, k + 2 * A.lap), ut = A.lap - (A.lap - (z1 - z0) / 2);   // nyitva a teljes nyílás szabad
+  return {
+    kozep: k, ut, x0, x1,
+    szarnyak: [{ ir: -1, a: [x0, A.y0, k - A.lap], b: [x1, A.y1, k] }, { ir: 1, a: [x0, A.y0, k], b: [x1, A.y1, k + A.lap] }],
+    fix: [
+      { a: [0, 0, z0 - A.keret], b: [A.keretV, D.y0 + 10, z0] }, { a: [0, 0, z1], b: [A.keretV, D.y0 + 10, z1 + A.keret] },          // takaróléc a nyílás két oldalán
+      { a: [D.melyseg - D.v, D.y0, b0], b: [D.melyseg, D.y1, b1] }, { a: [0, D.y1 - D.v, b0], b: [D.melyseg - D.v, D.y1, b1] },      // síntakaró doboz: előlap, tető, vég
+      { a: [0, D.y0, b0], b: [D.melyseg - D.v, D.y1 - D.v, b0 + D.v] },
+    ],
+    sin: { a: [x0 + 5, D.y0 + 40, b0 + D.v], b: [x1 - 5, D.y1 - D.v - 20, b1] },
+    doboz: [b0, b1],
+  };
+}

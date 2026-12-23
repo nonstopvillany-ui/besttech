@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gardróbszoba 3D</title>
-<meta name="claude:search" content="Interaktív, méretarányos 3D gardróbszoba-látványterv kilenc fehér szekrénnyel. Forgatható és bejárható modell, felül- és elölnézet, szekrényenkénti méretek és lapjegyzék, ruhalift nyitása, kapcsolható lamellás akusztikus falpanel, spotvilágítás kapcsolása. Magyar nyelvű bútorterv, gardrób látványterv.">
+<meta name="claude:search" content="Interaktív, méretarányos 3D gardróbszoba-látványterv kilenc fehér szekrénnyel. Forgatható és bejárható modell, felül- és elölnézet, szekrényenkénti méretek és lapjegyzék, ruhalift nyitása, kapcsolható lamellás akusztikus falpanel, nyitható tolóajtó, spotvilágítás kapcsolása. Magyar nyelvű bútorterv, gardrób látványterv.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>/*CSS*/</style>
 </head>
@@ -50,6 +50,10 @@
       <div class="lift"><span>1. szekrény</span><div class="szeg" data-lift="1"><button data-v="0" aria-pressed="true">Zárva</button><button data-v="1" aria-pressed="false">Nyitva</button></div></div>
       <div class="lift"><span>2. szekrény</span><div class="szeg" data-lift="2"><button data-v="0" aria-pressed="true">Zárva</button><button data-v="1" aria-pressed="false">Nyitva</button></div></div>
       <label class="kap"><span>Ruhák a lifteken</span><input type="checkbox" id="k-ruha" checked></label>
+      <h2>Tolóajtó</h2>
+      <div class="lift"><span>Kétszárnyú, fehér tölgy</span><div class="szeg" id="ajto-allas"><button data-v="0" aria-pressed="true">Zárva</button><button data-v="1" aria-pressed="false">Nyitva</button></div></div>
+      <label class="kap"><span>Tolóajtó látszik</span><input type="checkbox" id="k-ajto" checked></label>
+      <p class="kis" id="ajto-info"></p>
       <h2>Akusztikus falpanel</h2>
       <label class="kap"><span>Panel az ágy felőli oldalon</span><input type="checkbox" id="k-akusztika" checked></label>
       <div class="mez">
