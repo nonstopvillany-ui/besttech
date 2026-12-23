@@ -11,7 +11,7 @@ const szam = v => (Math.round(v * 100) / 100).toLocaleString('hu-HU', { maximumF
 const lassu = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const all = {
   nezet: 'persp', sor: 2, val: null, egyedul: false, spot: true, feny: 55, fal: true, szam: true, meret: true,
-  el: true, tamasz: true, halo: false, ruha: true, akusztika: true, ajto: true, ajtoNyit: 0, lift: { 1: 0, 2: 0 },
+  el: true, tamasz: true, halo: true, fuggony: true, ruha: true, akusztika: true, ajto: true, ajtoNyit: 0, lift: { 1: 0, 2: 0 },
 };
 
 /* ---------- jelenet ---------- */
@@ -57,20 +57,20 @@ function sutott(p) {
 
 function vaszonKep(w, h, fn) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 let mag = 7; const vel = () => (mag = (mag * 16807) % 2147483647) / 2147483647;
-const padloKep = vaszonKep(2048, 2048, (g, W, H) => {          // 2,4 × 2,4 m tölgy hajópadló
+const padloKep = vaszonKep(2048, 2048, (g, W, H) => {          // 2,4 × 2,4 m világos, szürkés laminált padló (a fotók szerint)
   const s = 12, sz = W / s;
   for (let i = 0; i < s; i++) {
     let y = -vel() * 900;
     while (y < H) {
-      const h = 900 + vel() * 500, l = 62 + vel() * 8, a = 33 + vel() * 5;
+      const h = 900 + vel() * 500, l = 71 + vel() * 7, a = 26 + vel() * 8;
       g.save(); g.beginPath(); g.rect(i * sz, y, sz, h); g.clip();
-      g.fillStyle = `hsl(${a} 25% ${l}%)`; g.fillRect(i * sz, y, sz, h);
+      g.fillStyle = `hsl(${a} 14% ${l}%)`; g.fillRect(i * sz, y, sz, h);
       const kx = i * sz + sz * (.2 + vel() * .6), f = vel() * 6;
       for (let k = 0; k < 46; k++) {
-        const x = i * sz + vel() * sz; g.strokeStyle = `hsla(${a - 5} 35% ${l - 16}% / ${.05 + vel() * .16})`; g.lineWidth = .6 + vel() * 1.8;
+        const x = i * sz + vel() * sz; g.strokeStyle = `hsla(${a} 12% ${l - 20}% / ${.05 + vel() * .16})`; g.lineWidth = .6 + vel() * 1.8;
         g.beginPath(); for (let t = 0; t <= 12; t++) { const yy = y + h * t / 12, d = Math.sin(t * .55 + f) * 9 * (1 - Math.abs(x - kx) / sz); t ? g.lineTo(x + d, yy) : g.moveTo(x + d, yy); } g.stroke();
       }
-      g.restore(); g.fillStyle = 'rgba(60,40,20,.42)'; g.fillRect(i * sz, y, sz, 1.6); g.fillRect(i * sz, y, 1.6, h); y += h;
+      g.restore(); g.fillStyle = 'rgba(90,82,76,.3)'; g.fillRect(i * sz, y, sz, 1.6); g.fillRect(i * sz, y, 1.6, h); y += h;
     }
   }
 });
@@ -110,7 +110,7 @@ faKep.wrapS = faKep.wrapT = THREE.RepeatWrapping;
 const ANYAG = {
   fa: sutott({ map: faKep, vertexColors: true, roughness: .62 }),
   lap: sutott({ color: '#f3f3f2', roughness: .72 }), lab: sutott({ color: '#b9b8b4', roughness: .4, metalness: .25 }),
-  fal: sutott({ color: '#d8d4cc', roughness: .95 }), mennyezet: sutott({ color: '#f1efeb', roughness: .95 }),
+  fal: sutott({ color: '#eceae7', roughness: .95 }), mennyezet: sutott({ color: '#f1efeb', roughness: .95 }),
   padlo: sutott({ map: padloKep, roughness: .42 }),
   panel: sutott({ vertexColors: true, roughness: .82 }),
 };
@@ -164,23 +164,111 @@ const elek = [];
     const s = new THREE.Mesh(new THREE.PlaneGeometry((t.b[0] - t.a[0]) * mm, (t.b[2] - t.a[2]) * mm), sot);
     s.rotation.x = -Math.PI / 2; s.position.set((t.a[0] + t.b[0]) / 2 * mm, 2.841, (t.a[2] + t.b[2]) / 2 * mm); g.add(s);
   }
-  const nyilas = (w, h, felirat) => new THREE.Mesh(new THREE.PlaneGeometry(w * mm, h * mm), new THREE.MeshBasicMaterial({ toneMapped: false, map: vaszonKep(256, 560, (c, W, H) => {
-    const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#fbfaf7'); gr.addColorStop(1, '#e6e1d8'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
-    c.fillStyle = '#8d867b'; c.font = '600 26px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(felirat, W / 2, H * .36);
-  }) }));
-  const f = nyilas(960, 2100, 'Fürdő'); f.rotation.y = Math.PI / 2; f.position.set(-.099, 1.05, 1.55); g.add(f);
-  const b = nyilas(960, 2100, 'Bejárat'); b.rotation.y = Math.PI; b.position.set(4.6, 1.05, 3.099); g.add(b);
 }
-// hálószobabútorok: csak alaprajzi kontúr, mert magasság nincs megadva
+// Nyílászárók. Kívülről nézve (a fal mögül) nem takarhatnak, ezért olyankor rejtettek (lásd KINT).
+const nyit = { ablak: csoport('ablak'), erkely: csoport('erkely'), furdo: csoport('furdo'), bejarat: csoport('bejarat') }, fuggonyok = [];
+{
+  const feher = new THREE.MeshStandardMaterial({ color: '#f1f1ef', roughness: .45, envMapIntensity: 1.6 }), fem = new THREE.MeshStandardMaterial({ color: '#c4c6c8', roughness: .4, metalness: .3 });
+  const fekete = new THREE.MeshStandardMaterial({ color: '#1a1a1b', roughness: .5 }), fa = new THREE.MeshStandardMaterial({ map: faKep, color: '#f4ece1', roughness: .65, envMapIntensity: 1.5 });
+  const kintKep = vaszonKep(128, 512, (g, W, H) => { const r = g.createLinearGradient(0, 0, 0, H); r.addColorStop(0, '#e9f1f6'); r.addColorStop(.6, '#f3f5f4'); r.addColorStop(1, '#dfe2dd'); g.fillStyle = r; g.fillRect(0, 0, W, H); });
+  const kint = new THREE.MeshBasicMaterial({ toneMapped: false, map: kintKep });
+  const matt = new THREE.MeshStandardMaterial({ color: '#59605f', roughness: .32, envMapIntensity: 1.1 });       // savmart sötét üveg
+  const tull = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, vertexColors: true });
+  // helyi rendszer: u = szélesség, y = magasság, v = a szoba felé; a csoport forgatása teszi a falra
+  const fal = (cs, u0, forgas, x, z) => { cs.position.set(x * mm, 0, z * mm); cs.rotation.y = forgas; return {
+    lec: (u, w, y, h, v, d, m = feher) => { const t = new THREE.Mesh(new THREE.BoxGeometry(w * mm, h * mm, d * mm), m); t.position.set((u + w / 2) * mm, (y + h / 2) * mm, (v + d / 2) * mm); if (m === fa) { const k = t.geometry.attributes.uv; for (let i = 0; i < k.count; i++) k.setXY(i, k.getX(i) * w / 1024, k.getY(i) * h / 2110); } cs.add(t); return t; },
+    lap: (u, w, y, h, v, m) => { const t = new THREE.Mesh(new THREE.PlaneGeometry(w * mm, h * mm), m); t.position.set((u + w / 2) * mm, (y + h / 2) * mm, v * mm); cs.add(t); },
+  }; };
+  const keret = (f, u, w, y, h, s, v, d, m) => { f.lec(u, s, y, h, v, d, m); f.lec(u + w - s, s, y, h, v, d, m); f.lec(u + s, w - 2 * s, y, s, v, d, m); f.lec(u + s, w - 2 * s, y + h - s, s, v, d, m); };
+  const fuggony = (cs, u0, u1, y1, v, sinM) => {               // áttetsző, hullámos függöny sínnel
+    const K = Math.round((u1 - u0) / 14), pos = [], col = [], ix = [];
+    for (let i = 0; i <= K; i++) { const u = u0 + (u1 - u0) * i / K, f = u / 34, d = Math.sin(f) * 15 + Math.sin(f * .37 + 1) * 5, s = .86 + .14 * Math.cos(f); for (const y of [25, y1]) { pos.push(u * mm, y * mm, (v + d * (y < 100 ? 1.15 : .8)) * mm); col.push(s, s, s); } if (i) { const n = i * 2; ix.push(n - 2, n, n - 1, n - 1, n, n + 1); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(ix);
+    const m = new THREE.Mesh(g, tull); m.renderOrder = 3; cs.add(m); fuggonyok.push(m, sinM);
+  };
+  const szarny = (f, u, w, h, y) => { keret(f, u, w, y, h, 70, -80, 58); f.lap(u + 70, w - 140, y + 70, h - 140, -55, kint); };
+  { const A = M.ABLAK, w = A.x1 - A.x0, f = fal(nyit.ablak, 0, 0, A.x0, 0);                     // 880-as ablak az 1. és a 9. szekrény között
+    keret(f, 0, w, 0, A.y, 45, -95, 55); szarny(f, 35, w - 70, A.y - 70, 35);
+    f.lec(w - 84, 26, 1010, 70, -22, 8, fem); f.lec(w - 78, 14, 930, 125, -14, 22, fem);
+    fuggony(nyit.ablak, -130, w + 130, 2775, 38, f.lec(-160, w + 320, 2775, 55, 8, 58)); }      // a szekrények mögötti 70 mm-ben elfér
+  { const A = M.ERKELY, w = A.z1 - A.z0, f = fal(nyit.erkely, 0, -Math.PI / 2, M.SZOBA.x, A.z0); // 1800-as kétszárnyú erkélyajtó
+    keret(f, 0, w, 0, A.y, 45, -95, 55); szarny(f, 35, w / 2 - 35, A.y - 70, 35); szarny(f, w / 2, w / 2 - 35, A.y - 70, 35);
+    f.lec(w / 2 + 22, 26, 1010, 70, -22, 8, fem); f.lec(w / 2 + 28, 14, 930, 125, -14, 22, fem);
+    fuggony(nyit.erkely, -150, w + 150, 2775, 75, f.lec(-190, w + 380, 2775, 60, 20, 100)); }
+  { const A = M.FURDO, w = A.z1 - A.z0, f = fal(nyit.furdo, 0, Math.PI / 2, 0, A.z1);            // fürdő: savmart üvegajtó, kilincs a tévéfal felől
+    f.lec(-20, 65, 0, A.y + 20, -100, 112, fa); f.lec(w - 45, 65, 0, A.y + 20, -100, 112, fa); f.lec(45, w - 90, A.y - 45, 65, -100, 112, fa);
+    f.lec(48, w - 96, 8, A.y - 56, -30, 8, matt); f.lec(60, 60, 1010, 50, -22, 14, fem); f.lec(75, 130, 1028, 16, -4, 30, fem);
+    for (const y of [200, 1800]) f.lec(w - 105, 60, y, 60, -22, 12, fem); }
+  { const A = M.BEJARAT, w = A.x1 - A.x0, f = fal(nyit.bejarat, 0, Math.PI, A.x1, M.SZOBA.z);     // bejárat: világos tölgy ajtó, fekete vasalat, zsanér az erkély felől
+    f.lec(-20, 65, 0, A.y + 20, -100, 112, fa); f.lec(w - 45, 65, 0, A.y + 20, -100, 112, fa); f.lec(45, w - 90, A.y - 45, 65, -100, 112, fa);
+    f.lec(40, w - 80, 8, A.y - 48, -36, 40, fa); for (const y of [220, 1030, 1800]) f.lec(30, 18, y, 90, 2, 12, fekete);
+    f.lec(w - 125, 50, 1010, 50, 4, 9, fekete); f.lec(w - 215, 130, 1027, 16, 28, 16, fekete); f.lec(w - 108, 16, 1027, 16, 10, 34, fekete); f.lec(w - 125, 50, 930, 50, 4, 9, fekete); }
+}
+const KINT = { ablak: p => p.z < 0, ablakfal: p => p.z < 0, erkely: p => p.x > 5.15, erkelyfal: p => p.x > 5.15, furdo: p => p.x < 0, bejarat: p => p.z > 3 };
+// hálószobabútorok a fotók szerint: fekete ágy, két éjjeliszekrény, fali tévé
 const halo = new THREE.Group(); szin.add(halo);
 {
-  const la = new THREE.LineBasicMaterial({ color: '#5b5348' });
-  for (const [x0, x1, z1, nev] of [[2168, 2568, 480, 'A'], [2568, 4268, 2100, 'ÁGY'], [4268, 4668, 440, 'B']]) {
-    const p = [[x0, 0], [x1, 0], [x1, z1], [x0, z1]].map(([x, z]) => new THREE.Vector3(x * mm, .004, z * mm));
-    halo.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p), la));
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: vaszonKep(256, 128, (c) => { c.fillStyle = '#4a4238'; c.font = '600 64px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nev, 128, 64); }) }));
-    s.rotation.x = -Math.PI / 2; s.position.set((x0 + x1) / 2 * mm, .005, z1 / 2 * mm); halo.add(s);
+  const H = M.HALO, faKep2 = vaszonKep(512, 512, (g, W, S) => {   // feketésbarna furnér finom erezettel
+    g.fillStyle = '#2b2725'; g.fillRect(0, 0, W, S);
+    for (let i = 0; i < 1500; i++) { g.fillStyle = vel() > .5 ? `rgba(92,80,72,${vel() * .16})` : `rgba(8,6,6,${vel() * .25})`; g.fillRect(vel() * W, vel() * S, 30 + vel() * 160, .8 + vel()); }
+  });
+  faKep2.wrapS = faKep2.wrapT = THREE.RepeatWrapping;
+  const fek = new THREE.MeshStandardMaterial({ map: faKep2, roughness: .55, envMapIntensity: 1.2 }), res = new THREE.MeshStandardMaterial({ color: '#0d0b0b', roughness: .9 });
+  const doboz = (x0, x1, y0, y1, z0, z1, a = fek) => { const m = new THREE.Mesh(new THREE.BoxGeometry((x1 - x0) * mm, (y1 - y0) * mm, (z1 - z0) * mm), a); m.position.set((x0 + x1) / 2 * mm, (y0 + y1) / 2 * mm, (z0 + z1) / 2 * mm); halo.add(m); return m; };
+  const arnyek = (w, h, x, y, z, fal, e = .5) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.3 * mm, h * 1.3 * mm), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: vaszonKep(256, 256, (g, W, S) => { g.filter = 'blur(14px)'; g.fillStyle = `rgba(30,24,20,${e})`; g.fillRect(W * .115, S * .115, W * .77, S * .77); }) }));
+    if (fal) m.rotation.y = Math.PI; else m.rotation.x = -Math.PI / 2; m.position.set(x * mm, y * mm, z * mm); halo.add(m);
+  };
+  // ágy: fejvég és lábvég a padlóig, köztük oldallap széles peremmel
+  const { x0, x1, z1, fej, lab } = H.agy, ko = (x0 + x1) / 2;
+  doboz(x0, x1, 0, fej, 5, 50); doboz(x0, x1, 0, lab, z1 - 45, z1);
+  for (const [a, b] of [[x0, x0 + 80], [x1 - 80, x1]]) doboz(a, b, lab - 38, lab, 50, z1 - 45);
+  for (const [a, b] of [[x0 + 12, x0 + 40], [x1 - 40, x1 - 12]]) doboz(a, b, H.agy.alj, lab - 38, 50, z1 - 45);
+  arnyek(x1 - x0, z1, ko, 4, z1 / 2, false, .62);
+  // puha testek: lekerekített, enyhén hullámos felület
+  const puha = (w, h, d, n, r, hull, seed, a) => {
+    const g = new THREE.BoxGeometry(w * mm, h * mm, d * mm, n, 8, n), p = g.attributes.position, W = w / 2 * mm, Q = h / 2 * mm, D = d / 2 * mm;
+    for (let i = 0; i < p.count; i++) {
+      let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const u = Math.abs(x / W), v = Math.abs(z / D), e = Math.min(1, (1 - u) / r[0]), f = Math.min(1, (1 - v) / r[0]);
+      const s = Math.sqrt(Math.max(0, 1 - (1 - e) ** 2)) * Math.sqrt(Math.max(0, 1 - (1 - f) ** 2)); y *= r[1] + (1 - r[1]) * s;
+      const t = Math.abs(p.getY(i) / Q); x *= 1 - r[2] * t * t; z *= 1 - r[2] * t * t;
+      y += hull * mm * s * (Math.sin(x * 9 + seed) * Math.sin(z * 7 + seed * 1.7) + .5 * Math.sin(x * 21 + z * 13 + seed)); p.setXYZ(i, x, y, z);
+    }
+    g.computeVertexNormals(); const m = new THREE.Mesh(g, a); halo.add(m); return m;
+  };
+  const szov = (sz, kep) => new THREE.MeshStandardMaterial({ color: sz, map: kep || null, roughness: .95, envMapIntensity: .55 });
+  const matrac = puha(1600, 210, 1980, 24, [.05, .82, .012], 0, 1, szov('#d9d5dc')); matrac.position.set(ko * mm, .385, 1.047);
+  const csik = vaszonKep(1024, 1024, (g, W, S) => {
+    g.fillStyle = '#f1eee8'; g.fillRect(0, 0, W, S);
+    for (const [y, h, sz] of [[90, 80, '#b3a892'], [185, 34, '#d5dcda'], [330, 60, '#d5dcda'], [415, 96, '#b3a892'], [560, 22, '#6b6a66'], [660, 70, '#d5dcda'], [760, 90, '#b3a892'], [880, 40, '#d5dcda']]) { g.fillStyle = sz; g.fillRect(0, y, W, h); }
+    for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(90,80,70,${vel() * .05})`; g.fillRect(vel() * W, vel() * S, 1 + vel() * 3, 1); }
+  });
+  const pap = puha(1720, 130, 1420, 60, [.12, .3, .02], 7, 2.3, szov('#ffffff', csik)); pap.position.set(ko * mm, .52, 1.32);
+  for (const [i, dx] of [-400, 400].entries()) { const p = puha(690, 170, 480, 26, [.55, .16, .04], 5, i * 2 + 1, szov('#e4dccf')); p.position.set((ko + dx) * mm, .572, .33); p.rotation.x = .2; p.rotation.y = i ? -.03 : .04; }
+  // éjjeliszekrények: vastag fedlap, két fogantyú nélküli fiók
+  for (const [a, b] of H.szekrenyek) {
+    const { m, y } = H.sz;
+    doboz(a, b, y - 32, y, 5, m); doboz(a + 8, a + 26, 0, y - 32, 5, m - 20); doboz(b - 26, b - 8, 0, y - 32, 5, m - 20); doboz(a + 26, b - 26, 40, y - 32, 5, m - 26, res);
+    doboz(a + 8, b - 8, 292, y - 58, m - 20, m - 2); doboz(a + 8, b - 8, 48, 276, m - 20, m - 2);
+    arnyek(b - a, m, (a + b) / 2, 5, m / 2, false, .55);
   }
+  // vászonkép pipacsokkal (saját rajz)
+  const pip = vaszonKep(1180, 780, (g, W, S) => {
+    const r = g.createLinearGradient(0, 0, 0, S); r.addColorStop(0, '#a9cfdc'); r.addColorStop(.55, '#c8d9d6'); r.addColorStop(1, '#d98a86'); g.fillStyle = r; g.fillRect(0, 0, W, S);
+    const virag = (x, y, m, el, a) => { g.save(); g.globalAlpha = a; g.filter = el ? `blur(${el}px)` : 'none'; g.strokeStyle = '#3d3a2c'; g.lineWidth = m * .035; g.beginPath(); g.moveTo(x, y + m * .3); g.quadraticCurveTo(x - m * .12, y + m, x - m * .22, S + 20); g.stroke();
+      for (const [dx, dy, rx, ry, f, sz] of [[-.24, .02, .34, .42, -.35, '#b51f2b'], [.26, .03, .34, .4, .4, '#c22a34'], [0, .1, .42, .36, 0, '#d8434a'], [-.1, -.12, .3, .26, .2, '#e2585c'], [.17, -.08, .26, .24, -.3, '#cf333d']]) { const q = g.createRadialGradient(x + dx * m, y + (dy + .15) * m, m * .04, x + dx * m, y + dy * m, m * .5); q.addColorStop(0, '#8d1420'); q.addColorStop(.35, sz); q.addColorStop(1, '#e8666a'); g.fillStyle = q; g.beginPath(); g.ellipse(x + dx * m, y + dy * m, rx * m, ry * m, f, 0, 7); g.fill(); }
+      g.restore(); };
+    for (let i = 0; i < 16; i++) virag(vel() * W, S * (.45 + vel() * .5), 90 + vel() * 130, 16, .6);
+    virag(250, 210, 330, 0, 1); virag(690, 120, 260, 0, 1); virag(960, 400, 280, 0, 1); virag(520, 560, 170, 5, .9);
+  });
+  const K = H.kep, vaszonM = new THREE.MeshStandardMaterial({ map: pip, roughness: .8, envMapIntensity: .8 });
+  doboz(ko - K.w / 2, ko + K.w / 2, K.y - K.h / 2, K.y + K.h / 2, 3, 28, vaszonM);
+  // tévé a bejárat melletti falon, az ággyal szemben
+  const t = H.tv, Z = M.SZOBA.z - t.res, kav = new THREE.MeshStandardMaterial({ color: '#131314', roughness: .4 });
+  doboz(t.x - t.w / 2, t.x + t.w / 2, t.y - t.h / 2, t.y + t.h / 2, Z - t.v + 25, Z - t.v + 45, kav); doboz(t.x - t.w * .36, t.x + t.w * .36, t.y - t.h * .4, t.y + t.h * .2, Z - t.v + 45, Z, kav); doboz(t.x - 100, t.x + 100, t.y - 100, t.y + 100, Z, M.SZOBA.z, kav);
+  const kepe = new THREE.Mesh(new THREE.PlaneGeometry((t.w - 14) * mm, (t.h - 18) * mm), new THREE.MeshBasicMaterial({ toneMapped: false, map: vaszonKep(960, 540, (g, W, S) => { const r = g.createLinearGradient(0, 0, W, S); r.addColorStop(0, '#2d3238'); r.addColorStop(.45, '#17191c'); r.addColorStop(1, '#0c0d0f'); g.fillStyle = r; g.fillRect(0, 0, W, S); }) }));
+  kepe.rotation.y = Math.PI; kepe.position.set(t.x * mm, (t.y + 2) * mm, (Z - t.v + 24) * mm); halo.add(kepe);
+  arnyek(t.w, t.h, t.x, t.y - 25, M.SZOBA.z - 2, true, .4);
 }
 
 /* ---------- akusztikus falpanel (külön burkolati réteg) ---------- */
@@ -423,11 +511,12 @@ function repul(p, t) {
   tw = { p0: kp.position.clone(), t0: vez.target.clone(), p, t, k: performance.now() };
 }
 const AGY = { p: new THREE.Vector3(5.95, 1.6, 2.15), t: new THREE.Vector3(2.07, 1.36, 1.42) };
+const HALOV = { p: new THREE.Vector3(2.32, 1.72, 2.82), t: new THREE.Vector3(3.75, .98, 1.05) };
 const SOR = { 1: [1], 2: [2, 3, 4, 5], 6: [6, 7, 8, 9] };
 const jar = { yaw: 0, pitch: 0, gomb: new Set() };
 function nezet(n, ut = {}) {
   const elozo = all.nezet; all.nezet = n; tw = null;
-  $$('#nezetek button').forEach(b => b.setAttribute('aria-pressed', b.dataset.nezet === (ut.agy ? 'agy' : n)));
+  $$('#nezetek button').forEach(b => b.setAttribute('aria-pressed', b.dataset.nezet === (ut.gomb || n)));
   $('#alnezet').hidden = n !== 'elol'; $('#iranyok').hidden = n !== 'seta'; jar.gomb.clear();
   vez.enabled = n !== 'seta'; vez.enableRotate = n === 'persp'; ko.zoom = 1;
   vez.mouseButtons.LEFT = n === 'persp' ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN; vez.touches.ONE = n === 'persp' ? THREE.TOUCH.ROTATE : THREE.TOUCH.PAN;
@@ -435,7 +524,7 @@ function nezet(n, ut = {}) {
   if (n === 'persp') {
     const cel = ut.cel || PERSP;
     if (elozo !== 'persp') { kp.position.copy(cel.p); vez.target.copy(cel.t); }
-    kp.fov = ut.cel ? 46 : 62; repul(cel.p.clone(), cel.t.clone());
+    kp.fov = ut.fov || (ut.cel ? 46 : 62); repul(cel.p.clone(), cel.t.clone());
   } else if (n === 'felul') {
     keret = vaszon.clientWidth < 600 ? { w: 4.3, h: 4.9 } : { w: 3.35, h: 4.35 }; vez.target.set(.98, 0, 1.5); ko.position.set(.98, 12, 1.5001); ortoKeret();
   } else if (n === 'elol') {
@@ -448,7 +537,7 @@ function nezet(n, ut = {}) {
     all.lathato = ut.cab ? [ut.cab] : SOR[all.sor];
     $$('#alnezet button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.sor === all.sor));
   } else {
-    kp.position.set(2.95, 1.62, 2.18); jar.yaw = Math.PI / 2; jar.pitch = -.06; kp.fov = innerWidth < 820 ? 74 : 66; vaszon.focus({ preventScroll: true }); if (elozo !== 'seta') ajtora(1);
+    kp.position.set(3.45, 1.62, 2.5); jar.yaw = Math.PI / 2; jar.pitch = -.06; kp.fov = innerWidth < 820 ? 74 : 66; vaszon.focus({ preventScroll: true }); if (elozo !== 'seta') ajtora(1);
   }
   if (n !== 'elol') all.lathato = null;
   kp.updateProjectionMatrix();
@@ -470,7 +559,7 @@ function allapot() {
   const hat = !lat || all.sor === 6 && all.nezet === 'elol';
   csoport('hatfal').visible = csoport('athidalo').visible = hat; csoport('akusztika').visible = hat && all.akusztika; ajtoCs.visible = hat && all.ajto; csoport('takaro').visible = !lat || lat.includes(2) && lat.length > 1;
   csoport('fal').visible = csoport('mennyezet').visible = all.fal && !csak; csoport('padlo').visible = !csak;
-  halo.visible = all.halo;
+  halo.visible = all.halo && !csak; for (const n in KINT) csoport(n).userData.kell = all.fal && !csak; fuggonyok.forEach(m => { m.visible = all.fuggony; });
   szamok.forEach(s => { s.visible = all.szam; });
   for (const l of elek) { const v = l.userData.el === 'c' + all.val; l.visible = v || all.el; l.material = v ? valAnyag : elAnyag; }
   szin.traverse(o => { if (o.userData.tamasz) o.visible = all.tamasz; });
@@ -525,7 +614,7 @@ function liftre(n, v) {
   all.lift[n] = v; liftMozgas[n] = { a: lift[n].t, b: v, k: performance.now() }; if (lassu) { liftAllas(lift[n], v); delete liftMozgas[n]; }
   $$(`[data-lift="${n}"] button`).forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === v)); adatlap(); allapot();
 }
-$('#nezetek').onclick = e => { const n = e.target.dataset.nezet; if (n === 'agy') { all.egyedul = false; nezet('persp', { cel: AGY, agy: true }); adatlap(); } else if (n) { if (n !== 'persp') all.egyedul = false; nezet(n, n === 'elol' && all.sor === 0 ? { sor: 2 } : {}); adatlap(); } };
+$('#nezetek').onclick = e => { const n = e.target.dataset.nezet; if (n === 'agy') { all.egyedul = false; nezet('persp', { cel: AGY, gomb: 'agy' }); adatlap(); } else if (n === 'halo') { all.egyedul = false; nezet('persp', { cel: HALOV, gomb: 'halo', fov: 68 }); adatlap(); } else if (n) { if (n !== 'persp') all.egyedul = false; nezet(n, n === 'elol' && all.sor === 0 ? { sor: 2 } : {}); adatlap(); } };
 $('#alnezet').onclick = e => { const s = +e.target.dataset.sor; if (s) nezet('elol', { sor: s }); };
 $('#valaszto').onclick = e => { const n = +e.target.dataset.n; if (n) valaszt(all.val === n ? null : n); };
 $('#fulek').onclick = e => e.target.role === 'tab' && ful(e.target);
@@ -546,7 +635,7 @@ $('#adatlap').onclick = e => {
     adatlap();
   }
 };
-for (const [id, k] of [['spot', 'spot'], ['ruha', 'ruha'], ['fal', 'fal'], ['szam', 'szam'], ['meret', 'meret'], ['el', 'el'], ['tamasz', 'tamasz'], ['halo', 'halo'], ['akusztika', 'akusztika'], ['ajto', 'ajto']]) $('#k-' + id).onchange = e => { all[k] = e.target.checked; allapot(); };
+for (const [id, k] of [['spot', 'spot'], ['ruha', 'ruha'], ['fal', 'fal'], ['szam', 'szam'], ['meret', 'meret'], ['el', 'el'], ['tamasz', 'tamasz'], ['halo', 'halo'], ['fuggony', 'fuggony'], ['akusztika', 'akusztika'], ['ajto', 'ajto']]) $('#k-' + id).onchange = e => { all[k] = e.target.checked; allapot(); };
 function panelInfo() {
   const p = panelAdat, r = [`${p.db} lamella, a tényleges köz ${szam(p.koz)} mm.`];
   if (p.vagott.length) r.push(`A falnál vágott lamella: ${p.vagott.map(w => szam(Math.round(w))).join(' és ')} mm széles.`);
@@ -587,8 +676,8 @@ vaszon.addEventListener('pointerup', e => {
   valaszt(n); if (n) ful($('#f1'));
 });
 const akadaly = [...M.SZEKRENYEK.map(c => { const a = M.hely(c, 0, 0, 0), b = M.hely(c, c.w, c.d, 0); return [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[2], b[2]), Math.max(a[2], b[2])]; }), [2050, 2068, 0, 1820]].map(r => r.map(v => v * mm));
-const szabad = (x, z) => { const r = .17; return x > r && x < 5.15 - r && z > r && z < 3 - r && ![...akadaly, ...(all.ajto && ajtoT < .7 ? [AJTOFAL] : [])].some(a => x > a[0] - r && x < a[1] + r && z > a[2] - r && z < a[3] + r); };
-const AJTOFAL = [2.1, 2.15, 1.81, 2.61];
+const szabad = (x, z) => { const r = .17; return x > r && x < 5.15 - r && z > r && z < 3 - r && ![...akadaly, ...(all.ajto && ajtoT < .7 ? [AJTOFAL] : []), ...(all.halo ? HALOFAL : [])].some(a => x > a[0] - r && x < a[1] + r && z > a[2] - r && z < a[3] + r); };
+const AJTOFAL = [2.1, 2.15, 1.81, 2.61], HALOFAL = [[M.HALO.agy.x0, M.HALO.agy.x1, 0, M.HALO.agy.z1], ...M.HALO.szekrenyek.map(([a, b]) => [a, b, 0, M.HALO.sz.m])].map(q => q.map(v => v * mm));
 const BILL = { KeyW: 'w', ArrowUp: 'w', KeyS: 's', ArrowDown: 's', KeyA: 'a', KeyD: 'd', ArrowLeft: 'q', ArrowRight: 'e', KeyQ: 'q', KeyE: 'e' };
 addEventListener('keydown', e => { const k = BILL[e.code]; if (all.nezet !== 'seta' || !k || e.target.closest('aside') || e.ctrlKey || e.metaKey) return; jar.gomb.add(k); e.preventDefault(); });
 addEventListener('keyup', e => jar.gomb.delete(BILL[e.code])); addEventListener('blur', () => jar.gomb.clear());
@@ -618,7 +707,8 @@ function kor(most) {
     kp.rotation.set(jar.pitch, jar.yaw, 0, 'YXZ');
   } else vez.update();
   if (kell) {
-    kell = false; rajz.render(szin, kam);
+    kell = false; for (const n in KINT) { const g = csoport(n); g.visible = !!g.userData.kell && !KINT[n](kam.position); }
+    rajz.render(szin, kam);
     const w = vaszon.clientWidth, h = vaszon.clientHeight;
     for (const [p, s] of cimkek) { seg.copy(p).project(kam); const jo = Math.abs(seg.z) < 1; s.style.visibility = jo ? '' : 'hidden'; s.style.transform = `translate(${((seg.x + 1) / 2 * w).toFixed(1)}px,${((1 - seg.y) / 2 * h).toFixed(1)}px) translate(-50%,-50%)`; }
   }
@@ -627,5 +717,5 @@ function kor(most) {
 Promise.all([U.tA.value.userData.kesz, U.tB.value.userData.kesz]).then(() => {
   meretez(); adatlap(); kp.position.copy(AGY.p); vez.target.copy(AGY.t);
   if (vaszon.clientWidth / vaszon.clientHeight < 1.15) PERSP.p.sub(PERSP.t).multiplyScalar(1.3).add(PERSP.t), AGY.p.sub(AGY.t).multiplyScalar(1.45).add(AGY.t), kp.position.copy(AGY.p);
-  nezet('persp', { cel: AGY, agy: true }); $('#betolt').hidden = true; requestAnimationFrame(kor);
+  nezet('persp', { cel: AGY, gomb: 'agy' }); $('#betolt').hidden = true; requestAnimationFrame(kor);
 }, () => { $('#betolt').textContent = 'A fénytérkép nem töltődött be. Frissítsd az oldalt.'; });

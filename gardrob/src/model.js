@@ -7,6 +7,8 @@ export const BUTOR_Y = 2740;               // bútormagasság (alaprajz)
 export const ATJARO = { z0: 1820, z1: 2600, y: 2100, x0: 2050, x1: 2068 };
 export const FURDO = { z0: 1070, z1: 2030, y: 2100 };     // magasság feltételezett
 export const BEJARAT = { x0: 4120, x1: 5080, y: 2100 };   // magasság feltételezett
+export const ABLAK = { x0: 710, x1: 1590, y: 2400 };         // 880 × 2400 mm, padlóig ér; a két szekrény közti 1000 mm közepén (helye feltételezett)
+export const ERKELY = { z0: 320, z1: 2120, y: 2400 };        // 1800 × 2400 mm kétszárnyú erkélyajtó; helye a fotóból mérve
 export const LIFT = { forgas: 225, forgasY: 2095, zartHossz: 602.7, nyitottKi: 410, nyitottY: 1878.7, ruha: 1000 };
 const FAL = 100;                           // csak a megjelenítéshez
 
@@ -78,8 +80,12 @@ export function testek() {
   doboz('fal', -FAL, 0, 0, Y, -FAL, FURDO.z0, { oldal: ['+x', '+z'] });
   doboz('fal', -FAL, 0, FURDO.y, Y, FURDO.z0, FURDO.z1, { oldal: ['+x', '-y'] });
   doboz('fal', -FAL, 0, 0, Y, FURDO.z1, Z + FAL, { oldal: ['+x', '-z'] });
-  doboz('fal', 0, X, 0, Y, -FAL, 0, { oldal: ['+z'] });
-  doboz('fal', X, X + FAL, 0, Y, -FAL, Z + FAL, { oldal: ['-x'] });
+  doboz('fal', 0, ABLAK.x0, 0, Y, -FAL, 0, { oldal: ['+z', '+x'], elem: 'ablakfal' });
+  doboz('fal', ABLAK.x0, ABLAK.x1, ABLAK.y, Y, -FAL, 0, { oldal: ['+z', '-y'], elem: 'ablakfal' });
+  doboz('fal', ABLAK.x1, X, 0, Y, -FAL, 0, { oldal: ['+z', '-x'], elem: 'ablakfal' });
+  doboz('fal', X, X + FAL, 0, Y, -FAL, ERKELY.z0, { oldal: ['-x', '+z'], elem: 'erkelyfal' });
+  doboz('fal', X, X + FAL, ERKELY.y, Y, ERKELY.z0, ERKELY.z1, { oldal: ['-x', '-y'], elem: 'erkelyfal' });
+  doboz('fal', X, X + FAL, 0, Y, ERKELY.z1, Z + FAL, { oldal: ['-x', '-z'], elem: 'erkelyfal' });
   doboz('fal', 0, BEJARAT.x0, 0, Y, Z, Z + FAL, { oldal: ['-z', '+x'] });
   doboz('fal', BEJARAT.x0, BEJARAT.x1, BEJARAT.y, Y, Z, Z + FAL, { oldal: ['-z', '-y'] });
   doboz('fal', BEJARAT.x1, X, 0, Y, Z, Z + FAL, { oldal: ['-z', '-x'] });
@@ -210,3 +216,12 @@ export function ajto() {
     doboz: [b0, b1],
   };
 }
+
+// Hálószobabútorok (nem gyártandók, csak a látványhoz). Az ágy tengelye az alaprajz szerint x = 3418.
+const AGYX = 3418;
+export const HALO = {
+  agy: { x0: AGYX - 880, x1: AGYX + 880, z1: 2090, fej: 1000, lab: 380, alj: 210 },                 // IKEA MALM magas, 160 × 200
+  szekrenyek: [[AGYX - 1290, AGYX - 890], [AGYX + 890, AGYX + 1290]], sz: { m: 480, y: 550 },   // IKEA MALM 2 fiókos, 400 × 480 × 550
+  kep: { w: 1180, h: 780, y: 1900 },                                                      // vászonkép az ágy fölött
+  tv: { x: 3200, y: 1415, w: 965, h: 560, v: 60, res: 30 },                               // helye és mérete a fotóból mérve, kb. ±10 cm
+};
