@@ -1,5 +1,0 @@
-services:
-  - type: web
-    name: besttech-utemezo
-    runtime: static
-    staticPublishPath: .
