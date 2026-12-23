@@ -22,4 +22,8 @@ A szerelvények listája, rajzjelei és alapmagasságai a `villanyterv/kat.js`-b
 NODE_PATH=../gardrob/node_modules ../gardrob/node_modules/.bin/esbuild src/harom.js --bundle --format=esm --minify --outfile=harom.min.js
 ```
 
-A tervek a böngészőben maradnak. A kollégának küldött link (`#t=…`) a teljes tervet tartalmazza az eredeti alaprajz képe nélkül, csak megnézhető, és jelszó nélkül nyílik. Ügyfél terve ne kerüljön ebbe a nyilvános tárolóba.
+Az elosztótábla készülékei a `villanyterv/tabla.js`-ben vannak.
+
+A tervek a böngészőben maradnak. A kollégának küldött link (`#k=…`) a tervet a megadott jelszóval titkosítva tartalmazza, az eredeti alaprajz képe nélkül, és csak megnézhető. Ügyfél terve ne kerüljön ebbe a nyilvános tárolóba.
+
+A `data-sajat` jelű kártya (villanyterv) vendégnek nem osztható meg a Beállításokban.

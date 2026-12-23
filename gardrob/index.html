@@ -15,6 +15,7 @@ button{cursor:pointer;border:0;background:none;min-height:40px;padding:0 14px;bo
 button:hover{background:#f3f0eb}
 :focus-visible{outline:2px solid var(--jel);outline-offset:2px}
 [hidden]{display:none!important}
+#fooldal{color:inherit;text-decoration:none;border:1px solid var(--vonal);border-radius:8px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;font-weight:600}#fooldal[hidden]{display:none}#fooldal:hover{border-color:currentColor}
 header{display:flex;align-items:center;gap:8px 28px;padding:8px 18px;border-bottom:1px solid var(--vonal);flex:none}
 h1{font-size:19px;font-weight:650;margin:0;letter-spacing:-.01em}
 nav{display:flex;gap:2px}
@@ -71,6 +72,7 @@ input[type=checkbox]:checked{background:var(--jel)}input[type=checkbox]:checked:
 </head>
 <body>
 <header>
+  <a id="fooldal" href="../" hidden>Főoldal</a><script>document.getElementById('fooldal').hidden = !/\/gardrob\//.test(location.pathname);</script>
   <h1>Gardróbszoba 3D</h1>
   <nav id="nezetek" aria-label="Nézetek">
     <button data-nezet="persp" aria-pressed="false">Perspektíva</button>

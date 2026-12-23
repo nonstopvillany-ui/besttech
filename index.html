@@ -62,13 +62,13 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;accent-color:v
 
 <section id="menu" hidden>
   <div class="fej"><h1>Látványtervek</h1><div class="gombok"><button id="be" type="button">Beállítások</button><button id="ki" type="button">Kilépés</button></div></div>
-  <!-- Új terv: új <li data-terv="mappanév">, és a terv oldalán ugyanez a név a belépés-ellenőrzésben -->
+  <!-- A data-sajat jelű kártya nem osztható meg a Beállításokban. Új terv: új <li data-terv="mappanév">, és a terv oldalán ugyanez a név a belépés-ellenőrzésben -->
   <ul id="kartyak">
     <li data-terv="gardrob"><a href="gardrob/">
       <img src="kepek/gardrob.jpg" width="1140" height="680" alt="A hálószoba lamellás fala a fehér tolóajtóval, előtte az ágy">
       <span><h2>Gardrób terv</h2><p>Gardróbszoba és hálószoba 3D-ben, forgatható és bejárható</p></span>
     </a></li>
-    <li data-terv="villanyterv"><a href="villanyterv/"><img src="kepek/villanyterv.jpg" width="1140" height="680" alt=""><span><h2>Villanyterv</h2><p>Kapcsolók, dugaljak, dobozok és lámpák az alaprajzon, beméretezett fali nézettel és 3D-ben.</p></span></a></li>
+    <li data-terv="villanyterv" data-sajat><a href="villanyterv/"><img src="kepek/villanyterv.jpg" width="1140" height="680" alt=""><span><h2>Villanyterv</h2><p>Kapcsolók, dugaljak, dobozok és lámpák az alaprajzon, beméretezett fali nézettel és 3D-ben.</p></span></a></li>
   </ul>
 </section>
 
@@ -114,7 +114,7 @@ const mutat = (mit, fokusz) => {
   if (mit === 'beall' && !gazda()) mit = 'menu';
   for (const n of ['belep', 'menu', 'beall']) $(n).hidden = n !== mit;
   $('be').hidden = !gazda();
-  for (const k of kartyak) k.hidden = !gazda() && !v?.t.includes(k.dataset.terv);
+  for (const k of kartyak) k.hidden = !gazda() && ('sajat' in k.dataset || !v?.t.includes(k.dataset.terv));
   if (mit === 'belep') $('jelszo').focus(); else if (fokusz) $(fokusz).focus();
   scrollTo(0, 0);
 };
@@ -137,7 +137,7 @@ $('ki').onclick = () => { T.removeItem('belepve'); T.removeItem('vendeg'); mutat
 // Beállítások
 const ujJelszo = () => { $('vjelszo').value = 'terv-' + String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000); };
 const el = (n, o = {}, ...gy) => { const x = Object.assign(document.createElement(n), o); x.append(...gy); return x; };
-for (const k of kartyak) $('melyik').append(el('label', {}, el('input', { type: 'checkbox', value: k.dataset.terv }), cim(k.dataset.terv)));
+for (const k of kartyak) if (!('sajat' in k.dataset)) $('melyik').append(el('label', {}, el('input', { type: 'checkbox', value: k.dataset.terv }), cim(k.dataset.terv)));
 const uzenet = m => `Látványterv: ${m.link}\nJelszó: ${m.j}`;
 const lista = () => {
   const L = olvas('megosztasok', []); $('kesz').hidden = !L.length;
