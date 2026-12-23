@@ -75,20 +75,20 @@ const padloKep = vaszonKep(2048, 2048, (g, W, H) => {          // 2,4 × 2,4 m t
   }
 });
 padloKep.wrapS = padloKep.wrapT = THREE.RepeatWrapping;
-// Fehér tölgy dekor: krémfehér alap, halvány függőleges erezet (a színek a Borovi-képről mérve). 1024 × 2110 px = 1024 × 2110 mm.
+// Fehér Gladstone tölgy (Egger H3335 ST28) jellegű dekor: fehérre meszelt alap, halvány szürkésbézs erezet. A tónus a felhasználó ajtófotója szerint: hűvös fehér. Közelítés, nem gyári minta. 1024 × 2110 px = 1024 × 2110 mm.
 const faKep = vaszonKep(1024, 2110, (g, W, H) => {
   let x = 0;
   while (x < W) {                                              // egymás melletti lécek alig eltérő tónussal
     const w = 45 + vel() * 80, d = (vel() - .5) * 9;
     g.save(); g.beginPath(); g.rect(x, 0, w, H); g.clip();
-    g.fillStyle = `rgb(${246 + d},${234 + d * 1.1},${218 + d * 1.2})`; g.fillRect(x, 0, w, H);
+    g.fillStyle = `rgb(${246 + d * .6},${246 + d * .6},${245 + d * .65})`; g.fillRect(x, 0, w, H);
     for (let i = 0; i < 6; i++) {                              // széles, lágy sávok
-      const u = x + vel() * w, s = 6 + vel() * 18, gr = g.createLinearGradient(u - s, 0, u + s, 0), k = vel() > .5 ? '255,247,234' : '226,208,188';
+      const u = x + vel() * w, s = 6 + vel() * 18, gr = g.createLinearGradient(u - s, 0, u + s, 0), k = vel() > .5 ? '255,255,255' : '226,225,223';
       gr.addColorStop(0, `rgba(${k},0)`); gr.addColorStop(.5, `rgba(${k},${.15 + vel() * .25})`); gr.addColorStop(1, `rgba(${k},0)`); g.fillStyle = gr; g.fillRect(u - s, 0, 2 * s, H);
     }
     const f = vel() * 6, am = 1.5 + vel() * 4;
     for (let i = 0; i < w * .6; i++) {                         // hosszú erek
-      const u = x + vel() * w; g.strokeStyle = `rgba(196,170,144,${.05 + vel() * .2})`; g.lineWidth = .5 + vel() * 1.1; g.beginPath();
+      const u = x + vel() * w; g.strokeStyle = `rgba(178,176,173,${.05 + vel() * .2})`; g.lineWidth = .5 + vel() * 1.1; g.beginPath();
       for (let t = 0; t <= 40; t++) { const y = H * t / 40, q = u + Math.sin(t * .33 + f) * am + Math.sin(t * .9 + f * 2); t ? g.lineTo(q, y) : g.moveTo(q, y); } g.stroke();
     }
     if (w > 65) {                                              // lángos rajzolat: egymásba érő, hullámos csúcsok a léc közepén
@@ -96,15 +96,15 @@ const faKep = vaszonKep(1024, 2110, (g, W, H) => {
       while (y < H) {
         const n = 5 + vel() * 9 | 0, sz = 5 + vel() * 9, ma = 26 + vel() * 60, k = (vel() - .5) * 8;
         for (let i = 0; i < n; i++) {
-          const yy = y + i * (9 + vel() * 9), s = sz * (.6 + i / n * .7), h = ma * (.7 + vel() * .5); g.strokeStyle = `rgba(196,166,138,${.14 + vel() * .24})`; g.lineWidth = .7 + vel() * .8;
+          const yy = y + i * (9 + vel() * 9), s = sz * (.6 + i / n * .7), h = ma * (.7 + vel() * .5); g.strokeStyle = `rgba(178,175,171,${.12 + vel() * .24})`; g.lineWidth = .7 + vel() * .8;
           g.beginPath(); g.moveTo(cx + k - s, yy + h); g.bezierCurveTo(cx + k - s * .7, yy + h * .3, cx + k - s * .3, yy, cx + k + (vel() - .5) * 3, yy); g.bezierCurveTo(cx + k + s * .3, yy, cx + k + s * .7, yy + h * .3, cx + k + s, yy + h); g.stroke();
         }
         y += n * 13 + 60 + vel() * 320;
       }
     }
-    g.restore(); g.fillStyle = 'rgba(190,164,138,.16)'; g.fillRect(x, 0, 1, H); x += w;
+    g.restore(); g.fillStyle = 'rgba(180,178,175,.16)'; g.fillRect(x, 0, 1, H); x += w;
   }
-  for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(190,162,134,${.08 + vel() * .18})`; g.fillRect(vel() * W, vel() * H, .8, 4 + vel() * 18); }   // pórusok
+  for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(172,170,167,${.07 + vel() * .18})`; g.fillRect(vel() * W, vel() * H, .8, 4 + vel() * 18); }   // pórusok
 });
 faKep.wrapS = faKep.wrapT = THREE.RepeatWrapping;
 const ANYAG = {
