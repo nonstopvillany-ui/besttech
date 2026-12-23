@@ -38,6 +38,7 @@ header{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1p
 #nagyit{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
 #nagyit button{min-width:44px;font-weight:600}
 #panel{overflow-y:auto;border-left:1px solid var(--vonal);padding:16px;display:flex;flex-direction:column;gap:14px}
+#panel>*{flex-shrink:0}
 #panel label{display:grid;gap:4px;font-weight:600;font-size:15px}
 #panel input,#panel textarea{width:100%;border-color:#8d867b;font-weight:400}
 #panel textarea{min-height:88px;padding:9px 13px;resize:vertical}
