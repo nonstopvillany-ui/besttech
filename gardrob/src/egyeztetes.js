@@ -12,8 +12,9 @@ export const ELLENTMONDAS = [
   ['Levágott méretfelirat', 'A nyitott lift rajzán a „~188” felirat vége lemaradt a lapról.', 'A rajzból mérve 1879 mm, ami kerekítve 1880.'],
 ];
 export const HIANY = [
-  ['Akusztikus falpanel típusa', 'A panel vastagsága és lamellamérete nincs megadva. A sok gyári panel 2400–2600 mm magas, a felület viszont 2740 mm: vagy magasabb tábla kell, vagy vízszintes toldás.', '21 mm vastag, 28 mm-es lamella, 11 mm-es köz (a referenciakép aránya szerint), toldás nélkül 2740 mm-ig. A Megjelenítés fülön átállítható.'],
-  ['A panel csatlakozása az 5. szekrénynél', 'A burkolat az átjáró végéig tart. Az 5. szekrény ágy felőli oldallapja burkolatlan, így ott a panel vastagsága lépcsőként látszik.', 'Szabad panelvég, takaróléc nélkül.'],
+  ['Akusztikus falpanel típusa', 'A panel vastagsága és lamellamérete nincs megadva. A sok gyári panel 2400–2600 mm magas, a felület viszont padlótól mennyezetig 2840 mm: vagy magasabb tábla kell, vagy vízszintes toldás.', '21 mm vastag, 28 mm-es lamella, 11 mm-es köz (a referenciakép aránya szerint), toldás nélkül, a mennyezetig. A Megjelenítés fülön átállítható.'],
+  ['A falpanel rögzítése alul és felül', 'A panel a padlótól a mennyezetig ér, de a bútor 2740 mm magas, az 5. szekrény pedig lábakon áll. Felül 100 mm-en, az 5. szekrénynél alul is 100 mm-en nincs mögötte lap.', 'Folyamatos panel. A rögzítéshez léc vagy a felső támaszok használhatók, ezt a kivitelezővel kell egyeztetni.'],
+  ['Szellőzés a szekrények fölött', 'Az alaprajz a felső 100 mm-t szellőzőrésnek jelöli. A mennyezetig érő panel ezt a háló felől lezárja.', 'A rés a gardrób felől nyitott marad.'],
   ['LED-spotok típusa és kiosztása', 'Nincs megadva. 18 mm-es lapba csak lapos, legfeljebb kb. 12 mm mély lámpatest süllyeszthető.', '3-3 spot az 1–2., 1-1 a 3–9. szekrényben (13 db), a túlnyúlás középvonalában.'],
   ['Az átjáró fölötti lap felső éle', 'Csak a 2100 mm-es átjárómagasság adott.', '2740 mm-ig, a bútor tetejéig ér.'],
   ['A 6–9. mögötti lap és a takarólap magassága', 'Nincs méretezve.', 'Padlótól 2740 mm-ig.'],

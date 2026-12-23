@@ -165,25 +165,28 @@ export function atlasz(T, F) {
   return y;
 }
 
-// Akusztikus lamellás falpanel: külön burkolati réteg a 6–9. mögötti lap és az átjáró fölötti lap ágy felőli síkján.
+// Akusztikus lamellás falpanel: külön burkolati réteg a 6–9. mögötti lap, az átjáró fölötti lap
+// és az 5. szekrény oldalának ágy felőli síkján.
 // Nem bútorlap, ezért nincs a testek() között, és a fénytérképet sem érinti. A lamella/köz arány a referenciakép szerinti,
 // az osztás és a vastagság feltételezett.
 export const PANEL = { vastag: 21, filc: 9, lamella: 28, koz: 11 };
 export const PANEL_HAT = { vastag: [8, 60], filc: [2, 30], lamella: [8, 120], koz: [3, 60] };   // beállítható tartomány, mm
 export function panel(m) {
-  const X = ATJARO.x1, Z = ATJARO.z1, Zj = ATJARO.z0, Y = BUTOR_Y;
-  // egész számú lamella a teljes hosszon: a szélesség marad, a köz igazodik
-  const db = Math.max(2, Math.round((Z + m.koz) / (m.lamella + m.koz))), koz = (Z - db * m.lamella) / (db - 1), L = [];
-  const add = (tipus, x0, x1, z0, z1) => {                    // az átjárónál a panel csak a nyílás fölött folytatódik
-    if (z0 < Zj) L.push({ tipus, a: [x0, 0, z0], b: [x1, Y, Math.min(z1, Zj)] });
-    if (z1 > Zj + 1e-6) L.push({ tipus, a: [x0, ATJARO.y, Math.max(z0, Zj)], b: [x1, Y, z1] });
-  };
+  const X = ATJARO.x1, Z = SZOBA.z, A = ATJARO.z0, B = ATJARO.z1, Y = SZOBA.y, L = [];   // padlótól mennyezetig
+  // Az osztás az átjáró két széléhez igazodik: a nyílást mindkét oldalon egész lamella zárja, vágás csak a falaknál kell.
+  // A lamella szélessége marad, a köz igazodik.
+  const n = Math.max(1, Math.round((B - A - m.koz) / (m.lamella + m.koz))), koz = (B - A - n * m.lamella) / (n + 1), o = m.lamella + koz;
+  const savok = [[0, A, 0], [A, B, ATJARO.y], [B, Z, 0]];      // 6–9. mögött, átjáró fölött, 5. szekrény oldala
+  const add = (tipus, x0, x1, z0, z1) => savok.forEach(([s0, s1, y0]) => {
+    const p = Math.max(z0, s0), q = Math.min(z1, s1); if (q - p > .01) L.push({ tipus, a: [x0, y0, p], b: [x1, Y, q] });
+  });
   add('filc', X, X + m.filc, 0, Z);
-  let vagott = false;
-  for (let i = 0; i < db; i++) {
-    const z0 = i * (m.lamella + koz), z1 = z0 + m.lamella;
-    if (z0 < Zj - .05 && z1 > Zj + 1) vagott = true;
-    add('lamella', X + m.filc, X + m.vastag, z0, Math.abs(z1 - Zj) <= 1 ? Zj : z1);
+  let db = 0; const vagott = [];
+  for (let k = -Math.ceil(A / o) - 1; k * o < Z; k++) {
+    const s = A + koz + k * o, z0 = Math.max(0, s), z1 = Math.min(Z, s + m.lamella), w = z1 - z0;
+    if (w < 5) continue;                                       // ennél keskenyebb csík nem gyártható, marad a fekete háttér
+    if (w < m.lamella - .5) vagott.push(w);
+    db++; add('lamella', X + m.filc, X + m.vastag, z0, z1);
   }
   return { elemek: L, db, koz, vagott };
 }

@@ -157,8 +157,8 @@ if (panelM.filc > panelM.vastag - 1) Object.assign(panelM, M.PANEL);
 const panelHalo = new THREE.Mesh(new THREE.BufferGeometry(), ANYAG.panel); csoport('akusztika').add(panelHalo);
 let panelAdat;
 { // a panel a mögötte lévő lap előre számolt fényét kapja
-  const lapja = e => F.filter(f => T[f.id].elem === e && f.ax === 0 && f.s > 0).sort((a, b) => (b.p1 - b.p0) * (b.q1 - b.q0) - (a.p1 - a.p0) * (a.q1 - a.q0))[0];
-  const L = { hatfal: lapja('hatfal'), athidalo: lapja('athidalo') }, fog = (v, a, b) => Math.min(b, Math.max(a, v));
+  const lapja = jo => F.filter(f => jo(T[f.id], f) && f.ax === 0 && f.s > 0 && f.sik === M.ATJARO.x1).sort((a, b) => (b.p1 - b.p0) * (b.q1 - b.q0) - (a.p1 - a.p0) * (a.q1 - a.q0))[0];
+  const L = { hatfal: lapja(t => t.elem === 'hatfal'), athidalo: lapja(t => t.elem === 'athidalo'), also5: lapja((t, f) => t.cab === 5 && f.p1 < 1404), felso5: lapja((t, f) => t.cab === 5 && f.p0 > 1404) }, fog = (v, a, b) => Math.min(b, Math.max(a, v));
   const fenyUV = (f, y, z) => {
     const i = (fog(y, f.p0, f.p1) - f.p0) / (f.p1 - f.p0) * (f.nu - 1), j = (fog(z, f.q0, f.q1) - f.q0) / (f.q1 - f.q0) * (f.nv - 1);
     return [(f.x + (f.fordit ? j : i) + .5) / feny.w, (f.y + (f.fordit ? i : j) + .5) / feny.h];
@@ -166,11 +166,14 @@ let panelAdat;
   panelHalo.userData.epit = () => {
     panelAdat = M.panel(panelM);
     const pos = [], nor = [], lm = [], col = [], ix = [], xf = M.ATJARO.x1 + panelM.filc;
-    for (const e of panelAdat.elemek) for (const [ax, s] of [[0, 1], [2, 1], [2, -1], [1, 1], [1, -1]]) {
-      const p = (ax + 1) % 3, q = (ax + 2) % 3, n0 = pos.length / 3, kz = (e.a[2] + e.b[2]) / 2;
+    // az 5. szekrény oldalán két korpusz fénye van: ott két darabból áll a felület, látható illesztés nélkül
+    const reszek = panelAdat.elemek.flatMap(e => e.a[2] < M.ATJARO.z1 - .01 ? [{ ...e, f: e.a[1] ? L.athidalo : L.hatfal }]
+      : [{ ...e, b: [e.b[0], 1404, e.b[2]], f: L.also5 }, { ...e, a: [e.a[0], 1404, e.a[2]], f: L.felso5 }]);
+    for (const e of reszek) for (const [ax, s] of [[0, 1], [2, 1], [2, -1], [1, 1], [1, -1]]) {
+      const p = (ax + 1) % 3, q = (ax + 2) % 3, n0 = pos.length / 3;
       for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
         const P = [0, 0, 0], N = [0, 0, 0]; P[ax] = s > 0 ? e.b[ax] : e.a[ax]; N[ax] = s; P[p] = a ? e.b[p] : e.a[p]; P[q] = b ? e.b[q] : e.a[q];
-        pos.push(...P.map(v => v * mm)); nor.push(...N); lm.push(...fenyUV(kz < M.ATJARO.z0 ? L.hatfal : L.athidalo, P[1], P[2]));
+        pos.push(...P.map(v => v * mm)); nor.push(...N); lm.push(...fenyUV(e.f, P[1], P[2]));
         const v = e.tipus === 'filc' ? .012 : ax === 0 ? .9 : P[0] > xf + .01 ? .5 : .12;   // a lamellák oldala a filc felé sötétedik
         col.push(v, v, v);
       }
@@ -461,7 +464,7 @@ $('#adatlap').onclick = e => {
 for (const [id, k] of [['spot', 'spot'], ['ruha', 'ruha'], ['fal', 'fal'], ['szam', 'szam'], ['meret', 'meret'], ['el', 'el'], ['tamasz', 'tamasz'], ['halo', 'halo'], ['akusztika', 'akusztika']]) $('#k-' + id).onchange = e => { all[k] = e.target.checked; allapot(); };
 function panelInfo() {
   const p = panelAdat, r = [`${p.db} lamella, a tényleges köz ${szam(p.koz)} mm.`];
-  if (p.vagott) r.push('Az átjáró szélénél egy lamellát hosszában vágni kell.');
+  if (p.vagott.length) r.push(`A falnál vágott lamella: ${p.vagott.map(w => szam(Math.round(w))).join(' és ')} mm széles.`);
   $('#panel-info').textContent = r.join(' ');
 }
 $$('[data-panel]').forEach(i => {
