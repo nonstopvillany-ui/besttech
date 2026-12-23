@@ -26,7 +26,7 @@ export function harom(vaszon, T, kat, { modulok, m0, nev }) {
   const kek = new THREE.MeshLambertMaterial({ color: '#1f49d6' }), feh = new THREE.MeshLambertMaterial({ color: '#ffffff' }), sarga = new THREE.MeshBasicMaterial({ color: '#ffd76a' });
   for (const e of T.elemek) {
     const q = falE(T, e), K = kat[e.t];
-    if (!q) { const d = e.t === 'spot' ? .05 : .16, m = new THREE.Mesh(new THREE.CylinderGeometry(d, d, .05, 28), sarga); m.position.set((e.x - cx) * mm, H * mm - .03, (e.y - cy) * mm); fo.add(m); continue; }
+    if (!q) { const d = e.t === 'spot' ? .05 : .16, m = new THREE.Mesh(new THREE.CylinderGeometry(d, d, .05, 28), /^venti/.test(e.t) ? kek : sarga); m.position.set((e.x - cx) * mm, H * mm - .03, (e.y - cy) * mm); fo.add(m); continue; }
     const M = modulok(e, q.u); for (const o of M) { const w = (o.d || 82) * mm, a = new THREE.Mesh(new THREE.BoxGeometry(w * 1.25, w * 1.25, .02).translate(o.u * mm, o.m * mm, .01), kek); allit(a, q.f); if (!o.d) allit(new THREE.Mesh(new THREE.BoxGeometry(w * .8, w * .8, .008).translate(o.u * mm, o.m * mm, .023), feh), q.f); }
     const [x, y] = pont(q.f, q.u); felirat(`${nev(e)} · ${Math.round(m0(e))} cm`, (x - cx + q.f.nx * 130) * mm, m0(e) * .01 + .16, (y - cy + q.f.ny * 130) * mm, true);
   }

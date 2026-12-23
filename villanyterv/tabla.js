@@ -16,10 +16,14 @@ export const jeloles = o => o.k === 'fi' ? `${o.p}P ${o.f} / ${o.mA} mA` : o.k =
 // sorszámok: a biztosítékok és készülékek F1, F2…, a Fi-relék FI1, FI2…
 export const sorszamok = t => { let f = 0, i = 0; const m = new Map(); for (const o of t.sor.flat()) m.set(o, o.k === 'ures' ? '' : o.k === 'fi' ? `FI${++i}` : `F${++f}`); return m; };
 export const MW = 180, MH = 850, SH = 1650, KX = 220, KY = 260;
-export const meret = t => ({ w: t.modul * MW + 2 * KX, h: t.sor.length * SH + 60 });
+// a sorok alatt: betáplálás és a modult nem foglaló Wi-Fi-s kapcsolók
+const ALSO = 190;
+export const betap = t => t.be?.a || t.be?.kabel ? [t.be.a ? `${t.be.f || 3}×${t.be.a} A` : '', t.be.kabel].filter(Boolean).join(', ') : '';
+export const vanTabla = t => !!(t.sor.flat().length || t.wifi?.length || betap(t));
+export const meret = t => ({ w: t.modul * MW + 2 * KX, h: t.sor.length * SH + 60 + ((betap(t) ? 1 : 0) + (t.wifi?.length || 0)) * ALSO + (betap(t) || t.wifi?.length ? 60 : 0) });
 export const helye = (t, x, y) => { const s = Math.max(0, Math.min(t.sor.length - 1, Math.floor((y - 60) / SH))); return { s, m: (x - KX) / MW }; };
-export const ervenyesTabla = t => t == null || (Number.isInteger(t.modul) && t.modul > 0 && t.modul < 61 && Array.isArray(t.sor) && t.sor.length > 0 && t.sor.length < 13 && t.sor.every(s => Array.isArray(s) && s.every(o => FAJTA[o.k] && Number.isInteger(o.w) && o.w > 0 && o.w < 61 && Number.isInteger(o.p) && o.p > 0 && o.p < 5 && (o.kor == null || (Array.isArray(o.kor) && o.kor.every(x => typeof x === 'string'))))));
-export const rajzTabla = (t, ki, sv, tx, tordel, nevE) => {
+export const ervenyesTabla = t => t == null || ((t.wifi == null || (Array.isArray(t.wifi) && t.wifi.every(w => w && Array.isArray(w.kor) && w.kor.every(x => typeof x === 'string')))) && (t.be == null || typeof t.be === 'object') && Number.isInteger(t.modul) && t.modul > 0 && t.modul < 61 && Array.isArray(t.sor) && t.sor.length > 0 && t.sor.length < 13 && t.sor.every(s => Array.isArray(s) && s.every(o => FAJTA[o.k] && Number.isInteger(o.w) && o.w > 0 && o.w < 61 && Number.isInteger(o.p) && o.p > 0 && o.p < 5 && (o.kor == null || (Array.isArray(o.kor) && o.kor.every(x => typeof x === 'string'))))));
+export const rajzTabla = (t, ki, sv, tx, tordel, nevE, wifiSz) => {
   const { w, h } = meret(t), g = sv('g', {}, sv('rect', { class: 'doboz', x: 0, y: 0, width: w, height: h, rx: 40 })), N = sorszamok(t);
   t.sor.forEach((S, i) => {
     const y = 60 + i * SH + KY - 60; g.append(tx({ class: 'tsor', x: KX, y: y - 50 }, `${i + 1}. sor`), tx({ class: 'tsor jobb', x: w - KX, y: y - 50 }, `${foglalt(S)} / ${t.modul} modul`), sv('rect', { class: 'hely', x: KX, y, width: t.modul * MW, height: MH }));
@@ -35,5 +39,7 @@ export const rajzTabla = (t, ki, sv, tx, tordel, nevE) => {
       g.append(e); x += W;
     }
   });
+  let y = t.sor.length * SH + 60; const sor = (cl, id, a, b) => { const e = sv('g', { class: `also ${cl}` + (id && ki === id ? ' ki' : ''), ...(id ? { 'data-id': id } : {}) }, sv('rect', { x: KX, y, width: t.modul * MW, height: ALSO - 40, rx: 24 }), tx({ class: 'tsor', x: KX + 50, y: y + 96 }, a), tx({ class: 'tsor halv', x: KX + 620, y: y + 96 }, tordel(b, t.modul * MW - 700, 60, 500)[0])); g.append(e); y += ALSO; };
+  if (betap(t)) sor('betap', '', 'Betáplálás', betap(t)); (t.wifi || []).forEach((w, i) => sor('wifi', w.id, `Wi-Fi ${i + 1}`, wifiSz(w)));
   return g;
 };

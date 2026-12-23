@@ -78,6 +78,8 @@ thead th{font-weight:650}
 .fcim{font-size:92px;font-weight:600;fill:#4b463f;paint-order:stroke;stroke:#ffffffcc;stroke-width:26px}
 .ejto{pointer-events:none;stroke:#c0271c;stroke-width:6;stroke-dasharray:26 20}
 .cso path{fill:none;stroke-linecap:round}.csov{stroke:#1c8458;stroke-opacity:.85}.csofog{stroke:transparent;stroke-width:70;pointer-events:none}.csot{font-size:58px;font-weight:650;fill:#156b46;paint-order:stroke;stroke:#fff;stroke-width:18px;stroke-linejoin:round;text-anchor:start!important;pointer-events:none}
+.tipkep{display:block;width:min(100%,260px);max-height:260px;object-fit:contain;border:1px solid var(--vonal);border-radius:9px;background:#fff}.tip,.tipus{display:grid;gap:8px;justify-items:start}.tipus>label{width:100%}.tipus .gomb{width:auto}.tipek{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.also rect{fill:#fff;stroke:#a39c91;stroke-width:6}.also.wifi{cursor:pointer}.also.wifi rect{stroke:#0c3bd0}.also.ki rect{fill:#e8eefc;stroke-width:14}.tsor.halv{font-weight:500}
 #eszkozok[inert]{opacity:.35}
 .csomod .csofog{pointer-events:stroke}.csomod .cso{cursor:pointer}.cso.ki .csov{stroke:#d9730d;stroke-opacity:1}
 .fe rect,.fe circle{fill:#fff;stroke:#0c3bd0;stroke-width:5}.fe .keret{stroke-width:7}.fe path{fill:none;stroke:#0c3bd0;stroke-width:4}.fe path.v{stroke-width:9;stroke-linecap:round}.fe .kij{fill:#d5e4d0;stroke-width:3}
@@ -115,7 +117,7 @@ select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px s
 .kesz{cursor:pointer}.kesz rect{fill:#fff;stroke:#26231f;stroke-width:7}.kesz circle{fill:#d7d2c9;stroke:#26231f;stroke-width:4}.kesz .kar{fill:#26231f;stroke:none}.kesz.fi>rect:first-child{fill:#e9eefc}.kesz.fi .kar{fill:#0c3bd0}.kesz.ures>rect{fill:#fff;stroke:#b9b2a6;stroke-dasharray:24 18}
 .kesz.ki>rect:first-child{stroke:#1f49d6;stroke-width:22}
 .tn{font-size:62px;font-weight:600;fill:#6b655c}.tf{font-weight:750;fill:#26231f}svg .tk{font-size:58px;font-weight:600;fill:#4b463f}.tnev{font-size:56px;font-weight:500;fill:#26231f;text-anchor:end!important}
-.tcim{font-size:16px;margin:6px 0 0}.tlista button{display:grid;grid-template-columns:40px auto minmax(0,1fr);gap:8px;width:100%;text-align:left;justify-content:start;border:0;border-top:1px solid var(--vonal);border-radius:0;padding:8px 4px;align-items:baseline}.tlista .ki button{background:var(--jel-h)}.halk{color:var(--halk)}
+.tcim{font-size:16px;margin:6px 0 0}.tlista button{display:grid;grid-template-columns:minmax(40px,max-content) auto minmax(0,1fr);gap:8px;width:100%;text-align:left;justify-content:start;border:0;border-top:1px solid var(--vonal);border-radius:0;padding:8px 4px;align-items:baseline}.tlista .ki button{background:var(--jel-h)}.halk{color:var(--halk)}
 .lepesek{padding-left:20px;margin:0;display:grid;gap:12px}.lepesek button{display:flex;margin-top:8px}
 .hibasor{display:grid;gap:8px;justify-items:start}
 .korsor{display:grid;grid-template-columns:minmax(0,1fr) 74px 88px;gap:6px;align-items:center}.korsor button{padding:2px;font-size:14px;flex-direction:column;line-height:1.1}.korsor small{color:var(--halk);font-size:12px}.korsor [aria-pressed=true]{background:#0c3bd0;border-color:#0c3bd0;color:#fff;font-weight:600}.szeg button{padding:0 4px}
