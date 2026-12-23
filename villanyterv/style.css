@@ -76,7 +76,10 @@ thead th{font-weight:650}
 .fallap{fill:#faf8f4;stroke:#26231f;stroke-width:14}.padlo{stroke:#26231f;stroke-width:34}
 .fnyil rect{fill:#fff;stroke:#26231f;stroke-width:11}.fnyil.ablak rect{fill:#dcedf6}.fnyil.ajto rect{fill:#efe6d6}.fnyil path{fill:none;stroke:#26231f;stroke-width:6;stroke-opacity:.45}
 .fcim{font-size:92px;font-weight:600;fill:#4b463f;paint-order:stroke;stroke:#ffffffcc;stroke-width:26px}
-.ejto{stroke:#c0271c;stroke-width:6;stroke-dasharray:26 20}
+.ejto{pointer-events:none;stroke:#c0271c;stroke-width:6;stroke-dasharray:26 20}
+.cso path{fill:none;stroke-linecap:round}.csov{stroke:#1c8458;stroke-opacity:.85}.csofog{stroke:transparent;stroke-width:70;pointer-events:none}.csot{font-size:58px;font-weight:650;fill:#156b46;paint-order:stroke;stroke:#fff;stroke-width:18px;stroke-linejoin:round;text-anchor:start!important;pointer-events:none}
+#eszkozok[inert]{opacity:.35}
+.csomod .csofog{pointer-events:stroke}.csomod .cso{cursor:pointer}.cso.ki .csov{stroke:#d9730d;stroke-opacity:1}
 .fe rect,.fe circle{fill:#fff;stroke:#0c3bd0;stroke-width:5}.fe .keret{stroke-width:7}.fe path{fill:none;stroke:#0c3bd0;stroke-width:4}.fe path.v{stroke-width:9;stroke-linecap:round}.fe .kij{fill:#d5e4d0;stroke-width:3}
 .fe .fog{fill:transparent;stroke:none}
 .apro{fill:#0c3bd0;font-weight:650}

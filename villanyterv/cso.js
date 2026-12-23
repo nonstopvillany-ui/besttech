@@ -1,0 +1,49 @@
+// Csövezés a fali nézetben: két doboz között, vagy dobozból pipával az álmennyezet fölé, a sarokba, a padlóba.
+// Méretek mm-ben, y lefelé nő. doboz: { mod: [{ u, y }], x0, x1, y0, y1 }; cso: { id, a, b, n: darab, d: átmérő, ir: másik útvonal }
+export const VEG = { pipa: 'Pipa az álmennyezet fölé', bal: 'Tovább a bal sarokba', jobb: 'Tovább a jobb sarokba', pad: 'Le a padlóba' };
+export const MERET = [13, 16, 40];
+const HEZAG = 10, FEL = 30, r1 = v => Math.round(v * 10) / 10;
+const tav = (p, q) => Math.hypot(p.u - q.u, p.y - q.y);
+
+// a cső alaprajza eltolás nélkül: melyik doboztól melyikig, milyen fordulóval
+const terv = (c, A, B, L, H) => {
+  if (c.b === 'pipa') { const p = A.mod[0]; return { t: 'pipa', x: p.u, y: A.y0, s: p.u > L - 220 ? -1 : 1 }; }
+  if (c.b === 'pad') { const p = A.mod.at(-1); return { t: 'v', x: p.u, x2: p.u, y1: A.y1, y2: H + 60 }; }
+  if (c.b === 'bal') return { t: 'h', y: A.mod[0].y, y2: A.mod[0].y, x1: 0, x2: A.x0 };
+  if (c.b === 'jobb') { const p = A.mod.at(-1); return { t: 'h', y: p.y, y2: p.y, x1: A.x1, x2: L }; }
+  let P = A.mod[0], Q = B.mod[0]; for (const p of A.mod) for (const q of B.mod) if (tav(p, q) < tav(P, Q)) { P = p; Q = q; }
+  let V = { ...A, p: P }, W = { ...B, p: Q }; if ((V.p.y < W.p.y) !== !!c.ir) [V, W] = [W, V];   // V-ből függőlegesen indul, W-be oldalról ér
+  const sv = Math.sign(V.p.y - W.p.y), sh = Math.sign(W.p.u - V.p.u), ye = sv > 0 ? V.y0 : V.y1, xe = sh > 0 ? W.x0 : W.x1, fx = (xe - V.p.u) * sh, fy = (ye - W.p.y) * sv;
+  if (fx > 60 && fy > 60) return { t: 'L', x: V.p.u, y: W.p.y, ye, xe, sv, sh, r: Math.min(220, fx - 15, fy - 15), hx: fx, hy: fy };
+  const [F, G] = A.mod[0].y < B.mod[0].y ? [{ ...A, p: P }, { ...B, p: Q }] : [{ ...B, p: Q }, { ...A, p: P }], [M, N] = P.u < Q.u ? [{ ...A, p: P }, { ...B, p: Q }] : [{ ...B, p: Q }, { ...A, p: P }];
+  return Math.abs(P.y - Q.y) >= Math.abs(P.u - Q.u) ? { t: 'v', x: F.p.u, x2: G.p.u, y1: F.y1, y2: G.y0 } : { t: 'h', y: M.p.y, y2: N.p.y, x1: M.x1, x2: N.x0 };
+};
+const szakasz = (t, ox, oy) => t.t === 'v' ? [{ v: 1, k: t.x + ox, a: t.y1, b: t.y2 }, { v: 1, k: t.x2 + ox, a: t.y1, b: t.y2 }] : t.t === 'h' ? [{ v: 0, k: t.y + oy, a: t.x1, b: t.x2 }, { v: 0, k: t.y2 + oy, a: t.x1, b: t.x2 }]
+  : t.t === 'pipa' ? [{ v: 1, k: t.x + ox, a: -60, b: t.y }] : [{ v: 1, k: t.x + ox, a: Math.min(t.y, t.ye), b: Math.max(t.y, t.ye) }, { v: 0, k: t.y + oy, a: Math.min(t.x, t.xe), b: Math.max(t.x, t.xe) }];
+const utkozik = (S, d, volt) => S.some(s => volt.some(w => w.v === s.v && Math.abs(w.k - s.k) < (w.d + d) / 2 + HEZAG - .5 && Math.min(w.b, s.b) - Math.max(w.a, s.a) > 20));
+const be = v => Math.max(-FEL, Math.min(FEL, v));            // a széles köteg szélső csövei a doboznál íven összehúznak
+const rajz = (t, ox, oy) => {
+  if (t.t === 'v' || t.t === 'h') {
+    const v = t.t === 'v', o = v ? ox : oy, a = v ? t.y1 : t.x1, b = v ? t.y2 : t.x2, k = v ? t.x : t.y, k2 = v ? t.x2 : t.y2, P = (h, s) => v ? `${r1(s)} ${r1(h)}` : `${r1(h)} ${r1(s)}`, m = (a + b) / 2;
+    if (Math.abs(be(o) - o) > .5 && b - a > 260) return { d: `M${P(a, k + be(o))}C${P(a + 60, k + be(o))} ${P(a + 60, k + o)} ${P(a + 120, k + o)}C${P(m, k + o)} ${P(m, k2 + o)} ${P(b - 120, k2 + o)}C${P(b - 60, k2 + o)} ${P(b - 60, k2 + be(o))} ${P(b, k2 + be(o))}`, h: Math.hypot(b - a, k2 - k), c: v ? [k + o, m] : [m, k + o] };
+    return { d: `M${P(a, k + o)}C${P(m, k + o)} ${P(m, k2 + o)} ${P(b, k2 + o)}`, h: Math.hypot(b - a, k2 - k), c: v ? [(k + k2) / 2 + o, m] : [m, (k + k2) / 2 + o] };
+  }
+  if (t.t === 'pipa') { const x = t.x + ox, e = ox * t.s, y = -50 + e, u = t.y - y > 160 && Math.abs(be(ox) - ox) > .5; return { d: `M${r1(u ? t.x + be(ox) : x)} ${r1(t.y)}${u ? `C${r1(t.x + be(ox))} ${r1(t.y - 60)} ${r1(x)} ${r1(t.y - 60)} ${r1(x)} ${r1(t.y - 120)}` : ''}V${r1(y)}a80 80 0 0 ${t.s > 0 ? 1 : 0} ${80 * t.s} -80h${r1((70 - e) * t.s)}`, h: t.y - y + 196, c: [x, Math.max(40, (t.y + y) / 2)] }; }
+  const x = t.x + ox, y = t.y + oy, r = Math.max(25, Math.min(t.r - (ox * t.sh + oy * t.sv) / 2, t.hx - 10 - Math.max(0, ox * t.sh), t.hy - 10 - Math.max(0, oy * t.sv)));
+  const ux = Math.abs(be(ox) - ox) > .5 && t.hy - r > 130, uy = Math.abs(be(oy) - oy) > .5 && t.hx - r > 130, ys = t.ye - t.sv * 120, xs = t.xe - t.sh * 120;
+  return { d: `M${r1(ux ? t.x + be(ox) : x)} ${r1(t.ye)}${ux ? `C${r1(t.x + be(ox))} ${r1((t.ye + ys) / 2)} ${r1(x)} ${r1((t.ye + ys) / 2)} ${r1(x)} ${r1(ys)}` : ''}V${r1(y + t.sv * r)}A${r1(r)} ${r1(r)} 0 0 ${t.sv * t.sh > 0 ? 1 : 0} ${r1(x + t.sh * r)} ${r1(y)}${uy ? `H${r1(xs)}C${r1((t.xe + xs) / 2)} ${r1(y)} ${r1((t.xe + xs) / 2)} ${r1(t.y + be(oy))} ${r1(t.xe)} ${r1(t.y + be(oy))}` : `H${r1(t.xe)}`}`, h: t.hx + t.hy - .43 * r, c: t.hy > t.hx ? [x, (y + t.sv * r + t.ye) / 2] : [(x + t.sh * r + t.xe) / 2, y] };
+};
+// minden cső a legközelebbi szabad sávba kerül, hogy ne fedjék egymást
+export const utak = (csovek, doboz, L, H) => {
+  const volt = [], KI = [];
+  for (const c of csovek) {
+    const A = doboz(c.a), B = VEG[c.b] ? null : doboz(c.b); if (!A || (!B && !VEG[c.b])) continue;
+    const t = terv(c, A, B, L, H), S = [];
+    for (let i = 0; i < c.n; i++) {
+      const e = Array.from({ length: 41 }, (_, k) => (k - 20) * 6.5), X = t.t === 'h' ? [0] : e, Y = t.t === 'v' || t.t === 'pipa' ? [0] : e, J = X.flatMap(x => Y.map(y => [x, y, Math.abs(x) + Math.abs(y) + (t.t === 'L' && x * t.sh * y * t.sv < 0 ? 60 : 0) + (x < 0 || y < 0 ? .1 : 0)])).sort((p, q) => p[2] - q[2]);
+      const [ox, oy] = J.find(([x, y]) => !utkozik(szakasz(t, x, y), c.d, volt)) || J[0]; volt.push(...szakasz(t, ox, oy).map(s => ({ ...s, d: c.d }))); S.push(rajz(t, ox, oy));
+    }
+    KI.push({ c, S, L: t.t === 'L' });
+  }
+  return KI;
+};
