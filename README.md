@@ -5,6 +5,7 @@ A kezdőoldal (`index.html`) a tervek menüje, minden terv külön mappában van
 | Mappa | Mi van benne |
 |---|---|
 | `gardrob/` | Gardróbszoba és hálószoba 3D látványterve |
+| `villanyterv/` | Villanyterv-tervező: alaprajz, fali nézetek, 3D, megosztható link |
 | `kepek/` | a menü képei és az ikon |
 
 A kezdőoldal és a tervek egyszerű jelszót kérnek (`KULCS` az `index.html`-ben és a `gardrob/src/sablon.html`-ben). Ez csak a véletlen látogatókat tartja távol, a tároló tartalma nyilvános.
@@ -12,3 +13,13 @@ A kezdőoldal és a tervek egyszerű jelszót kérnek (`KULCS` az `index.html`-b
 Vendégek: a Beállítások oldalon készül nekik saját link és jelszó. A jogosultság a linkben utazik, ezért utólag nem vonható vissza, és a lista csak a készítő böngészőjében van meg.
 
 Új terv felvétele: új mappa saját `index.html` fájllal, benne a `sablon.html` eleji belépés-ellenőrzés a mappa nevével, majd egy új `<li data-terv="mappanév">` kártya a kezdőoldalon.
+
+## Villanyterv
+
+A szerelvények listája, rajzjelei és alapmagasságai a `villanyterv/kat.js`-ben vannak. A 3D nézet forrása a `src/harom.js`, módosítás után a `villanyterv/` mappából:
+
+```bash
+NODE_PATH=../gardrob/node_modules ../gardrob/node_modules/.bin/esbuild src/harom.js --bundle --format=esm --minify --outfile=harom.min.js
+```
+
+A tervek a böngészőben maradnak. A kollégának küldött link (`#t=…`) a teljes tervet tartalmazza az eredeti alaprajz képe nélkül, csak megnézhető, és jelszó nélkül nyílik. Ügyfél terve ne kerüljön ebbe a nyilvános tárolóba.

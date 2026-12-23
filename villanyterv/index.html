@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<script>if (!location.hash.startsWith('#t=') && /^\/besttech\/villanyterv\/(index\.html)?$/.test(location.pathname) && localStorage.getItem('belepve') !== 'e932ee487ec60644124ae736ddc51dc03748556a1e5e7036d5918520ce27d0d5' && !(JSON.parse(localStorage.getItem('vendeg') || '{}').t || []).includes('villanyterv')) location.replace('../');</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Villanyterv</title>
+<link rel="icon" type="image/png" href="../kepek/villanyterv-ikon.png">
+<link rel="apple-touch-icon" href="../kepek/villanyterv-ikon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="kezdo">
+  <div class="fej"><h1>Villanyterv</h1><a class="gomb" href="../">Vissza a menübe</a></div>
+  <p>Nyiss meg egy alaprajzot, és tedd rá a kapcsolókat, dugaljakat, dobozokat és lámpákat. A fali nézet magától beméreteződik. A terv ezen az eszközön marad, az oldal nem tölti fel sehova.</p>
+  <label class="gomb fo" id="nyitGomb">Alaprajz vagy mentett terv megnyitása<input id="fajl" type="file" accept=".pdf,.json,.villanyterv,application/pdf,application/json,image/*"></label>
+  <p id="kezdohiba" class="hiba" role="alert"></p>
+  <div id="tervek" hidden><h2>Terveim ezen az eszközön</h2><ul id="tervlista"></ul></div>
+</section>
+
+<section id="szerk" hidden>
+  <header>
+    <button id="bezar">Tervek</button>
+    <input id="nev" aria-label="A terv neve" maxlength="80">
+    <nav id="nezetek" aria-label="Nézet"><button data-n="alap">Alaprajz</button><button data-n="fal">Falak</button><button data-n="3d">3D</button><button data-n="lista">Lista</button></nav>
+    <span class="gombok"><button id="vissza" disabled>Visszavonás</button><button id="mentes">Mentés fájlba</button><button id="nyomtat">Nyomtatás</button><button id="oszt" class="fo">Link a kollégának</button></span>
+  </header>
+  <main>
+    <nav id="eszkozok" aria-label="Eszközök"></nav>
+    <div id="lap">
+      <svg id="rajz" xmlns="http://www.w3.org/2000/svg" aria-label="Rajz"><image id="hatter" preserveAspectRatio="none"/><g id="gfal"/><g id="gszoba"/><g id="gnyil"/><g id="gmeret"/><g id="gelem"/><g id="gfalnezet"/><g id="gseged"/></svg>
+      <canvas id="ter" hidden aria-label="3D nézet"></canvas>
+      <div id="lista" hidden></div>
+      <p id="sugo" role="status"></p>
+      <div id="nagyit"><button aria-label="Nagyítás" data-z="1.4">+</button><button aria-label="Kicsinyítés" data-z=".714">−</button><button data-z="0">Teljes</button></div>
+    </div>
+    <aside id="panel"></aside>
+  </main>
+</section>
+<section id="papir" aria-hidden="true"></section>
+<script type="module" src="app.js"></script>
+</body>
+</html>

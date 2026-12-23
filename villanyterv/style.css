@@ -1,0 +1,125 @@
+:root{color-scheme:light;--ink:#26231f;--halk:#6b655c;--vonal:#e4dfd7;--jel:#1f49d6;--jel-h:#e9eefc}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
+h1{font-size:clamp(28px,4vw,38px);font-weight:650;letter-spacing:-.02em;line-height:1.2;margin:0}
+h2{font-size:19px;font-weight:650;margin:0 0 8px}
+p{margin:0;color:var(--halk)}
+ul{list-style:none;margin:0;padding:0}
+button,input,textarea,.gomb{font:inherit;color:inherit;min-height:44px;border-radius:8px;padding:0 13px;border:1px solid var(--vonal);background:#fff}
+button,.gomb{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:hover,.gomb:hover{border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--vonal)}
+.fo{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.gomb input{position:absolute;width:1px;height:1px;opacity:0;min-height:0;padding:0}
+:focus-visible,.gomb:focus-within{outline:3px solid var(--jel);outline-offset:2px}
+#rajz:focus{outline:none}
+.gombok{display:flex;flex-wrap:wrap;gap:8px}
+.hiba{color:#b3261e}
+#kezdo{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(16px,4vw,40px);display:grid;gap:20px;justify-items:start}
+.fej{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;width:100%}
+#tervek{width:100%;margin-top:16px}
+#tervlista li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border-top:1px solid var(--vonal);padding:12px 0}
+#szerk{height:100dvh;display:flex;flex-direction:column}
+header{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--vonal);flex:none}
+#nev{flex:1;font-weight:650;border-color:transparent}
+#nev:hover,#nev:focus{border-color:var(--vonal)}
+#szerk main{flex:1;min-height:0;display:grid;grid-template-columns:196px minmax(0,1fr) 280px}
+#eszkozok{overflow-y:auto;padding:8px;border-right:1px solid var(--vonal);display:flex;flex-direction:column;gap:2px}
+#eszkozok button{justify-content:flex-start;gap:10px;border-color:transparent;padding:0 8px;text-align:left;flex:none;line-height:1.15;font-size:15px}
+#eszkozok button:hover{background:#f5f2ed}
+#eszkozok button[aria-pressed=true]{background:var(--jel-h);color:var(--jel);font-weight:600}
+#eszkozok svg{width:28px;height:28px;flex:none}
+#eszkozok hr{width:100%;border:0;border-top:1px solid var(--vonal);margin:6px 0}
+#lap{position:relative;overflow:hidden;background:#fff}
+#rajz{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#sugo{position:absolute;left:10px;top:10px;background:#fffffff0;color:var(--ink);border:1px solid var(--vonal);border-radius:7px;padding:5px 11px;font-size:15px;pointer-events:none;max-width:calc(100% - 20px)}
+#sugo:empty{display:none}
+#nagyit{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+#nagyit button{min-width:44px;font-weight:600}
+#panel{overflow-y:auto;border-left:1px solid var(--vonal);padding:16px;display:flex;flex-direction:column;gap:14px}
+#panel label{display:grid;gap:4px;font-weight:600;font-size:15px}
+#panel input,#panel textarea{width:100%;border-color:#8d867b;font-weight:400}
+#panel textarea{min-height:88px;padding:9px 13px;resize:vertical}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kap{display:flex!important;align-items:center;gap:10px!important;min-height:44px;font-weight:400!important}
+#panel .kap input{width:22px;min-height:22px;accent-color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:left;padding:5px 0;border-bottom:1px solid var(--vonal);vertical-align:top;font-weight:400}
+td:last-child,thead th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+thead th{font-weight:650}
+.jel{fill:#fff;stroke:#0c3bd0;stroke-width:20;stroke-linecap:round;stroke-linejoin:round}
+.jel .t{fill:#0c3bd0}.jel .n{fill:none}
+#rajz text,#papir text,.jel text{font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;text-anchor:middle}
+.jel text{stroke:none;fill:#0c3bd0;font-weight:650}
+.elem,.fe,.nyil,.fnyil{cursor:pointer}
+.fog{fill:transparent;stroke:none}
+.elem.ki .fog,.fe.ki .fog{fill:#1f49d62b;stroke:#1f49d6;stroke-width:12}
+#gelem .m,#papir .m{font-size:150px;font-weight:650;fill:#0c3bd0;paint-order:stroke;stroke:#fff;stroke-width:40px;stroke-linejoin:round}
+#gelem .m[text-anchor=start],#papir .m[text-anchor=start],.mag[text-anchor=start]{text-anchor:start!important}
+#gelem .m[text-anchor=end],#papir .m[text-anchor=end],.mag[text-anchor=end]{text-anchor:end!important}
+.szoba path{fill:#1f49d608;stroke:#1f49d6;stroke-width:12;stroke-dasharray:70 50;stroke-opacity:.4}
+.szoba.tiszta path{fill:#fff;stroke:#26231f;stroke-width:14;stroke-dasharray:none;stroke-opacity:1}
+.szoba.ki path{fill:#1f49d61c;stroke:#1f49d6;stroke-opacity:1;stroke-width:22}
+.sznev{font-size:170px;font-weight:650;fill:#6b655c}
+.tomor{fill:#bfb8ad}.falvonal{fill:none;stroke:#bfb8ad;stroke-width:200;stroke-linecap:square}
+.nyil rect{fill:#fff;stroke:#26231f;stroke-width:12}.nyil.ablak rect{fill:#d9ebf5}.nyil path{stroke:#26231f;stroke-width:12}
+.nyil.ki rect,.fnyil.ki rect{stroke:#1f49d6;stroke-width:26}
+.vazlat{fill:#1f49d61c;stroke:#1f49d6;stroke-width:20}.sp{fill:#1f49d6}.sp.elso{fill:#c0271c}
+.mv{stroke:#c0271c;stroke-width:9;fill:none}
+.mt{font-weight:600;fill:#c0271c;paint-order:stroke;stroke:#fff;stroke-width:36px;stroke-linejoin:round}
+.fallap{fill:#faf8f4;stroke:#26231f;stroke-width:14}.padlo{stroke:#26231f;stroke-width:34}
+.fnyil rect{fill:#fff;stroke:#26231f;stroke-width:11}.fnyil.ablak rect{fill:#dcedf6}.fnyil.ajto rect{fill:#efe6d6}.fnyil path{fill:none;stroke:#26231f;stroke-width:6;stroke-opacity:.45}
+.fcim{font-size:92px;font-weight:600;fill:#4b463f;paint-order:stroke;stroke:#ffffffcc;stroke-width:26px}
+.ejto{stroke:#c0271c;stroke-width:6;stroke-dasharray:26 20}
+.fe rect,.fe circle{fill:#fff;stroke:#0c3bd0;stroke-width:5}.fe .keret{stroke-width:7}.fe path{fill:none;stroke:#0c3bd0;stroke-width:4}.fe path.v{stroke-width:9;stroke-linecap:round}.fe .kij{fill:#d5e4d0;stroke-width:3}
+.fe .fog{fill:transparent;stroke:none}
+.apro{fill:#0c3bd0;font-weight:650}
+.fe .sorsz{fill:#0c3bd0;stroke:#fff;stroke-width:10}.sorszt{font-size:68px;font-weight:700;fill:#fff}
+.mag{font-size:88px;font-weight:650;fill:#c0271c;paint-order:stroke;stroke:#fff;stroke-width:34px;stroke-linejoin:round}
+#nezetek,.szeg{display:flex;gap:2px;background:#f1ede7;border-radius:9px;padding:2px}
+#nezetek button,.szeg button{border-color:transparent;background:none;min-height:42px;flex:1}
+#nezetek button[aria-pressed=true],.szeg button[aria-pressed=true]{background:#fff;border-color:var(--vonal);font-weight:650}
+#eszkozok h3{font-size:14px;font-weight:600;color:var(--halk);margin:12px 8px 2px}
+#ter{width:100%;height:100%;display:block;touch-action:none}
+#lista{position:absolute;inset:0;overflow:auto;padding:clamp(16px,3vw,32px)}#lista>*{max-width:720px}
+#lista h2{margin:28px 0 8px}#lista h2:first-child{margin-top:0}
+#lista ol{margin:0 0 14px;padding-left:24px}#lista li{padding:4px 0}#lista li span,.falista span,#papir li span{display:block;color:var(--halk)}
+.falcim{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--vonal);padding:8px 0 4px}
+.falista{list-style:none;margin:0;padding:0;counter-reset:s}
+.falista li{counter-increment:s;border-top:1px solid var(--vonal)}
+.falista button{display:block;text-align:left;width:100%;border:0;border-radius:0;padding:10px 0 10px 40px;position:relative}
+.falista button:before{content:counter(s);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:#0c3bd0;color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+.falista .ki button{background:var(--jel-h)}
+.lapoz{display:flex;align-items:center;justify-content:space-between;gap:8px}.lapoz button{min-width:52px;font-size:24px;line-height:1}
+.terkep{width:100%;max-height:150px}.terkep path{fill:#fff;stroke:#a39c91;stroke-width:60}.terkep .ez{fill:var(--jel-h)}.terkep .fv{stroke:#c0271c;stroke-width:210;stroke-linecap:round}
+select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid #8d867b;background:#fff;padding:0 8px;width:100%}
+.urlap,fieldset{display:grid;gap:10px;border:0;margin:0;padding:0}legend{font-weight:600;padding:0;margin-bottom:6px}
+.modsor{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:center}.modsor button{padding:0;font-size:20px}
+.szobagombok{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.nezo #eszkozok,.nezo header .gombok,.nezo #bezar{display:none}
+#szerk.nezo main{grid-template-columns:minmax(0,1fr) 320px}
+#szerk:is([data-mod="3d"],[data-mod=lista]) main{grid-template-columns:196px minmax(0,1fr)}
+#szerk.nezo:is([data-mod="3d"],[data-mod=lista]) main{grid-template-columns:minmax(0,1fr)}
+#papir{display:none}
+@media(max-width:1240px){header{flex-wrap:wrap}#nev{min-width:200px}}
+@media(max-width:900px){
+ #nev{order:-1;flex-basis:60%}#nezetek{flex:1 1 100%;order:3}
+ .nezo #nev{flex-basis:100%}
+ #szerk main,#szerk.nezo main,#szerk[data-mod] main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ #szerk.nezo main{grid-template-rows:minmax(0,1fr) auto}
+ #panel{border-left:0;border-top:1px solid var(--vonal);max-height:40dvh}
+ .nezo #panel{max-height:48dvh}
+ #eszkozok{flex-direction:row;overflow:auto hidden;border-right:0;border-bottom:1px solid var(--vonal);align-items:center}
+ #eszkozok button{white-space:nowrap}#eszkozok h3{margin:0 4px 0 14px;white-space:nowrap}
+ .terkep{max-height:90px}
+ #nagyit{display:none}
+}
+@media print{
+ @page{size:A4 landscape;margin:9mm}
+ #kezdo,#szerk{display:none!important}
+ #papir{display:block;font-size:10.5pt}#papir h1{font-size:15pt;margin:0 0 3mm}
+ #papir>svg{display:block;width:100%;height:172mm}
+ .plap{break-before:page}.pket{display:grid;grid-template-columns:minmax(0,1fr) 62mm;gap:6mm}.pket>svg{width:100%;height:165mm}.pket ol{padding-left:5mm}.pket li{margin-bottom:2mm}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
