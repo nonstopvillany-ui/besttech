@@ -20,17 +20,58 @@ img{display:block;width:100%;height:auto;aspect-ratio:114/68;object-fit:cover}
 div{padding:16px 20px 20px}
 h2{font-size:22px;font-weight:650;margin:0 0 2px}
 p{margin:0;color:var(--halk)}
+[hidden]{display:none!important}
+form{max-width:360px;margin:clamp(24px,12vh,120px) auto 0}
+label{display:block;font-weight:600;margin-bottom:6px}
+input,button{font:inherit;width:100%;min-height:50px;border-radius:9px;padding:0 14px}
+input{border:1px solid #8d867b;background:#fff;color:inherit}
+button{border:0;background:var(--ink);color:#fff;font-weight:600;margin-top:12px;cursor:pointer}
+button:disabled{opacity:.6}
+input:focus-visible,button:focus-visible{outline:3px solid var(--jel);outline-offset:2px}
+#hiba{color:#b3261e;min-height:1.5em;margin-top:8px}
+#fej{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;padding:0}
+#fej h1{margin:0}
+#ki{width:auto;min-height:44px;margin:0;background:none;color:var(--ink);border:1px solid var(--vonal)}
 </style>
 </head>
 <body>
 <main>
+<form id="belep" hidden>
   <h1>Látványtervek</h1>
+  <label for="jelszo">Jelszó</label>
+  <input id="jelszo" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="hiba">
+  <button>Belépés</button>
+  <p id="hiba" role="alert"></p>
+</form>
+<noscript>Az oldalhoz engedélyezni kell a JavaScriptet.</noscript>
+<section id="menu" hidden>
+  <div id="fej"><h1>Látványtervek</h1><button id="ki" type="button">Kilépés</button></div>
   <ul>
     <li><a href="gardrob/">
       <img src="kepek/gardrob.jpg" width="1140" height="680" alt="A hálószoba lamellás fala a fehér tolóajtóval, előtte az ágy">
       <div><h2>Gardrób terv</h2><p>Gardróbszoba és hálószoba 3D-ben, forgatható és bejárható</p></div>
     </a></li>
   </ul>
+</section>
 </main>
+<script>
+// Egyszerű jelszó a véletlen látogatók ellen. Nem valódi védelem: a tároló nyilvános, a fájlok ott olvashatók.
+const KULCS = 'e932ee487ec60644124ae736ddc51dc03748556a1e5e7036d5918520ce27d0d5', $ = s => document.getElementById(s);
+const mutat = be => { $('belep').hidden = be; $('menu').hidden = !be; if (!be) $('jelszo').focus(); };
+const kulcs = async j => {
+  const e = new TextEncoder(), k = await crypto.subtle.importKey('raw', e.encode(j), 'PBKDF2', false, ['deriveBits']);
+  return [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode('latvanytervek'), iterations: 200000 }, k, 256))].map(b => b.toString(16).padStart(2, '0')).join('');
+};
+$('belep').onsubmit = async e => {
+  e.preventDefault(); const g = e.submitter || $('belep').querySelector('button'); g.disabled = true; $('hiba').textContent = '';
+  try {
+    if (await kulcs($('jelszo').value.trim().toLowerCase()) === KULCS) { localStorage.setItem('belepve', KULCS); $('jelszo').value = ''; mutat(true); }
+    else { $('hiba').textContent = 'Hibás jelszó, próbáld újra.'; $('jelszo').select(); }
+  } catch { $('hiba').textContent = 'A belépés nem sikerült. Nyisd meg az oldalt privát mód nélkül, https címen.'; }
+  g.disabled = false;
+};
+$('ki').onclick = () => { localStorage.removeItem('belepve'); mutat(false); };
+mutat(localStorage.getItem('belepve') === KULCS);
+</script>
 </body>
 </html>
