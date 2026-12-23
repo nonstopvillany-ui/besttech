@@ -170,13 +170,14 @@ const nyit = { ablak: csoport('ablak'), erkely: csoport('erkely'), furdo: csopor
 {
   const feher = new THREE.MeshStandardMaterial({ color: '#f1f1ef', roughness: .45, envMapIntensity: 1.6 }), fem = new THREE.MeshStandardMaterial({ color: '#c4c6c8', roughness: .4, metalness: .3 });
   const fekete = new THREE.MeshStandardMaterial({ color: '#1a1a1b', roughness: .5 }), fa = new THREE.MeshStandardMaterial({ map: faKep, color: '#f4ece1', roughness: .65, envMapIntensity: 1.5 });
+  const glad = new THREE.MeshStandardMaterial({ map: faKep, emissiveMap: faKep, emissive: '#ffffff', emissiveIntensity: .42, roughness: .62, envMapIntensity: 1.5 });   // a falnyílás nincs a fénytérképben, ezért saját derítést kap
   const kintKep = vaszonKep(128, 512, (g, W, H) => { const r = g.createLinearGradient(0, 0, 0, H); r.addColorStop(0, '#e9f1f6'); r.addColorStop(.6, '#f3f5f4'); r.addColorStop(1, '#dfe2dd'); g.fillStyle = r; g.fillRect(0, 0, W, H); });
   const kint = new THREE.MeshBasicMaterial({ toneMapped: false, map: kintKep });
   const matt = new THREE.MeshStandardMaterial({ color: '#59605f', roughness: .32, envMapIntensity: 1.1 });       // savmart sötét üveg
   const tull = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, vertexColors: true });
   // helyi rendszer: u = szélesség, y = magasság, v = a szoba felé; a csoport forgatása teszi a falra
   const fal = (cs, u0, forgas, x, z) => { cs.position.set(x * mm, 0, z * mm); cs.rotation.y = forgas; return {
-    lec: (u, w, y, h, v, d, m = feher) => { const t = new THREE.Mesh(new THREE.BoxGeometry(w * mm, h * mm, d * mm), m); t.position.set((u + w / 2) * mm, (y + h / 2) * mm, (v + d / 2) * mm); if (m === fa) { const k = t.geometry.attributes.uv; for (let i = 0; i < k.count; i++) k.setXY(i, k.getX(i) * w / 1024, k.getY(i) * h / 2110); } cs.add(t); return t; },
+    lec: (u, w, y, h, v, d, m = feher) => { const t = new THREE.Mesh(new THREE.BoxGeometry(w * mm, h * mm, d * mm), m); t.position.set((u + w / 2) * mm, (y + h / 2) * mm, (v + d / 2) * mm); if (m === fa || m === glad) { const k = t.geometry.attributes.uv; for (let i = 0; i < k.count; i++) k.setXY(i, k.getX(i) * w / 1024, k.getY(i) * h / 2110); } cs.add(t); return t; },
     lap: (u, w, y, h, v, m) => { const t = new THREE.Mesh(new THREE.PlaneGeometry(w * mm, h * mm), m); t.position.set((u + w / 2) * mm, (y + h / 2) * mm, v * mm); cs.add(t); },
   }; };
   const keret = (f, u, w, y, h, s, v, d, m) => { f.lec(u, s, y, h, v, d, m); f.lec(u + w - s, s, y, h, v, d, m); f.lec(u + s, w - 2 * s, y, s, v, d, m); f.lec(u + s, w - 2 * s, y + h - s, s, v, d, m); };
@@ -199,9 +200,9 @@ const nyit = { ablak: csoport('ablak'), erkely: csoport('erkely'), furdo: csopor
     f.lec(-20, 65, 0, A.y + 20, -100, 112, fa); f.lec(w - 45, 65, 0, A.y + 20, -100, 112, fa); f.lec(45, w - 90, A.y - 45, 65, -100, 112, fa);
     f.lec(48, w - 96, 8, A.y - 56, -30, 8, matt); f.lec(60, 60, 1010, 50, -22, 14, fem); f.lec(75, 130, 1028, 16, -4, 30, fem);
     for (const y of [200, 1800]) f.lec(w - 105, 60, y, 60, -22, 12, fem); }
-  { const A = M.BEJARAT, w = A.x1 - A.x0, f = fal(nyit.bejarat, 0, Math.PI, A.x1, M.SZOBA.z);     // bejárat: világos tölgy ajtó, fekete vasalat, zsanér az erkély felől
-    f.lec(-20, 65, 0, A.y + 20, -100, 112, fa); f.lec(w - 45, 65, 0, A.y + 20, -100, 112, fa); f.lec(45, w - 90, A.y - 45, 65, -100, 112, fa);
-    f.lec(40, w - 80, 8, A.y - 48, -36, 40, fa); for (const y of [220, 1030, 1800]) f.lec(30, 18, y, 90, 2, 12, fekete);
+  { const A = M.BEJARAT, w = A.x1 - A.x0, f = fal(nyit.bejarat, 0, Math.PI, A.x1, M.SZOBA.z);     // bejárat: Fehér Gladstone tölgy ajtó, mint a tolóajtó, fekete vasalat, zsanér az erkély felől
+    f.lec(-20, 65, 0, A.y + 20, -100, 112, glad); f.lec(w - 45, 65, 0, A.y + 20, -100, 112, glad); f.lec(45, w - 90, A.y - 45, 65, -100, 112, glad);
+    f.lec(40, w - 80, 8, A.y - 48, -36, 40, glad); for (const y of [220, 1030, 1800]) f.lec(30, 18, y, 90, 2, 12, fekete);
     f.lec(w - 125, 50, 1010, 50, 4, 9, fekete); f.lec(w - 215, 130, 1027, 16, 28, 16, fekete); f.lec(w - 108, 16, 1027, 16, 10, 34, fekete); f.lec(w - 125, 50, 930, 50, 4, 9, fekete); }
 }
 const KINT = { ablak: p => p.z < 0, ablakfal: p => p.z < 0, erkely: p => p.x > 5.15, erkelyfal: p => p.x > 5.15, furdo: p => p.x < 0, bejarat: p => p.z > 3 };
