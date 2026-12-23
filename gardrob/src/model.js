@@ -164,3 +164,26 @@ export function atlasz(T, F) {
   if (y > ATLASZ) throw new Error('Nem fér be az atlaszba: ' + y);
   return y;
 }
+
+// Akusztikus lamellás falpanel: külön burkolati réteg a 6–9. mögötti lap és az átjáró fölötti lap ágy felőli síkján.
+// Nem bútorlap, ezért nincs a testek() között, és a fénytérképet sem érinti. A lamella/köz arány a referenciakép szerinti,
+// az osztás és a vastagság feltételezett.
+export const PANEL = { vastag: 21, filc: 9, lamella: 28, koz: 11 };
+export const PANEL_HAT = { vastag: [8, 60], filc: [2, 30], lamella: [8, 120], koz: [3, 60] };   // beállítható tartomány, mm
+export function panel(m) {
+  const X = ATJARO.x1, Z = ATJARO.z1, Zj = ATJARO.z0, Y = BUTOR_Y;
+  // egész számú lamella a teljes hosszon: a szélesség marad, a köz igazodik
+  const db = Math.max(2, Math.round((Z + m.koz) / (m.lamella + m.koz))), koz = (Z - db * m.lamella) / (db - 1), L = [];
+  const add = (tipus, x0, x1, z0, z1) => {                    // az átjárónál a panel csak a nyílás fölött folytatódik
+    if (z0 < Zj) L.push({ tipus, a: [x0, 0, z0], b: [x1, Y, Math.min(z1, Zj)] });
+    if (z1 > Zj + 1e-6) L.push({ tipus, a: [x0, ATJARO.y, Math.max(z0, Zj)], b: [x1, Y, z1] });
+  };
+  add('filc', X, X + m.filc, 0, Z);
+  let vagott = false;
+  for (let i = 0; i < db; i++) {
+    const z0 = i * (m.lamella + koz), z1 = z0 + m.lamella;
+    if (z0 < Zj - .05 && z1 > Zj + 1) vagott = true;
+    add('lamella', X + m.filc, X + m.vastag, z0, Math.abs(z1 - Zj) <= 1 ? Zj : z1);
+  }
+  return { elemek: L, db, koz, vagott };
+}

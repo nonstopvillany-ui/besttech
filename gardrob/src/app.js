@@ -11,7 +11,7 @@ const szam = v => (Math.round(v * 100) / 100).toLocaleString('hu-HU', { maximumF
 const lassu = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const all = {
   nezet: 'persp', sor: 2, val: null, egyedul: false, spot: true, feny: 55, fal: true, szam: true, meret: true,
-  el: true, tamasz: true, halo: false, ruha: true, lift: { 1: 0, 2: 0 },
+  el: true, tamasz: true, halo: false, ruha: true, akusztika: true, lift: { 1: 0, 2: 0 },
 };
 
 /* ---------- jelenet ---------- */
@@ -79,6 +79,7 @@ const ANYAG = {
   lap: sutott({ color: '#f3f3f2', roughness: .72 }), lab: sutott({ color: '#b9b8b4', roughness: .4, metalness: .25 }),
   fal: sutott({ color: '#d8d4cc', roughness: .95 }), mennyezet: sutott({ color: '#f1efeb', roughness: .95 }),
   padlo: sutott({ map: padloKep, roughness: .42 }),
+  panel: sutott({ vertexColors: true, roughness: .82 }),
 };
 
 /* ---------- statikus testek ---------- */
@@ -147,6 +148,39 @@ const halo = new THREE.Group(); szin.add(halo);
     const s = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: vaszonKep(256, 128, (c) => { c.fillStyle = '#4a4238'; c.font = '600 64px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nev, 128, 64); }) }));
     s.rotation.x = -Math.PI / 2; s.position.set((x0 + x1) / 2 * mm, .005, z1 / 2 * mm); halo.add(s);
   }
+}
+
+/* ---------- akusztikus falpanel (külön burkolati réteg) ---------- */
+const panelM = { ...M.PANEL };
+try { const t = JSON.parse(localStorage.getItem('gardrob-panel')); for (const k in panelM) if (Number.isFinite(t?.[k])) panelM[k] = Math.min(M.PANEL_HAT[k][1], Math.max(M.PANEL_HAT[k][0], t[k])); } catch { /* nincs mentett érték */ }
+if (panelM.filc > panelM.vastag - 1) Object.assign(panelM, M.PANEL);
+const panelHalo = new THREE.Mesh(new THREE.BufferGeometry(), ANYAG.panel); csoport('akusztika').add(panelHalo);
+let panelAdat;
+{ // a panel a mögötte lévő lap előre számolt fényét kapja
+  const lapja = e => F.filter(f => T[f.id].elem === e && f.ax === 0 && f.s > 0).sort((a, b) => (b.p1 - b.p0) * (b.q1 - b.q0) - (a.p1 - a.p0) * (a.q1 - a.q0))[0];
+  const L = { hatfal: lapja('hatfal'), athidalo: lapja('athidalo') }, fog = (v, a, b) => Math.min(b, Math.max(a, v));
+  const fenyUV = (f, y, z) => {
+    const i = (fog(y, f.p0, f.p1) - f.p0) / (f.p1 - f.p0) * (f.nu - 1), j = (fog(z, f.q0, f.q1) - f.q0) / (f.q1 - f.q0) * (f.nv - 1);
+    return [(f.x + (f.fordit ? j : i) + .5) / feny.w, (f.y + (f.fordit ? i : j) + .5) / feny.h];
+  };
+  panelHalo.userData.epit = () => {
+    panelAdat = M.panel(panelM);
+    const pos = [], nor = [], lm = [], col = [], ix = [], xf = M.ATJARO.x1 + panelM.filc;
+    for (const e of panelAdat.elemek) for (const [ax, s] of [[0, 1], [2, 1], [2, -1], [1, 1], [1, -1]]) {
+      const p = (ax + 1) % 3, q = (ax + 2) % 3, n0 = pos.length / 3, kz = (e.a[2] + e.b[2]) / 2;
+      for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
+        const P = [0, 0, 0], N = [0, 0, 0]; P[ax] = s > 0 ? e.b[ax] : e.a[ax]; N[ax] = s; P[p] = a ? e.b[p] : e.a[p]; P[q] = b ? e.b[q] : e.a[q];
+        pos.push(...P.map(v => v * mm)); nor.push(...N); lm.push(...fenyUV(kz < M.ATJARO.z0 ? L.hatfal : L.athidalo, P[1], P[2]));
+        const v = e.tipus === 'filc' ? .012 : ax === 0 ? .9 : P[0] > xf + .01 ? .5 : .12;   // a lamellák oldala a filc felé sötétedik
+        col.push(v, v, v);
+      }
+      ix.push(...(s > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).map(i => i + n0));
+    }
+    const g = new THREE.BufferGeometry(), at = (n, a, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k));
+    at('position', pos, 3); at('normal', nor, 3); at('color', col, 3); at('lm', lm, 2); at('uv', lm, 2); g.setIndex(ix);
+    panelHalo.geometry.dispose(); panelHalo.geometry = g; frissit();
+  };
+  panelHalo.userData.epit();
 }
 
 /* ---------- spotlámpák ---------- */
@@ -306,18 +340,19 @@ function repul(p, t) {
   if (lassu) { kp.position.copy(p); vez.target.copy(t); vez.update(); frissit(); return; }
   tw = { p0: kp.position.clone(), t0: vez.target.clone(), p, t, k: performance.now() };
 }
+const AGY = { p: new THREE.Vector3(5.95, 1.6, 2.15), t: new THREE.Vector3(2.07, 1.36, 1.42) };
 const SOR = { 1: [1], 2: [2, 3, 4, 5], 6: [6, 7, 8, 9] };
 const jar = { yaw: 0, pitch: 0, gomb: new Set() };
 function nezet(n, ut = {}) {
   const elozo = all.nezet; all.nezet = n; tw = null;
-  $$('#nezetek button').forEach(b => b.setAttribute('aria-pressed', b.dataset.nezet === n));
+  $$('#nezetek button').forEach(b => b.setAttribute('aria-pressed', b.dataset.nezet === (ut.agy ? 'agy' : n)));
   $('#alnezet').hidden = n !== 'elol'; $('#iranyok').hidden = n !== 'seta'; jar.gomb.clear();
   vez.enabled = n !== 'seta'; vez.enableRotate = n === 'persp'; ko.zoom = 1;
   vez.mouseButtons.LEFT = n === 'persp' ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN; vez.touches.ONE = n === 'persp' ? THREE.TOUCH.ROTATE : THREE.TOUCH.PAN;
   kam = n === 'felul' || n === 'elol' ? ko : kp; vez.object = kam;
   if (n === 'persp') {
     const cel = ut.cel || PERSP;
-    if (elozo !== 'persp' && !ut.cel) { kp.position.copy(PERSP.p); vez.target.copy(PERSP.t); }
+    if (elozo !== 'persp') { kp.position.copy(cel.p); vez.target.copy(cel.t); }
     kp.fov = ut.cel ? 46 : 62; repul(cel.p.clone(), cel.t.clone());
   } else if (n === 'felul') {
     keret = vaszon.clientWidth < 600 ? { w: 4.3, h: 4.9 } : { w: 3.35, h: 4.35 }; vez.target.set(.98, 0, 1.5); ko.position.set(.98, 12, 1.5001); ortoKeret();
@@ -351,7 +386,7 @@ function allapot() {
   const lat = all.lathato || (all.egyedul && all.val ? [all.val] : null), csak = !!all.lathato || !!lat;
   for (const c of M.SZEKRENYEK) csoport('c' + c.n).visible = !lat || lat.includes(c.n);
   const hat = !lat || all.sor === 6 && all.nezet === 'elol';
-  csoport('hatfal').visible = csoport('athidalo').visible = hat; csoport('takaro').visible = !lat || lat.includes(2) && lat.length > 1;
+  csoport('hatfal').visible = csoport('athidalo').visible = hat; csoport('akusztika').visible = hat && all.akusztika; csoport('takaro').visible = !lat || lat.includes(2) && lat.length > 1;
   csoport('fal').visible = csoport('mennyezet').visible = all.fal && !csak; csoport('padlo').visible = !csak;
   halo.visible = all.halo;
   szamok.forEach(s => { s.visible = all.szam; });
@@ -402,7 +437,7 @@ function liftre(n, v) {
   all.lift[n] = v; liftMozgas[n] = { a: lift[n].t, b: v, k: performance.now() }; if (lassu) { liftAllas(lift[n], v); delete liftMozgas[n]; }
   $$(`[data-lift="${n}"] button`).forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === v)); adatlap(); allapot();
 }
-$('#nezetek').onclick = e => { const n = e.target.dataset.nezet; if (n) { if (n !== 'persp') all.egyedul = false; nezet(n, n === 'elol' && all.sor === 0 ? { sor: 2 } : {}); adatlap(); } };
+$('#nezetek').onclick = e => { const n = e.target.dataset.nezet; if (n === 'agy') { all.egyedul = false; nezet('persp', { cel: AGY, agy: true }); adatlap(); } else if (n) { if (n !== 'persp') all.egyedul = false; nezet(n, n === 'elol' && all.sor === 0 ? { sor: 2 } : {}); adatlap(); } };
 $('#alnezet').onclick = e => { const s = +e.target.dataset.sor; if (s) nezet('elol', { sor: s }); };
 $('#valaszto').onclick = e => { const n = +e.target.dataset.n; if (n) valaszt(all.val === n ? null : n); };
 $('#fulek').onclick = e => e.target.role === 'tab' && ful(e.target);
@@ -423,7 +458,26 @@ $('#adatlap').onclick = e => {
     adatlap();
   }
 };
-for (const [id, k] of [['spot', 'spot'], ['ruha', 'ruha'], ['fal', 'fal'], ['szam', 'szam'], ['meret', 'meret'], ['el', 'el'], ['tamasz', 'tamasz'], ['halo', 'halo']]) $('#k-' + id).onchange = e => { all[k] = e.target.checked; allapot(); };
+for (const [id, k] of [['spot', 'spot'], ['ruha', 'ruha'], ['fal', 'fal'], ['szam', 'szam'], ['meret', 'meret'], ['el', 'el'], ['tamasz', 'tamasz'], ['halo', 'halo'], ['akusztika', 'akusztika']]) $('#k-' + id).onchange = e => { all[k] = e.target.checked; allapot(); };
+function panelInfo() {
+  const p = panelAdat, r = [`${p.db} lamella, a tényleges köz ${szam(p.koz)} mm.`];
+  if (p.vagott) r.push('Az átjáró szélénél egy lamellát hosszában vágni kell.');
+  $('#panel-info').textContent = r.join(' ');
+}
+$$('[data-panel]').forEach(i => {
+  const k = i.dataset.panel; [i.min, i.max] = M.PANEL_HAT[k]; i.value = panelM[k];
+  i.onchange = () => {
+    const [a, b] = M.PANEL_HAT[k], v = i.value === '' ? panelM[k] : Math.min(b, Math.max(a, +i.value));
+    panelM[k] = v; if (panelM.filc > panelM.vastag - 1) { if (k === 'filc') panelM.vastag = v + 1; else panelM.filc = Math.max(2, v - 1); }
+    panelRajz();
+  };
+});
+function panelRajz() {
+  $$('[data-panel]').forEach(i => { i.value = panelM[i.dataset.panel]; }); panelHalo.userData.epit(); panelInfo();
+  try { localStorage.setItem('gardrob-panel', JSON.stringify(panelM)); } catch { /* privát mód */ }
+}
+$('#panel-alap').onclick = () => { Object.assign(panelM, M.PANEL); panelRajz(); };
+panelInfo();
 $('#k-feny').oninput = e => { all.feny = +e.target.value; allapot(); };
 
 /* ---------- kattintás, séta ---------- */
@@ -480,7 +534,7 @@ function kor(most) {
   requestAnimationFrame(kor);
 }
 Promise.all([U.tA.value.userData.kesz, U.tB.value.userData.kesz]).then(() => {
-  meretez(); adatlap(); kp.position.copy(PERSP.p); vez.target.copy(PERSP.t); 
-  if (vaszon.clientWidth / vaszon.clientHeight < 1.15) PERSP.p.sub(PERSP.t).multiplyScalar(1.3).add(PERSP.t), kp.position.copy(PERSP.p);
-  nezet('persp'); $('#betolt').hidden = true; requestAnimationFrame(kor);
+  meretez(); adatlap(); kp.position.copy(AGY.p); vez.target.copy(AGY.t);
+  if (vaszon.clientWidth / vaszon.clientHeight < 1.15) PERSP.p.sub(PERSP.t).multiplyScalar(1.3).add(PERSP.t), AGY.p.sub(AGY.t).multiplyScalar(1.45).add(AGY.t), kp.position.copy(AGY.p);
+  nezet('persp', { cel: AGY, agy: true }); $('#betolt').hidden = true; requestAnimationFrame(kor);
 }, () => { $('#betolt').textContent = 'A fénytérkép nem töltődött be. Frissítsd az oldalt.'; });

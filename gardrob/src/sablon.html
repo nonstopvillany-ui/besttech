@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gardróbszoba 3D</title>
-<meta name="claude:search" content="Interaktív, méretarányos 3D gardróbszoba-látványterv kilenc fehér szekrénnyel. Forgatható és bejárható modell, felül- és elölnézet, szekrényenkénti méretek és lapjegyzék, ruhalift nyitása, spotvilágítás kapcsolása. Magyar nyelvű bútorterv, gardrób látványterv.">
+<meta name="claude:search" content="Interaktív, méretarányos 3D gardróbszoba-látványterv kilenc fehér szekrénnyel. Forgatható és bejárható modell, felül- és elölnézet, szekrényenkénti méretek és lapjegyzék, ruhalift nyitása, kapcsolható lamellás akusztikus falpanel, spotvilágítás kapcsolása. Magyar nyelvű bútorterv, gardrób látványterv.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>/*CSS*/</style>
 </head>
@@ -11,7 +11,8 @@
 <header>
   <h1>Gardróbszoba 3D</h1>
   <nav id="nezetek" aria-label="Nézetek">
-    <button data-nezet="persp" aria-pressed="true">Perspektíva</button>
+    <button data-nezet="persp" aria-pressed="false">Perspektíva</button>
+    <button data-nezet="agy" aria-pressed="true">Ágy felől</button>
     <button data-nezet="felul" aria-pressed="false">Felülnézet</button>
     <button data-nezet="elol" aria-pressed="false">Elölnézet</button>
     <button data-nezet="seta" aria-pressed="false">Bejárás</button>
@@ -49,6 +50,16 @@
       <div class="lift"><span>1. szekrény</span><div class="szeg" data-lift="1"><button data-v="0" aria-pressed="true">Zárva</button><button data-v="1" aria-pressed="false">Nyitva</button></div></div>
       <div class="lift"><span>2. szekrény</span><div class="szeg" data-lift="2"><button data-v="0" aria-pressed="true">Zárva</button><button data-v="1" aria-pressed="false">Nyitva</button></div></div>
       <label class="kap"><span>Ruhák a lifteken</span><input type="checkbox" id="k-ruha" checked></label>
+      <h2>Akusztikus falpanel</h2>
+      <label class="kap"><span>Panel az ágy felőli oldalon</span><input type="checkbox" id="k-akusztika" checked></label>
+      <div class="mez">
+        <label>Teljes vastagság<input type="number" id="pm-vastag" data-panel="vastag" step="1" inputmode="decimal"></label>
+        <label>Ebből fekete háttér<input type="number" id="pm-filc" data-panel="filc" step="1" inputmode="decimal"></label>
+        <label>Lamella szélessége<input type="number" id="pm-lamella" data-panel="lamella" step="1" inputmode="decimal"></label>
+        <label>Köz a lamellák között<input type="number" id="pm-koz" data-panel="koz" step="1" inputmode="decimal"></label>
+      </div>
+      <p class="kis" id="panel-info"></p>
+      <div class="gombok"><button id="panel-alap">Alapméretek</button></div>
       <h2>Láthatóság</h2>
       <label class="kap"><span>Falak és mennyezet</span><input type="checkbox" id="k-fal" checked></label>
       <label class="kap"><span>Sorszámok</span><input type="checkbox" id="k-szam" checked></label>
