@@ -1,0 +1,10 @@
+{
+  "name": "gardrob-3d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "epites": "node eszkozok/epites.mjs",
+    "sutes": "mkdir -p munka && node eszkozok/sutes.mjs munka 200"
+  },
+  "devDependencies": { "esbuild": "0.25.10", "three": "0.180.0" }
+}

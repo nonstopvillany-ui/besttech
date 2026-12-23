@@ -1,0 +1,166 @@
+// A gardróbszoba teljes geometriája, milliméterben. Ez az egyetlen hely, ahol méret szerepel.
+// Tengelyek: x = alaprajzi vízszintes (balról jobbra), z = alaprajzi függőleges (fentről lefelé), y = magasság.
+export const V = 18;                       // bútorlap vastagság
+export const TULNYULAS = 150;              // a legfelső tetőlap előrenyúlása
+export const SZOBA = { x: 5150, z: 3000, y: 2840, gardrob: 2068 };
+export const BUTOR_Y = 2740;               // bútormagasság (alaprajz)
+export const ATJARO = { z0: 1820, z1: 2600, y: 2100, x0: 2050, x1: 2068 };
+export const FURDO = { z0: 1070, z1: 2030, y: 2100 };     // magasság feltételezett
+export const BEJARAT = { x0: 4120, x1: 5080, y: 2100 };   // magasság feltételezett
+export const LIFT = { forgas: 225, forgasY: 2095, zartHossz: 602.7, nyitottKi: 410, nyitottY: 1878.7, ruha: 1000 };
+const FAL = 100;                           // csak a megjelenítéshez
+
+// A magasságok: 100 láb + 1304 alsó korpusz + 1336 felső korpusz + 100 szabad hely = 2840
+export const MAG = { lab: 100, also: 1304, felso: 1336, hezag: 100 };
+const ALSO0 = 100, ALSO1 = 1404, FELSO1 = 2740;
+export const ALSO_FAKK = [314, 300, 300, 300];            // alulról felfelé
+export const FELSO_FAKK = [311.5, 311.5, 311.5, 311.5];
+
+// back: a szekrény háta az alaprajzon, dir: merre néz az eleje
+const H = 1250 / 3;
+export const SZEKRENYEK = [
+  { n: 1, w: 1000, d: 650, dir: '+x', hat: 0, kezd: 70, lift: true },
+  { n: 2, w: 1000, d: 650, dir: '-z', hat: 3000, kezd: 18, lift: true },
+  { n: 3, w: 350, d: 400, dir: '-z', hat: 3000, kezd: 1018 },
+  { n: 4, w: 350, d: 400, dir: '-z', hat: 3000, kezd: 1368 },
+  { n: 5, w: 350, d: 400, dir: '-z', hat: 3000, kezd: 1718 },
+  { n: 6, w: H, d: 400, dir: '-x', hat: 2050, kezd: 570 + 2 * H },
+  { n: 7, w: H, d: 400, dir: '-x', hat: 2050, kezd: 570 + H },
+  { n: 8, w: H, d: 400, dir: '-x', hat: 2050, kezd: 570 },
+  { n: 9, w: 500, d: 400, dir: '-x', hat: 2050, kezd: 70 },
+].map(c => ({ ...c, teto: c.d + TULNYULAS }));
+
+// helyi (u = szélesség a kisebb alaprajzi koordinátától, m = mélység hátulról, y) -> szoba
+export function hely(c, u, m, y) {
+  if (c.dir === '+x') return [c.hat + m, y, c.kezd + u];
+  if (c.dir === '-x') return [c.hat - m, y, c.kezd + u];
+  return [c.kezd + u, y, c.hat - m];
+}
+export const elore = c => ({ '+x': [1, 0, 0], '-x': [-1, 0, 0], '-z': [0, 0, -1] })[c.dir];
+export const spotok = c => (c.lift ? [1 / 6, 1 / 2, 5 / 6] : [1 / 2]).map(t => hely(c, c.w * t, c.d + TULNYULAS / 2, FELSO1 - V));
+
+function lapok(c) {
+  const L = [], { w, d } = c;
+  const lap = (nev, u0, u1, m0, m1, y0, y1, extra) => L.push({ nev, u0, u1, m0, m1, y0, y1, ...extra });
+  for (const u of [45, w - 85]) for (const m of [45, d - 85]) {
+    lap('Láb 40 × 100', u, u + 40, m, m + 40, 0, ALSO0, { lab: true });
+    lap('Felső támasz 40 × 100', u, u + 40, m, m + 40, FELSO1, SZOBA.y, { lab: true, tamasz: true });
+  }
+  const korpusz = (nev, y0, y1, fakk, tetoM, oszto) => {
+    lap(`${nev} korpusz fenéklap`, 0, w, 0, d, y0, y0 + V);
+    lap(tetoM > d ? 'Legfelső tetőlap (túlnyúló)' : `${nev} korpusz tetőlap`, 0, w, 0, tetoM, y1 - V, y1, { teto: tetoM > d });
+    lap(`${nev} korpusz oldallap`, 0, V, 0, d, y0 + V, y1 - V);
+    lap(`${nev} korpusz oldallap`, w - V, w, 0, d, y0 + V, y1 - V);
+    lap(`${nev} korpusz hátlap`, V, w - V, 0, V, y0 + V, y1 - V);
+    if (oszto) lap('Középső osztólap', w / 2 - V / 2, w / 2 + V / 2, V, d - V, y0 + V, y1 - V);
+    let y = y0 + V;
+    for (const f of fakk.slice(0, -1)) {
+      y += f;
+      if (oszto) {
+        lap('Polc (alsó korpusz)', V, w / 2 - V / 2, V, d - V, y, y + V);
+        lap('Polc (alsó korpusz)', w / 2 + V / 2, w - V, V, d - V, y, y + V);
+      } else lap(`Polc (${nev === 'Alsó' ? 'alsó' : 'felső'} korpusz)`, V, w - V, V, d - V, y, y + V);
+      y += V;
+    }
+  };
+  korpusz('Alsó', ALSO0, ALSO1, ALSO_FAKK, d, c.lift);
+  korpusz('Felső', ALSO1, FELSO1, c.lift ? [1300] : FELSO_FAKK, c.teto, false);
+  return L;
+}
+
+// Minden test: { a:[x,y,z], b:[x,y,z], tipus, cab?, oldal? } – oldal: a kirajzolt lapok (+x -x +y -y +z -z)
+export function testek() {
+  const T = [];
+  const doboz = (tipus, x0, x1, y0, y1, z0, z1, extra) => T.push({ tipus, a: [x0, y0, z0], b: [x1, y1, z1], ...extra });
+  const { x: X, z: Z, y: Y } = SZOBA;
+  doboz('padlo', -FAL, X + FAL, -FAL, 0, -FAL, Z + FAL, { oldal: ['+y'] });
+  doboz('mennyezet', -FAL, X + FAL, Y, Y + FAL, -FAL, Z + FAL, { oldal: ['-y'] });
+  doboz('fal', -FAL, 0, 0, Y, -FAL, FURDO.z0, { oldal: ['+x', '+z'] });
+  doboz('fal', -FAL, 0, FURDO.y, Y, FURDO.z0, FURDO.z1, { oldal: ['+x', '-y'] });
+  doboz('fal', -FAL, 0, 0, Y, FURDO.z1, Z + FAL, { oldal: ['+x', '-z'] });
+  doboz('fal', 0, X, 0, Y, -FAL, 0, { oldal: ['+z'] });
+  doboz('fal', X, X + FAL, 0, Y, -FAL, Z + FAL, { oldal: ['-x'] });
+  doboz('fal', 0, BEJARAT.x0, 0, Y, Z, Z + FAL, { oldal: ['-z', '+x'] });
+  doboz('fal', BEJARAT.x0, BEJARAT.x1, BEJARAT.y, Y, Z, Z + FAL, { oldal: ['-z', '-y'] });
+  doboz('fal', BEJARAT.x1, X, 0, Y, Z, Z + FAL, { oldal: ['-z', '-x'] });
+
+  for (const c of SZEKRENYEK) for (const l of lapok(c)) {
+    const p = hely(c, l.u0, l.m0, l.y0), q = hely(c, l.u1, l.m1, l.y1);
+    const a = p.map((v, i) => Math.min(v, q[i])), b = p.map((v, i) => Math.max(v, q[i]));
+    const mer = [l.u1 - l.u0, l.m1 - l.m0, l.y1 - l.y0];
+    T.push({ tipus: l.lab ? 'lab' : 'lap', a, b, cab: c.n, nev: l.nev, mer, teto: !!l.teto, tamasz: !!l.tamasz });
+  }
+  // 6–9. mögötti közös 18 mm-es lap a felső faltól az átjáróig, majd áthidalva az 5-ösig
+  const { x0, x1, z0, z1, y } = ATJARO, H5 = Z - SZEKRENYEK[4].teto;
+  doboz('lap', x0, x1, 0, BUTOR_Y, 0, z0, { nev: 'Közös hátlap a 6–9. mögött', elem: 'hatfal' });
+  doboz('lap', x0, x1, y, BUTOR_Y - V, z0, z1, { nev: 'Átjáró fölötti lap', elem: 'athidalo' });
+  doboz('lap', x0, x1, BUTOR_Y - V, BUTOR_Y, z0, H5, { nev: 'Átjáró fölötti lap', elem: 'athidalo' }); // kivágás az 5. tetőlapjának
+  doboz('lap', 0, V, 0, BUTOR_Y, Z - 100, Z, { nev: 'Élére állított takarólap', elem: 'takaro' });
+  return T;
+}
+
+// A látható lapfelületek téglalapjai: a más testtel érintkező részek kiesnek.
+const E = 0.01;
+export function feluletek(T) {
+  const F = [], tomb = T.filter(t => !t.tamasz);
+  T.forEach((t, id) => {
+    for (const ax of [0, 1, 2]) for (const s of [1, -1]) {
+      const kod = (s > 0 ? '+' : '-') + 'xyz'[ax];
+      if (t.oldal && !t.oldal.includes(kod)) continue;
+      if (t.tamasz && ax === 1) continue;
+      const sik = s > 0 ? t.b[ax] : t.a[ax], p = (ax + 1) % 3, q = (ax + 2) % 3;
+      const er = tomb.filter(o => o !== t &&
+        (s > 0 ? o.a[ax] < sik + 1 && o.b[ax] > sik + E : o.b[ax] > sik - 1 && o.a[ax] < sik - E) &&
+        o.a[p] < t.b[p] - E && o.b[p] > t.a[p] + E && o.a[q] < t.b[q] - E && o.b[q] > t.a[q] + E);
+      const vag = i => [...new Set([t.a[i], t.b[i], ...er.flatMap(o => [o.a[i], o.b[i]])]
+        .filter(v => v >= t.a[i] - E && v <= t.b[i] + E).map(v => +v.toFixed(3)))].sort((x, y) => x - y)
+        .filter((v, k, l) => !k || v - l[k - 1] > 0.05);
+      const P = vag(p), Q = vag(q), np = P.length - 1, nq = Q.length - 1, fed = [];
+      for (let j = 0; j < nq; j++) for (let i = 0; i < np; i++) {
+        const cp = (P[i] + P[i + 1]) / 2, cq = (Q[j] + Q[j + 1]) / 2;
+        const t0 = er.filter(o => cp > o.a[p] && cp < o.b[p] && cq > o.a[q] && cq < o.b[q]);
+        // 0: látható, 1: csak fal/szomszéd takarja (egyedi nézetben látszik), 2: saját csatlakozás
+        fed.push(!t0.length ? 0 : t.tipus !== 'lap' || t0.some(o => o.cab === t.cab && o.tipus !== 'fal') ? 2 : 1);
+      }
+      for (const kulso of [0, 1]) { const szabad = fed.map(v => v === kulso);
+      for (let j = 0; j < nq; j++) for (let i = 0; i < np; i++) {   // mohó összevonás
+        if (!szabad[j * np + i]) continue;
+        let w = 1, h = 1;
+        while (i + w < np && szabad[j * np + i + w]) w++;
+        ki: while (j + h < nq) { for (let k = 0; k < w; k++) if (!szabad[(j + h) * np + i + k]) break ki; h++; }
+        for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) szabad[(j + b) * np + i + a] = false;
+        // a falhoz 18–70 mm-re eső oldalak csak levágott falnál látszanak: azok is semleges fényt kapnak
+        const res = t.cab && t.tipus === 'lap' && s < 0 && (ax === 2 && sik === 70 || ax === 0 && sik === 18);
+        F.push({ id, ax, s, p, q, sik, p0: P[i], p1: P[i + w], q0: Q[j], q1: Q[j + h], kulso: kulso || res ? 1 : 0 });
+      } }
+    }
+  });
+  return F;
+}
+
+// Fénytérkép-atlasz kiosztása (determinisztikus: a sütő és a böngésző ugyanazt kapja)
+export const ATLASZ = 2048, SZEL = 2;
+export function atlasz(T, F) {
+  const oszt = f => {
+    const t = T[f.id];
+    if (t.tipus === 'lap' || t.tipus === 'lab') return 6.5;
+    return f.p0 >= SZOBA.gardrob - 1 && f.ax === 1 ? 20 : t.tipus === 'mennyezet' ? 26 : 12;
+  };
+  for (const f of F) {
+    const r = f.kulso ? 1e6 : oszt(f);
+    f.nu = Math.max(2, Math.ceil((f.p1 - f.p0) / r) + 1);
+    f.nv = Math.max(2, Math.ceil((f.q1 - f.q0) / r) + 1);
+    f.fordit = f.nv > f.nu;                 // fekvő darabok jobban pakolhatók
+    f.tw = Math.max(f.nu, f.nv); f.th = Math.min(f.nu, f.nv);
+  }
+  const sor = [...F].sort((a, b) => b.th - a.th || b.tw - a.tw || a.id - b.id || a.p0 - b.p0 || a.q0 - b.q0 || a.sik - b.sik);
+  const polc = []; let y = 0;
+  for (const f of sor) {
+    const w = f.tw + 2 * SZEL, h = f.th + 2 * SZEL;
+    let p = polc.find(p => p.h >= h && p.x + w <= ATLASZ);
+    if (!p) { p = { x: 0, y, h }; y += h; polc.push(p); }
+    f.x = p.x + SZEL; f.y = p.y + SZEL; p.x += w;
+  }
+  if (y > ATLASZ) throw new Error('Nem fér be az atlaszba: ' + y);
+  return y;
+}
