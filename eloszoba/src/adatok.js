@@ -43,7 +43,7 @@ export const MODULOK = [
   { jel: '2B', nev: 'Cipős szekrény', z0: 2630, w: 400, d: 400,
     also: { fakk: ALSO, talca: true, ajto: 'jobb' }, felso: { fakk: FELSO, ajto: 'jobb' } },
   { jel: 'S', nev: 'Sarokszekrény', z0: 3030, w: 400, d: 400, sarok: true, latszoJobb: true,
-    polc: { alja: 1004, teteje: 1404 }, kulcs: 1804, kulcsFiok: 3, iratFiok: 3, alsoPolc: [432, 750], talca: true, felsoPolc: [2086, 2404], ajto: 'bal' },
+    polc: { alja: 1004, teteje: 1404 }, kulcs: 1804, kulcsFiok: 3, iratFiok: 3, alsoPolc: [432, 750], talca: true, felsoPolc: [2186, 2577], ajto: 'bal' },
 ];
 
 export const LIFT = { rud: 2624, forgas: 2250, hatul: 250, nyitHossz: 850, nyitSzog: 120 };   // EGYEZTETENDŐ, jelképes

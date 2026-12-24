@@ -71,8 +71,8 @@ export function epit(be = {}) {
       K('Oldallap', 'Bal oldallap', 0, V, Y1 + V, Y2 - V, H, cd); K('Oldallap', 'Jobb oldallap', w - V, w, Y1, Y2, H, cd, 'polc');
       K('Hátlap', 'Hátlap', 0, w, Y1, Y2, 0, H, 'hat');
       K('Polc', 'Kulcstároló teteje', V, w - V, m.kulcs - V / 2, m.kulcs + V / 2, H, cd);
-      // kihúzható fiókok az ajtók mögött, rekeszenként egyenletesen elosztva: alul a kulcsoknak, a fölötte lévő két rekeszben az iratoknak
-      let fi = 0; const rekesz = (y0, y1, db, aj, nev) => { for (let i = 0; i < db; i++) talca(KF, K, [V, w - V], Math.round(y0 + i * (y1 - y0) / db) + TALCA.alul, cd, fi++, aj, nev, i + 1); };
+      // kihúzható fiókok az ajtók mögött, három egyforma, 373 mm magas rekeszben, mindenhol azonos közzel: alul a kulcsoknak, a fölötte lévő két rekeszben az iratoknak
+      let fi = 0; const rekesz = (y0, y1, db, aj, nev) => { const g = (y1 - y0 - db * TALCA.mag) / (db + 1); for (let i = 0; i < db; i++) talca(KF, K, [V, w - V], y0 + g + i * (TALCA.mag + g), cd, fi++, aj, nev, i + 1); };
       rekesz(Y1 + V, m.kulcs - V / 2, m.kulcsFiok, 1, 'Kulcsos fiók');
       rekesz(m.kulcs + V / 2, m.felsoPolc[0], m.iratFiok, 2, 'Alsó iratfiók'); rekesz(m.felsoPolc[0] + V, m.felsoPolc[1], m.iratFiok, 2, 'Felső iratfiók');
       for (const y of m.felsoPolc) K('Polc', 'Polc', V, w - V, y, y + V, H, cd);

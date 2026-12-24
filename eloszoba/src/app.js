@@ -248,6 +248,7 @@ function meretLista() {
     const polc = m.sarok ? [100, 1004, 1404, 1804, 2740] : Y.slice(0, 4), H = [...new Set([y0, ...polc.filter(v => v > y0 && v <= y1), y1])];
     const L = [...LZ(x, y1 + 90, [z, z + m.w]), ...LY(x, z - 90, H, [0, 0, 1]), ...LX(z + m.w + 60, y1 + 90, [x, 1830])];
     for (const [r, a] of [[m.also, 100], [m.felso, 1404]]) if (r?.fakk && a >= y0 - 1 && a < y1 && !(all.resz === 'also' && a > 1000)) { let v = a + 18; for (const f of r.fakk) { L.push([[x, v, z + m.w + 50], [x, v + f, z + m.w + 50], String(f), [0, 0, 1]]); v += f + 18; } }
+    if (m.sarok && y1 > 1404) { const P = [1404 + A.lap, m.kulcs - A.lap / 2, m.kulcs + A.lap / 2, m.felsoPolc[0], m.felsoPolc[0] + A.lap, m.felsoPolc[1], m.felsoPolc[1] + A.lap, 2740 - A.lap]; for (let i = 0; i < 8; i += 2) L.push(...LY(x, z + m.w + 50, [P[i], P[i + 1]], [0, 0, 1])); }
     return [L, []];
   }
   if (all.nezet === 'felul') return [[
