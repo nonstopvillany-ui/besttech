@@ -9,7 +9,7 @@ import { DONTES, MERES, VASALAT } from './egyeztetes.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], { A, HELYISEG, ULOKE, POLCSOR, PANEL, SOR, MODULOK, LIFT, SZIN } = M;
 const mm = .001, v3 = p => new THREE.Vector3(p[0] * mm, p[1] * mm, p[2] * mm), lassu = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const all = { nezet: '', sor: 'sor', val: '', resz: 'mind', egyedul: false, front: true, fal: true, mennyezet: true, meret: false, el: true, fogo: true, panel: true, led: true, feny: 60, robb: 0 };
-const be = { aljlap: true, labazat: false, panelElol: false, nyitott: 'mind' };
+const be = { aljlap: true, labazat: false, felsolec: true, panelElol: false, nyitott: 'mind' };
 
 /* ---------- jelenet ---------- */
 const vaszon = $('#vaszon'); let rajz;
@@ -145,7 +145,7 @@ function epites() {
     s.userData = { p, alap: s.position.clone() }; (q ? q.g : kocsik[p.k]).add(s); lapok.push(s);
   }
   // falpanel: helyenként egy csoport, a lamellák és a háttér egybevonva
-  for (const n of ['fal', 'oldal', 'elol']) panelG.add(panelR[n] = new THREE.Group());
+  for (const n of ['fal', 'elol']) panelG.add(panelR[n] = new THREE.Group());
   for (const p of M.panel(be)) panelR[p.hely].add(doboz(p.a, p.b, p.tipus === 'hatter' ? G.hatter : G.fa));
   for (const p of M.fogasok()) {
     const rud = new THREE.Mesh(new THREE.CylinderGeometry(.009, .009, .055, 16), G.fogo), gomb = new THREE.Mesh(new THREE.CylinderGeometry(.023, .023, .012, 24), G.fogo);

@@ -1,12 +1,13 @@
 // Egyeztetendő pontok: a V13 terv, a leírás és a fotók összevetéséből
 export const DONTES = [
   ['A mélység a frontot is tartalmazza', 'A 690, 400 és 410 mm-t teljes mélységnek vettem, a 18 mm-es fronttal együtt. A korpusz így 672, 382 és 392 mm mély. Ha a front ezen felül értendő, a szekrény 18 mm-rel beljebb ér a közlekedőbe.'],
-  ['Falpanel a szekrény oldalán', 'A lamella a sarokszekrény ülőke felőli oldalán fut, így a befoglaló méret nem nő. Az előtér felőli oldalra külön bekapcsolható, ott 21 mm-rel kiállna az ülőke síkjából.'],
+  ['Falpanel a szekrény oldalán', 'A sarokszekrény ülőke felőli oldalán 18 mm-es famintás takarólap van, nem lamella. Az előtér felőli oldalra a lamella külön bekapcsolható, ott 21 mm-rel kiállna az ülőke síkjából.'],
   ['Felső szekrénysor a fogasok fölött', 'A sarokszekrényből fordul be, 2000 × 410 × 400 mm, öt ajtóval. A 410 mm a 18 mm-es fronttal együtt értendő, a korpusz 392 mm mély. Teteje 2740 mm-en van, egy vonalban a szekrénnyel. A korpusz alja 2340 mm, alatta külön 18 mm-es famintás burkolólap van, ez kikapcsolható. A magasságát, a nyitás irányát és a fogantyút el kell dönteni.'],
   ['Nett Front frontok', 'A bordázott front 25 mm-enként ismétlődik, ezért 396 helyett 397 mm széles kell belőle, 3 mm-es hézaggal. A keretes frontok 20 vagy 22 mm vastagok a tervben szereplő 18 helyett. A színeket valódi mintán kell kiválasztani.'],
   ['Hátlap', 'A V13 metszetei 18 mm-es hátlapot mutatnak, így épült a modell. A 3 mm-es hátlap több belső mélységet adna.'],
   ['A korpuszok színe', 'A leírás csak a frontokat adja meg. A belső lapok fehérek, a sarokszekrény előtér felőli oldala famintás, a többi kívülről látszó oldal frontszínű. Átszínezhető.'],
-  ['A nyitott sarokpolc oldala', 'A polc bal oldala egyetlen 18 mm-es famintás lap, a zárt alsó rész tetején áll, és a felső korpuszt is tartja. A polc alja is látszó 18 mm-es lap, az ajtó alatta kezdődik. Az összekötését és a felső korpusz falhoz rögzítését az asztalosnak kell megadnia.'],
+  ['Felső takaróléc és lábazat', 'A 2740 mm-es szekrénytető és a 2840 mm-es mennyezet közötti 100 mm-t frontszínű takaróléc zárja, a frontok síkjában, a szabad végeknél befordulva. A pontos magasságát a helyszínen kell mérni. A lábazat 40 mm-rel a korpusz mögött fut, és a szabad végeknél szintén befordul. Mindkettő ki- és bekapcsolható.'],
+  ['A nyitott sarokpolc oldala', 'A polc bal oldala egyetlen 18 mm-es famintás lap, a zárt alsó rész tetején áll, és a felső korpuszt is tartja. A polc alja is látszó 18 mm-es lap, alatta az alsó szekrénynek külön fehér tetőlapja van, az ajtó a famintás lap alatt kezdődik. Az összekötését és a felső korpusz falhoz rögzítését az asztalosnak kell megadnia.'],
   ['Fogantyú', 'A tervben csak jelképes. Vékony fekete fogantyú került fel, kikapcsolható.'],
 ];
 export const MERES = [
