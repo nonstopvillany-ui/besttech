@@ -1,6 +1,6 @@
 // Csövezés a fali nézetben: két doboz között, vagy dobozból pipával az álmennyezet fölé, a sarokba, a padlóba.
 // Méretek mm-ben, y lefelé nő. A vízszintes méret a helyiség kiterített falain végig nő, így a cső a sarkon túl a következő falon folytatódhat.
-// doboz: { fal, bal, jobb: a fala széle, mod: [{ u, y }], x0, x1, y0, y1 }; cso: { id, a, b, n: darab, d: átmérő, ir: másik útvonal, masf: a másik irányba körbe }
+// doboz: { fal, bal, jobb: a fala széle, mod: [{ u, y }], x0, x1, y0, y1 }; cso: { id, a, b, n: darab, d: átmérő, ir: másik útvonal, masf: a másik irányba körbe, am, bm: a közös keret hányadik dobozából megy, nélküle a legközelebbiből }
 export const VEG = { pipa: 'Pipa az álmennyezet fölé', bal: 'Tovább a bal sarokba', jobb: 'Tovább a jobb sarokba', pad: 'Le a padlóba' };
 export const MERET = [13, 16, 40];
 const HEZAG = 10, FEL = 30, r1 = v => Math.round(v * 10) / 10;
@@ -41,10 +41,11 @@ const korbe = (A, B, Z, masf) => {
   const a = kozep(A), J = tol(B, kozep(B) > a ? 0 : Z.W), I = [J, tol(J, -Z.W)].map(q => { const p = Math.min(a, kozep(q)), r = Math.max(a, kozep(q)); return { q, s: r - p + 1e6 * Z.nyitott.reduce((n, [x, y]) => n + [-Z.W, 0, Z.W].filter(k => x + k < r && y + k > p).length, 0) }; }).sort((x, y) => x.s - y.s);
   return I[masf ? 1 : 0].q;
 };
+const egyik = (A, i) => A?.mod[i] ? { ...A, mod: [A.mod[i]] } : A;
 export const utak = (csovek, doboz, H, Z) => {
   const volt = [], KI = [];
   for (const c of csovek) {
-    const A = doboz(c.a); let B = VEG[c.b] ? null : doboz(c.b); if (!A || (!B && !VEG[c.b])) continue;
+    const A = egyik(doboz(c.a), c.am); let B = VEG[c.b] ? null : egyik(doboz(c.b), c.bm); if (!A || (!B && !VEG[c.b])) continue;
     const at = !!B && A.fal !== B.fal; if (at) B = korbe(A, B, Z, c.masf);
     const t = terv(c, A, B, H), S = [];
     for (let i = 0; i < c.n; i++) {
