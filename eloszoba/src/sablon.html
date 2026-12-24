@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<script>if (/^\/besttech\/eloszoba\/(index\.html)?$/.test(location.pathname) && localStorage.getItem('belepve') !== 'e932ee487ec60644124ae736ddc51dc03748556a1e5e7036d5918520ce27d0d5' && !(JSON.parse(localStorage.getItem('vendeg') || '{}').t || []).includes('eloszoba')) location.replace('../');</script>
+<title>Előszoba 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <a id="fooldal" href="../" hidden>Főoldal</a><script>document.getElementById('fooldal').hidden = !/\/eloszoba\//.test(location.pathname);</script>
+  <h1>Előszoba 3D</h1>
+  <nav id="nezetek" aria-label="Nézetek">
+    <button data-nezet="persp">Előtér</button><button data-nezet="kozl">Közlekedő</button><button data-nezet="kivul">Kívülről</button>
+    <button data-nezet="felul">Felülnézet</button><button data-nezet="elol">Elölnézet</button><button data-nezet="oldal">Oldalnézet</button><button data-nezet="seta">Bejárás</button>
+  </nav>
+</header>
+<main>
+  <section id="ter" aria-label="3D modell">
+    <canvas id="vaszon" tabindex="0" aria-label="Az előszoba forgatható 3D modellje"></canvas>
+    <div id="feliratok" aria-hidden="true"></div>
+    <div id="alnezet" role="group" aria-label="Melyik bútor nézete" hidden><button data-sor="sor">Szekrénysor</button><button data-sor="uloke">Ülőke</button></div>
+    <div id="iranyok" hidden>
+      <button data-ir="w" aria-label="Előre">↑</button><button data-ir="q" aria-label="Fordulás balra">↺</button>
+      <button data-ir="s" aria-label="Hátra">↓</button><button data-ir="e" aria-label="Fordulás jobbra">↻</button>
+    </div>
+    <p id="alkatresz" role="status" hidden></p>
+    <p id="betolt">A modell betöltése…</p>
+  </section>
+  <aside>
+    <div id="fulek" role="tablist">
+      <button role="tab" id="f1" aria-controls="p1" aria-selected="true">Szekrények</button>
+      <button role="tab" id="f2" aria-controls="p2" aria-selected="false">Megjelenítés</button>
+      <button role="tab" id="f3" aria-controls="p3" aria-selected="false">Listák</button>
+      <button role="tab" id="f4" aria-controls="p4" aria-selected="false">Egyeztetés</button>
+    </div>
+    <section role="tabpanel" id="p1" aria-labelledby="f1">
+      <div id="valaszto" role="group" aria-label="Szekrény kiválasztása"></div>
+      <div id="adatlap"></div>
+    </section>
+    <section role="tabpanel" id="p2" aria-labelledby="f2" hidden>
+      <h2>Mozgatás</h2>
+      <div class="lift"><span>Minden ajtó</span><div class="szeg" data-mind="ajto"><button data-v="0">Zárva</button><button data-v="1">Nyitva</button></div></div>
+      <div class="lift"><span>Ülőke fiókjai</span><div class="szeg" data-mind="fiok"><button data-v="0">Betolva</button><button data-v="1">Kihúzva</button></div></div>
+      <div class="lift"><span>Ruhalift</span><div class="szeg" data-mind="lift"><button data-v="0">Fent</button><button data-v="1">Leengedve</button></div></div>
+      <p class="kis">Egy ajtót, fiókot vagy tálcát úgy nyitsz ki, hogy a modellben rákoppintasz.</p>
+      <label class="csu"><span>Robbantott nézet <output id="robb-ki"></output></span><input type="range" id="k-robb" min="0" max="100" value="0"></label>
+      <h2>Színek</h2>
+      <div id="szinek"></div>
+      <h2>Világítás</h2>
+      <label class="kap"><span>LED-világítás</span><input type="checkbox" data-k="led"></label>
+      <label class="csu"><span>Mennyezeti lámpák <output id="feny-ki"></output></span><input type="range" id="k-feny" min="0" max="100" value="60"></label>
+      <h2>Láthatóság</h2>
+      <label class="kap"><span>Ajtók és fiókfrontok</span><input type="checkbox" data-k="front"></label>
+      <label class="kap"><span>Falak</span><input type="checkbox" data-k="fal"></label>
+      <label class="kap"><span>Mennyezet és lámpák</span><input type="checkbox" data-k="mennyezet"></label>
+      <label class="kap"><span>Méretvonalak</span><input type="checkbox" data-k="meret"></label>
+      <label class="kap"><span>Lapélek kiemelése</span><input type="checkbox" data-k="el"></label>
+      <label class="kap"><span>Fogantyúk</span><input type="checkbox" data-k="fogo"></label>
+      <label class="kap"><span>Lábazati takaróléc</span><input type="checkbox" data-be="labazat"></label>
+      <h2>Lamellás falpanel</h2>
+      <label class="kap"><span>Falpanel látszik</span><input type="checkbox" data-k="panel"></label>
+      <label class="kap"><span>A sarokszekrény előtér felőli oldalán is</span><input type="checkbox" data-be="panelElol"></label>
+      <h2>Sarokpolc nyitott oldalai</h2>
+      <div class="szeg" id="nyitott"><button data-v="eloter">Közlekedő, előtér</button><button data-v="uloke">Közlekedő, ülőke</button></div>
+    </section>
+    <section role="tabpanel" id="p3" aria-labelledby="f3" hidden>
+      <p class="kis">Előzetes listák, kész méretek élzárással együtt, milliméterben. Gyártás előtt az Egyeztetés fül pontjait tisztázni kell.</p>
+      <div class="gombok"><button data-csv="front">Frontlista</button><button data-csv="lap">Bútorlaplista</button><button data-csv="alk">Alkatrészjegyzék</button></div>
+      <div id="kesz" role="status"></div>
+      <h2>Frontok</h2><div id="l-front"></div>
+      <h2>Bútorlapok, 18 mm</h2><div id="l-lap"></div>
+    </section>
+    <section role="tabpanel" id="p4" aria-labelledby="f4" hidden><div id="egyeztetes"></div></section>
+  </aside>
+</main>
+<script>/*JS*/</script>
+</body>
+</html>
