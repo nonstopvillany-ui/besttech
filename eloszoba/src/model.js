@@ -96,12 +96,12 @@ export function epit(be = {}) {
       ajtok(k, y0, y1, r.ajto);
     }
     function talca(k, L, [u0, u1], y, mely, i, aj = 1, nev = 'Cipőtálca', sorsz = i + 1) {       // a tálca a szekrény teljes belső mélységét kitölti
-      const id = `${k}/f${i + 1}`, a = u0 + TALCA.sin, b = u1 - TALCA.sin, q1 = mely - TALCA.res, q0 = H + TALCA.res, M = { mozgo: id }, y1 = y + TALCA.mag, n = nev === 'Cipőtálca' ? 'Tálca' : /irat/.test(nev) ? 'Iratfiók' : nev;
+      const id = `${k}/f${i + 1}`, a = u0 + TALCA.sin, b = u1 - TALCA.sin, q1 = mely, q0 = H + TALCA.hatul, M = { mozgo: id }, y1 = y + TALCA.mag, n = nev === 'Cipőtálca' ? 'Tálca' : /irat/.test(nev) ? 'Iratfiók' : nev;
       mozgo.push({ id, k, fajta: 'fiok', nev: `${nev} ${sorsz}`, ir: [-1, 0, 0], ut: q1 - q0 - TALCA.marad, ajto: `${k}/a${aj}` });
-      L('Fióktest', `${n} oldala`, a, a + V, y, y1, q0, q1, 'fa', M); L('Fióktest', `${n} oldala`, b - V, b, y, y1, q0, q1, 'fa', M);
-      L('Fióktest', `${n} eleje`, a + V, b - V, y, y1, q1 - V, q1, 'fa', M); L('Fióktest', `${n} hátulja`, a + V, b - V, y, y1, q0, q0 + V, 'fa', M);
+      L('Fióktest', `${n} oldala`, a, a + V, y, y1, q0, q1 - V, 'fa', M); L('Fióktest', `${n} oldala`, b - V, b, y, y1, q0, q1 - V, 'fa', M);
+      L('Fióktest', `${n} eleje`, a, b, y, y1, q1 - V, q1, 'fa', M); L('Fióktest', `${n} hátulja`, a + V, b - V, y, y1, q0, q0 + V, 'fa', M);
       L('Fióktest', `${n} alja`, a + V, b - V, y, y + V, q0 + V, q1 - V, 'fa', M);
-      for (const [p, q] of [[u0, a], [b, u1]]) L('Vasalat', 'Tálcasín', p + 1, q - 1, y + 5, y + 40, q0, q1, 'fem');
+      for (const [p, q] of [[u0, a], [b, u1]]) L('Vasalat', 'Tálcasín', p + 1, q - 1, y + 5, y + 40, q0, q1 - V, 'fem', { sin: id });
     }
   }
 
@@ -117,14 +117,14 @@ export function epit(be = {}) {
     L('Oldallap', 'Bal oldallap', 0, V, Y0 + V, top, H, cd); L('Oldallap', 'Jobb oldallap', w - V, w, Y0 + V - o, top, H, cd, o ? 'front' : 'korpusz');
     L('Hátlap', 'Hátlap', 0, w, Y0, top, 0, H, 'hat');
     L('Kötőlap', 'Kötőlap, elöl', V, w - V, top - V, top, cd - 80, cd); L('Kötőlap', 'Kötőlap, hátul', V, w - V, top - V, top, H, H + 80);
-    const id = `${k}/f1`, M = { mozgo: id }, a = V + fk.sin, b = w - V - fk.sin, y = Y0 + V + fk.alul, y1 = y + fk.mag, q0 = H + fk.res;
+    const id = `${k}/f1`, M = { mozgo: id }, a = V + fk.sin, b = w - V - fk.sin, y = Y0 + V + fk.alul, y1 = y + fk.mag, q0 = H + fk.hatul;
     mozgo.push({ id, k, fajta: 'fiok', nev: `Cipőfiók ${i + 1}`, ir: [0, 0, 1], ut: cd - q0 - fk.marad });
     L('Fiókfront', 'Fiókfront', G, w - G, Y0 + G, top - G, cd, U.d, 'front', { ...M, osztas: [w, top - Y0] });
-    L('Fióktest', 'Fiók oldala', a, a + V, y, y1, q0, cd, 'fa', M); L('Fióktest', 'Fiók oldala', b - V, b, y, y1, q0, cd, 'fa', M);
-    L('Fióktest', 'Fiók belső eleje', a + V, b - V, y, y1, cd - V, cd, 'fa', M); L('Fióktest', 'Fiók hátulja', a + V, b - V, y, y1, q0, q0 + V, 'fa', M);
+    L('Fióktest', 'Fiók oldala', a, a + V, y, y1, q0, cd - V, 'fa', M); L('Fióktest', 'Fiók oldala', b - V, b, y, y1, q0, cd - V, 'fa', M);
+    L('Fióktest', 'Fiók belső eleje', a, b, y, y1, cd - V, cd, 'fa', M); L('Fióktest', 'Fiók hátulja', a + V, b - V, y, y1, q0, q0 + V, 'fa', M);
     L('Fióktest', 'Fiók alja', a + V, b - V, y, y + V, q0 + V, cd - V, 'fa', M);
     L('Vasalat', 'Fogantyú', w / 2 - 80, w / 2 + 80, top - 48, top - 40, U.d, U.d + 22, 'fogo', M);
-    for (const [p, q] of [[V, a], [b, w - V]]) L('Vasalat', 'Fióksín', p + 1, q - 1, y + 20, y + 65, q0, cd, 'fem');
+    for (const [p, q] of [[V, a], [b, w - V]]) L('Vasalat', 'Fióksín', p + 1, q - 1, y + 20, y + 65, q0, cd - V, 'fem', { sin: id });
   }
   korp('Ü-tető', 'Ü', 'Ülőke fedőlapja', 'uloke', [U.x0, top, U.z0], [U.x0 + U.w, U.h, U.z0 + U.d]);
   uj('Ü-tető', 'Fedőlap', 'Ülőke fedőlapja', [U.x0, top, U.z0], [U.x0 + U.w, U.h, U.z0 + U.d], 'fa', { reteg: 2 });
@@ -169,6 +169,25 @@ export function panel(be = {}) {
 export function fogasok() {
   const f = PANEL.fogas, n = f.db - 1;
   return Array.from({ length: f.db }, (_, i) => [f.x[0] + (f.x[1] - f.x[0]) * i / n, f.y[i % 2], HELYISEG.eloter.z0 + PANEL.vastag]);
+}
+
+/* ---------- gyártási elemek ---------- */
+// Egy bútor külön megnézhető elemei: a korpuszok és a fióktípusok. Az azonos alkatrészekből állók egy sorba kerülnek.
+export function elemek(D, jel) {
+  const K = D.korpusz.filter(k => k.modul === jel), m = new Map(), be = (fajta, id, k, nev, al) => {
+    const kulcs = fajta + al.map(p => [p.nev, ...meret(p)].join('|')).sort().join(); if (m.has(kulcs)) m.get(kulcs).db++; else m.set(kulcs, { fajta, id, k: k.id, nev, db: 1, al }); };
+  for (const k of K) be('korpusz', k.id, k, jel === 'Ü' && k.id !== 'Ü-tető' ? 'Ülőke korpusza' : k.nev, D.al.filter(p => p.k === k.id && !p.mozgo && !p.sin));
+  for (const k of K) for (const q of D.mozgo) if (q.k === k.id && q.fajta === 'fiok') be('fiok', q.id, k, q.nev.replace(/ \d+$/, '').replace(/^(Alsó|Felső) irat/, 'Irat'), D.al.filter(p => p.mozgo === q.id || p.sin === q.id));
+  return [...m.values()];
+}
+// A fiók beépítése: mi mennyi helyet foglal elölről hátrafelé és balról jobbra. u: szélesség balról, v: mélység a faltól
+export function beepites(D, e) {
+  const mo = MODULOK.find(m => e.k.startsWith(m.jel + '-')), U = ULOKE, k = D.korpusz.find(q => q.id === e.k), alja = e.al.find(p => / alja$/.test(p.nev)), y = alja.b[1] + 10;
+  const vet = p => mo ? { u: [p.a[2] - mo.z0, p.b[2] - mo.z0], v: [SOR.hat - p.b[0], SOR.hat - p.a[0]] } : { u: [p.a[0] - k.a[0], p.b[0] - k.a[0]], v: [p.a[2] - U.z0, p.b[2] - U.z0] };
+  const L = D.al.filter(p => p.k === e.k && p.nev !== 'Fogantyú' && p.a[1] < y && p.b[1] > y).map(p => { const q = vet(p), t = p.sin ? 1 : 0; return { p, u: [q.u[0] - t, q.u[1] + t], v: q.v, sajat: p.mozgo === e.id || p.sin === e.id }; }), c = vet(alja), kozep = t => (c[t][0] + c[t][1]) / 2;
+  const lanc = (t, o) => { const S = L.filter(q => q[o][0] < kozep(o) && q[o][1] > kozep(o)).sort((a, b) => a[t][0] - b[t][0]), i = S.findIndex(q => q.sajat), j = S.findLastIndex(q => q.sajat), R = S.slice(Math.max(0, i - 1), j + 2), ki = [];
+    R.forEach((q, n) => { const r = n ? q[t][0] - R[n - 1][t][1] : 0; if (r > .01) ki.push([q.sajat && R[n - 1].sajat ? 'A fiók belseje' : q.sajat && t === 'v' ? 'Hely a hátlapig' : 'Rés', r]); ki.push([q.p.nev, q[t][1] - q[t][0]]); }); return { ki, tol: R[0][t][0], ig: R.at(-1)[t][1] }; };
+  return { L, u: lanc('u', 'v'), v: lanc('v', 'u') };
 }
 
 /* ---------- listák ---------- */

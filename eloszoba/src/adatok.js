@@ -47,11 +47,11 @@ export const MODULOK = [
 ];
 
 export const LIFT = { rud: 2624, forgas: 2250, hatul: 250, nyitHossz: 850, nyitSzog: 120 };   // EGYEZTETENDŐ, jelképes
-export const TALCA = { sin: 13, mag: 55, alul: 25, res: 2, marad: 30 };                       // EGYEZTETENDŐ, jelképes; elöl-hátul 2 mm rés, a teljes belső mélységet kitölti, kihúzva 30 mm marad bent
+export const TALCA = { sin: 13, mag: 55, alul: 25, hatul: 10, marad: 30 };                       // EGYEZTETENDŐ, jelképes; a fiók eleje a korpusz elejével egy síkban, mögötte 10 mm hely marad a hátlapig, kihúzva 30 mm marad bent
 
 export const ULOKE = {
   jel: 'Ü', nev: 'Fiókos ülőke', x0: 1830, z0: 3020, w: 2000, d: 410, h: 450, db: 5, osztas: 400,
-  fiok: { sin: 13, mag: 160, alul: 20, res: 2, marad: 30 },                                  // EGYEZTETENDŐ, jelképes
+  fiok: { sin: 13, mag: 160, alul: 20, hatul: 10, marad: 30 },                                  // EGYEZTETENDŐ, jelképes
 };
 
 // Felső szekrénysor: a sarokszekrényből fordul be a fogasok fölé, teteje és homloksíkja egy vonalban a szekrényével
