@@ -71,6 +71,8 @@ export function epit(be = {}) {
       K('Oldallap', 'Bal oldallap', 0, V, Y1 + V, Y2 - V, 0, cd); K('Oldallap', 'Jobb oldallap', w - V, w, Y1, Y2, 0, cd, 'polc');
       K('Hátlap', 'Hátlap', V, w - V, Y1 + V, Y2 - V, 0, H);
       K('Polc', 'Kulcstároló teteje', V, w - V, m.kulcs - V / 2, m.kulcs + V / 2, H, cd);
+      // kulcsos fiókok: ugyanolyan kihúzható tálcák, mint a cipőknél, egyenletesen elosztva az ajtó mögött
+      const ka = Y1 + V, kh = (m.kulcs - V / 2 - ka) / m.kulcsFiok; for (let i = 0; i < m.kulcsFiok; i++) talca(KF, K, [V, w - V], Math.round(ka + i * kh) + TALCA.alul, cd, i, 1, 'Kulcsos fiók');
       for (const y of m.felsoPolc) K('Polc', 'Polc', V, w - V, y, y + V, H, cd);
       ajto(KF, 0, w, Y1, m.kulcs, m.ajto, 'Kulcstároló ajtaja'); ajto(KF, 0, w, m.kulcs, Y2, m.ajto);
       continue;
@@ -91,12 +93,12 @@ export function epit(be = {}) {
       if (r.lift) mozgo.push({ id: `${k}/lift`, k, fajta: 'lift', nev: 'Ruhalift', x: X(LIFT.hatul), z: [Z(V), Z(w - V)], y: LIFT.forgas });
       ajtok(k, y0, y1, r.ajto);
     }
-    function talca(k, L, [u0, u1], y, mely, i, aj = 1) {
-      const id = `${k}/f${i + 1}`, a = u0 + TALCA.sin, b = u1 - TALCA.sin, q1 = mely - 10, q0 = q1 - TALCA.mely, M = { mozgo: id }, y1 = y + TALCA.mag;
-      mozgo.push({ id, k, fajta: 'fiok', nev: `Cipőtálca ${i + 1}`, ir: [-1, 0, 0], ut: TALCA.ut, ajto: `${k}/a${aj}` });
-      L('Fióktest', 'Tálca oldala', a, a + V, y, y1, q0, q1, 'fa', M); L('Fióktest', 'Tálca oldala', b - V, b, y, y1, q0, q1, 'fa', M);
-      L('Fióktest', 'Tálca eleje', a + V, b - V, y, y1, q1 - V, q1, 'fa', M); L('Fióktest', 'Tálca hátulja', a + V, b - V, y, y1, q0, q0 + V, 'fa', M);
-      L('Fióktest', 'Tálca alja', a + V, b - V, y, y + V, q0 + V, q1 - V, 'fa', M);
+    function talca(k, L, [u0, u1], y, mely, i, aj = 1, nev = 'Cipőtálca') {
+      const id = `${k}/f${i + 1}`, a = u0 + TALCA.sin, b = u1 - TALCA.sin, q1 = mely - 10, q0 = q1 - TALCA.mely, M = { mozgo: id }, y1 = y + TALCA.mag, n = nev === 'Cipőtálca' ? 'Tálca' : nev;
+      mozgo.push({ id, k, fajta: 'fiok', nev: `${nev} ${i + 1}`, ir: [-1, 0, 0], ut: TALCA.ut, ajto: `${k}/a${aj}` });
+      L('Fióktest', `${n} oldala`, a, a + V, y, y1, q0, q1, 'fa', M); L('Fióktest', `${n} oldala`, b - V, b, y, y1, q0, q1, 'fa', M);
+      L('Fióktest', `${n} eleje`, a + V, b - V, y, y1, q1 - V, q1, 'fa', M); L('Fióktest', `${n} hátulja`, a + V, b - V, y, y1, q0, q0 + V, 'fa', M);
+      L('Fióktest', `${n} alja`, a + V, b - V, y, y + V, q0 + V, q1 - V, 'fa', M);
       for (const [p, q] of [[u0, a], [b, u1]]) L('Vasalat', 'Tálcasín', p + 1, q - 1, y + 5, y + 40, q0, q1, 'fem');
     }
   }

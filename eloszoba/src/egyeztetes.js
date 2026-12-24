@@ -22,6 +22,7 @@ export const MERES = [
 export const VASALAT = [
   ['Ruhalift', 'Jelképes. A 764 mm-es belső szélességhez és a 672 mm-es mélységhez illő típust kell választani, teherbírással.'],
   ['Cipőtálcák', '15 darab, 330 mm mély és 55 mm magas: a két cipős szekrényben 4-4, a sarokszekrény alján 3 (338 mm szélesek), a ruhalift alatti szekrény felső két sorában 2-2 (347 mm szélesek). Oldalanként 13 mm sínhellyel számoltam. A tálca csak nyitott ajtónál húzható ki. A pánt nyitási szöge legalább 90 fok legyen.'],
+  ['Kulcsos fiókok', '3 darab a nyitott sarokpolc fölött, az ajtó mögött. Ugyanolyan kihúzható tálcák, mint a cipőknél: 338 mm szélesek, 330 mm mélyek, 55 mm magasak, 124 mm-enként egymás fölött. A magasságuk egyeztethető.'],
   ['Ülőke fiókjai', 'A sín 350 mm-es, a doboz 338 × 350 × 160 mm. A típus és a teherbírás egyeztetendő.'],
   ['Az ülőke terhelése', 'Az öt önálló korpusz 400 mm-enként két oldallappal támasztja alá a 2000 mm-es lapot. A lábak és a kötések terhelhetőségét ellenőrizni kell.'],
   ['A sarokpolc fölötti rész', 'A polc a közlekedő, az előtér és az ülőke felől is nyitott, ezért a felső korpuszt itt csak a 2B felőli oldallap támasztja alá. A felső korpuszt a 2B szekrényhez kell csavarozni, és a tartását méretezni kell. Ha ez kevés, sarokoszlop vagy az egyik oldal zárása segít.'],

@@ -43,6 +43,7 @@ td:last-child{text-align:right;padding-left:10px}
 th{color:var(--halk)}tr.uj th,tr.uj td{color:var(--jel);font-weight:600}
 .mez{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:10px}.mez label{font-size:13px;color:var(--halk);display:grid;align-content:end;gap:3px}
 input[type=number]{width:100%;height:42px;border:1px solid #cfc8bd;border-radius:7px;padding:0 10px;font-size:16px;color:var(--ink);background:#fff}
+#mentes{position:sticky;top:-16px;z-index:2;margin:-16px -18px 14px;padding:12px 18px 8px;background:#fff;border-bottom:1px solid var(--vonal);display:flex;flex-wrap:wrap;gap:6px}#mentes p{width:100%;margin:2px 0 0!important}#mentes button{border:1px solid #cfc8bd;padding:0 10px;font-size:14px;flex:auto}#mentes #megtart{background:var(--jel);border-color:var(--jel);color:#fff;font-weight:600}#mentes button:disabled{opacity:.45;cursor:default}
 .kis{font-size:13px;color:var(--halk);margin-top:8px!important}
 .kap,.lift{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;border-bottom:1px solid var(--vonal);cursor:pointer}
 .lift{cursor:default;padding:4px 0}

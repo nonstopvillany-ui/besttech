@@ -278,7 +278,7 @@ function allapot() {
   meretek(...(all.meret ? meretLista() : [[]]));
   $$('#nezetek button').forEach(b => b.setAttribute('aria-pressed', b.dataset.nezet === all.nezet && !all.egyedul)); $$('#alnezet button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sor === all.sor));
   $$('[data-k]').forEach(b => { b.checked = all[b.dataset.k]; }); $$('[data-be]').forEach(b => { b.checked = be[b.dataset.be]; }); $$('#nyitott button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === be.nyitott));
-  $('#robb-ki').textContent = all.robb + '%'; $('#feny-ki').textContent = all.feny + '%'; $$('#valaszto button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === all.val)); mindGomb(); frissit(true);
+  $('#robb-ki').textContent = all.robb + '%'; $('#feny-ki').textContent = all.feny + '%'; $$('#valaszto button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === all.val)); mindGomb(); mentesKi(); frissit(true);
 }
 function kulso() {                                                  // kívülről nézve a felénk eső falak és a mennyezet eltűnnek
   const p = kam.position, felul = all.nezet === 'felul', kint = f => all.fal && (p[f.tengely] / mm - f.c) * f.ki < 0 && !(f.takar && (p.x < 0 || p.y > B * mm));
@@ -328,7 +328,7 @@ $('#nettfront').onclick = e => { const s = e.target.dataset.s; if (!s) return; s
 function szinez() {
   const nf = nfSzin(szinek.front), fm = nf?.fa ? faKep : null; for (const a of [G.front, G.mart]) { a.color.set(nf?.c || SZIN.front[szinek.front] || szinek.front); a.metalness = nf?.fem ? .45 : 0; a.roughness = nf?.fem ? .42 : .62; if (a.map !== fm) { a.map = fm; a.needsUpdate = true; } }
   for (const [k, , a] of SORSZIN.slice(1)) { const c = SZIN[k][szinek[k]] || szinek[k]; a.color.set(c); if (k === 'korpusz') { const m = szinek[k] === 'tölgy' ? faKep : null; if (a.map !== m) { a.map = m; a.needsUpdate = true; } } }
-  $('#szinek').innerHTML = SORSZIN.map(([k, n]) => `<div class="szinsor"><b>${n}: ${k === 'front' ? frontNev() : SZIN[k][szinek[k]] ? szinek[k] : 'egyedi'}</b><div>${gombSor(k, n, SZIN[k])}<label>Egyedi <input type="color" data-c="${k}" value="${(k === 'front' && nfSzin(szinek[k])?.c) || SZIN[k][szinek[k]] || szinek[k]}"></label></div></div>`).join(''); if (D) { nettfront(); lista(); } frissit();
+  $('#szinek').innerHTML = SORSZIN.map(([k, n]) => `<div class="szinsor"><b>${n}: ${k === 'front' ? frontNev() : SZIN[k][szinek[k]] ? szinek[k] : 'egyedi'}</b><div>${gombSor(k, n, SZIN[k])}<label>Egyedi <input type="color" data-c="${k}" value="${(k === 'front' && nfSzin(szinek[k])?.c) || SZIN[k][szinek[k]] || szinek[k]}"></label></div></div>`).join(''); if (D) { nettfront(); lista(); mentesKi(); } frissit();
 }
 $('#szinek').onclick = e => { const d = e.target.dataset; if (d.s) { szinek[d.c] = d.s; szinez(); $(`#szinek [data-c="${d.c}"][data-s="${d.s}"]`).focus(); } };
 $('#szinek').onchange = e => { if (e.target.type === 'color') { szinek[e.target.dataset.c] = e.target.value; szinez(); } };
@@ -351,6 +351,24 @@ $('#egyeztetes').innerHTML = [['Eldöntendő', DONTES], ['Helyszínen ellenőriz
 const ful = b => { $$('#fulek button').forEach(q => { const v = q === b; q.setAttribute('aria-selected', v); q.tabIndex = v ? 0 : -1; $('#' + q.getAttribute('aria-controls')).hidden = !v; }); };
 $('#fulek').onclick = e => e.target.role === 'tab' && ful(e.target); $('#fulek').onkeydown = e => { const L = $$('#fulek button'), i = L.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && i >= 0) { const b = L[(i + d + 4) % 4]; b.focus(); ful(b); } };
 $('#nezetek').onclick = e => { if (e.target.dataset.nezet) { nezet(e.target.dataset.nezet); adatlap(); } }; $('#alnezet').onclick = e => { if (e.target.dataset.sor) { all.sor = e.target.dataset.sor; nezet(all.nezet); } };
+
+/* ---------- beállítások megtartása ---------- */
+// a gombbal elmentett színek, marásminta, világítás és láthatóság a következő megnyitáskor is ez marad; a nézet, a kijelölés és a nyitott ajtók nem
+const MENTKULCS = 'eloszoba-beallitas', MENTK = ['front', 'fal', 'mennyezet', 'el', 'fogo', 'panel', 'led', 'feny'];
+const beall = () => JSON.stringify({ minta, szinek, be, all: Object.fromEntries(MENTK.map(k => [k, all[k]])) }), GYARI = beall();
+let mentve = GYARI, mentHiba = '';
+function beallit(s) {                                               // csak az ismert és érvényes értékeket veszi át
+  const o = JSON.parse(s), jo = (cel, k, v) => { if (v !== undefined && typeof v === typeof cel[k]) cel[k] = v; };
+  if (Object.hasOwn(NF_MINTA, o.minta)) minta = o.minta;
+  for (const k in szinek) { const c = o.szinek?.[k]; if (typeof c === 'string' && (/^#[0-9a-f]{6}$/i.test(c) || Object.hasOwn(SZIN[k], c) || k === 'front' && nfSzin(c))) szinek[k] = c; }
+  for (const k in be) if (k !== 'nyitott') jo(be, k, o.be?.[k]); if (['mind', 'eloter', 'uloke'].includes(o.be?.nyitott)) be.nyitott = o.be.nyitott;
+  for (const k of MENTK) if (k !== 'feny') jo(all, k, o.all?.[k]); const f = o.all?.feny; if (Number.isFinite(f)) all.feny = Math.max(0, Math.min(100, f));
+  $('#k-feny').value = all.feny;
+}
+function mentesKi() { const most = beall(); $('#megtart').disabled = most === mentve && !mentHiba; $('#eredeti').disabled = most === GYARI; $('#mentes-ki').textContent = mentHiba || (most !== mentve ? 'Van nem mentett módosítás.' : mentve === GYARI ? 'Most az eredeti beállítás látszik.' : 'Megjegyezve. Ezen az eszközön így nyílik meg.'); }
+$('#megtart').onclick = () => { const s = beall(); try { localStorage.setItem(MENTKULCS, s); mentve = s; mentHiba = ''; } catch { mentHiba = 'Ez a böngésző nem engedi a mentést. Privát ablakban nem működik.'; } mentesKi(); };
+$('#eredeti').onclick = () => { beallit(GYARI); epites(); szinez(); allapot(); adatlap(); };
+try { const s = localStorage.getItem(MENTKULCS); if (s) { beallit(s); mentve = beall(); } } catch { beallit(GYARI); }
 
 /* ---------- mutató, séta ---------- */
 const sugar = new THREE.Raycaster(); let le = null;
