@@ -18,7 +18,7 @@ const F = al.filter(p => p.osztas); for (const a of F) for (const b of F) for (c
 // átfedés: nyugalmi helyzet
 const atfed = (p, q) => [0, 1, 2].every(i => Math.min(p.b[i], q.b[i]) - Math.max(p.a[i], q.a[i]) > e); let n = 0;
 al.forEach((p, i) => al.slice(i + 1).forEach(q => { if (atfed(p, q)) { n++; if (n < 9) console.log('  átfedés:', p.id, p.nev, '/', q.id, q.nev); } })); all('nincs egymásba érő alkatrész', !n, n);
-for (const be of [{ nyitott: 'uloke' }, { labazat: true }]) { const B = M.epit(be).al; let n = 0; B.forEach((p, i) => B.slice(i + 1).forEach(q => { if (atfed(p, q)) { n++; if (n < 5) console.log('  ', p.id, p.nev, '/', q.id, q.nev); } })); all('változat: ' + JSON.stringify(be), !n, n); }
+for (const be of [{ nyitott: 'uloke' }, { nyitott: 'eloter' }, { labazat: true }]) { const B = M.epit(be).al; let n = 0; B.forEach((p, i) => B.slice(i + 1).forEach(q => { if (atfed(p, q)) { n++; if (n < 5) console.log('  ', p.id, p.nev, '/', q.id, q.nev); } })); all('változat: ' + JSON.stringify(be), !n, n); }
 // mozgástér: 90 fokra nyitott ajtók, kihúzott fiókok és tálcák
 const moz = m => al.filter(p => p.mozgo === m.id && p.nev !== 'Fogantyú').map(p => {
   if (m.fajta === 'fiok') return { ...p, a: p.a.map((v, i) => v + m.ir[i] * m.ut), b: p.b.map((v, i) => v + m.ir[i] * m.ut) };

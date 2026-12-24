@@ -8,7 +8,7 @@ import { DONTES, MERES, VASALAT } from './egyeztetes.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], { A, HELYISEG, ULOKE, PANEL, SOR, MODULOK, LIFT, SZIN } = M;
 const mm = .001, v3 = p => new THREE.Vector3(p[0] * mm, p[1] * mm, p[2] * mm), lassu = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const all = { nezet: '', sor: 'sor', val: '', resz: 'mind', egyedul: false, front: true, fal: true, mennyezet: true, meret: false, el: true, fogo: true, panel: true, led: true, feny: 60, robb: 0 };
-const be = { labazat: false, panelElol: false, nyitott: 'eloter' };
+const be = { labazat: false, panelElol: false, nyitott: 'mind' };
 
 /* ---------- jelenet ---------- */
 const vaszon = $('#vaszon'); let rajz;

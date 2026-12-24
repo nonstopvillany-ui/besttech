@@ -28,13 +28,13 @@ export function epit(be = {}) {
     korp(KA, m.jel, `${m.jel} alsó korpusz`, 'also', [X(m.d), 0, Z(0)], [X(0), Y1, Z(w)]); korp(KF, m.jel, `${m.jel} felső korpusz`, 'felso', [X(m.d), Y1, Z(0)], [X(0), Y2, Z(w)]);
 
     if (m.sarok) {
-      const L = doboz(KA), P = m.polc.alja, T = m.polc.teteje - A.dupla, del = be.nyitott !== 'uloke';      // a sarokpolc a közlekedő és az előtér (dél) vagy az ülőke felől nyitott
+      const L = doboz(KA), P = m.polc.alja, T = m.polc.teteje - A.dupla, ny = be.nyitott || 'mind', del = ny !== 'uloke';      // a sarokpolc a közlekedő felől mindig nyitott; mind: az előtér és az ülőke felől is
       labak(L);
       L('Fenéklap', 'Fenéklap', 0, w - V, Y0, Y0 + V, 0, cd);
       L('Oldallap', 'Bal oldallap', 0, V, Y0 + V, T, 0, cd);
       L('Oldallap', 'Jobb oldallap', w - V, w, Y0, del ? P - V : T, 0, cd, 'front');
-      L('Hátlap', 'Hátlap', V, w - V, Y0 + V, del ? P - V : P - V, 0, H);
-      if (del) L('Hátlap', 'Sarokpolc hátlapja', V, w, P, T, 0, H, 'fa');
+      L('Hátlap', 'Hátlap', V, w - V, Y0 + V, P - V, 0, H);
+      if (ny === 'eloter') L('Hátlap', 'Sarokpolc hátlapja', V, w, P, T, 0, H, 'fa');
       L('Tetőlap', 'Zárt rész teteje, a sarokpolc alja', V, del ? w : w - V, P - V, P, 0, cd, 'fa');
       for (const y of m.alsoPolc) L('Polc', 'Polc', V, w - V, y, y + V, H, cd);
       L('Fedőlap', 'Sarokpolc fedőlapja', 0, w, T, m.polc.teteje, 0, m.d, 'fa', { reteg: 2 });
@@ -118,7 +118,7 @@ export function panel(be = {}) {
     t('szemkozt', 'lamella', [k, 0, E.z1 - P.vastag], [k + P.lamella, B - P.vastag, E.z1 - P.hatter]);
   }
   // a sarokszekrény ülőke felőli oldala; ha a sarokpolc arra nyílik, a nyílás szabadon marad
-  const x = SOR.hat, z0 = E.z0 + P.vastag, z1 = S.z0 + S.w, top = Y2, savok = be.nyitott === 'uloke' ? [[U.h, S.polc.alja], [S.polc.teteje - A.dupla, top]] : [[U.h, top]];
+  const x = SOR.hat, z0 = E.z0 + P.vastag, z1 = S.z0 + S.w, top = Y2, savok = be.nyitott !== 'eloter' ? [[U.h, S.polc.alja], [S.polc.teteje - A.dupla, top]] : [[U.h, top]];
   for (const [y0, y1] of savok) {
     t('oldal', 'hatter', [x, y0, z0], [x + P.hatter, y1, z1]);
     for (const k of osztas(z0, z1, z1)) t('oldal', 'lamella', [x + P.hatter, y0, k], [x + P.vastag, y1, k + P.lamella]);
