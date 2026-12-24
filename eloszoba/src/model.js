@@ -49,12 +49,12 @@ export function epit(be = {}) {
     if (m.sarok) {
       const L = doboz(KA), P = m.polc.alja, T = m.polc.teteje - V, ny = be.nyitott || 'mind', del = ny !== 'uloke';      // a sarokpolc a közlekedő felől mindig nyitott; mind: az előtér és az ülőke felől is
       labak(L);
-      L('Fenéklap', 'Fenéklap', 0, w - V, Y0, Y0 + V, 0, cd);
-      L('Oldallap', 'Bal oldallap', 0, V, Y0 + V, P - V, 0, cd);
-      L('Oldallap', 'Jobb oldallap', w - V, w, Y0, P - V, 0, cd, 'polc');
-      L('Hátlap', 'Hátlap', V, w - V, Y0 + V, P - V, 0, H);
+      L('Fenéklap', 'Fenéklap', 0, w - V, Y0, Y0 + V, H, cd);
+      L('Oldallap', 'Bal oldallap', 0, V, Y0 + V, P - V, H, cd);
+      L('Oldallap', 'Jobb oldallap', w - V, w, Y0, P - V, H, cd, 'polc');
+      L('Hátlap', 'Hátlap', 0, w, Y0, P - V, 0, H, 'hat');
       L('Tetőlap', 'Alsó szekrény tetőlapja', V, w - V, P - 2 * V, P - V, H, cd);      // fehér, hogy belülről ne a polc famintás alja látszódjon
-      if (ny === 'eloter') L('Hátlap', 'Sarokpolc hátlapja', V, w, P, T, 0, H, 'polc');
+      if (ny === 'eloter') L('Hátlap', 'Sarokpolc hátlapja', V, w, P, T, 0, V, 'polc');
       // a nyitott polc oldala egyetlen lap: a zárt rész tetején áll és a felső korpuszt tartja, a színe a korpusztól független
       L('Oldallap', 'Sarokpolc oldallapja', 0, V, P, T, 0, m.d, 'polc');
       if (!del) L('Oldallap', 'Sarokpolc jobb oldallapja', w - V, w, P, T, 0, m.d, 'polc');
@@ -67,9 +67,9 @@ export function epit(be = {}) {
       // az ülőke felőli oldal famintás takarólapja a falpaneltől az élig; ha a sarokpolc arra nyílik, a nyílás szabadon marad
       const tu = HELYISEG.eloter.z0 + PANEL.vastag - m.z0, tt = felsoAlja(be), tak = (R, y0, y1) => R('Takarólap', 'Ülőke felőli takarólap', tu, w, y0, y1, -V, 0, 'polc');
       if (ny === 'eloter') tak(L, ULOKE.h, tt); else { tak(L, ULOKE.h, P); tak(K, T, tt); }
-      K('Fenéklap', 'Fenéklap', 0, w - V, Y1, Y1 + V, 0, cd); K('Tetőlap', 'Tetőlap', 0, w - V, Y2 - V, Y2, 0, cd);
-      K('Oldallap', 'Bal oldallap', 0, V, Y1 + V, Y2 - V, 0, cd); K('Oldallap', 'Jobb oldallap', w - V, w, Y1, Y2, 0, cd, 'polc');
-      K('Hátlap', 'Hátlap', V, w - V, Y1 + V, Y2 - V, 0, H);
+      K('Fenéklap', 'Fenéklap', 0, w - V, Y1, Y1 + V, H, cd); K('Tetőlap', 'Tetőlap', 0, w - V, Y2 - V, Y2, H, cd);
+      K('Oldallap', 'Bal oldallap', 0, V, Y1 + V, Y2 - V, H, cd); K('Oldallap', 'Jobb oldallap', w - V, w, Y1, Y2, H, cd, 'polc');
+      K('Hátlap', 'Hátlap', 0, w, Y1, Y2, 0, H, 'hat');
       K('Polc', 'Kulcstároló teteje', V, w - V, m.kulcs - V / 2, m.kulcs + V / 2, H, cd);
       // kihúzható fiókok az ajtók mögött, rekeszenként egyenletesen elosztva: alul a kulcsoknak, a fölötte lévő két rekeszben az iratoknak
       let fi = 0; const rekesz = (y0, y1, db, aj, nev) => { for (let i = 0; i < db; i++) talca(KF, K, [V, w - V], Math.round(y0 + i * (y1 - y0) / db) + TALCA.alul, cd, fi++, aj, nev, i + 1); };
@@ -81,9 +81,9 @@ export function epit(be = {}) {
     }
     for (const [k, r, y0, y1] of [[KA, m.also, Y0, Y1], [KF, m.felso, Y1, Y2]]) {
       const L = doboz(k); if (r === m.also) labak(L); else felso(L);
-      L('Fenéklap', 'Fenéklap', 0, w - o, y0, y0 + V, 0, cd); L('Tetőlap', 'Tetőlap', 0, w - o, y1 - V, y1, 0, cd);
-      L('Oldallap', 'Bal oldallap', 0, V, y0 + V, y1 - V, 0, cd); L('Oldallap', 'Jobb oldallap', w - V, w, y0 + V - o, y1 - V + o, 0, cd, jobb);
-      L('Hátlap', 'Hátlap', V, w - V, y0 + V, y1 - V, 0, H);
+      L('Fenéklap', 'Fenéklap', 0, w - o, y0, y0 + V, H, cd); L('Tetőlap', 'Tetőlap', 0, w - o, y1 - V, y1, H, cd);
+      L('Oldallap', 'Bal oldallap', 0, V, y0 + V, y1 - V, H, cd); L('Oldallap', 'Jobb oldallap', w - V, w, y0 + V - o, y1 - V + o, H, cd, jobb);
+      L('Hátlap', 'Hátlap', 0, w, y0, y1, 0, H, 'hat');
       const kk = r.oszto ? [[V, w / 2 - V / 2], [w / 2 + V / 2, w - V]] : [[V, w - V]];
       if (r.oszto) L('Középosztó', 'Középosztó', w / 2 - V / 2, w / 2 + V / 2, y0 + V, y1 - V, H, cd);
       if (r.fakk) { let y = y0 + V; r.fakk.forEach((f, i) => {
@@ -113,12 +113,12 @@ export function epit(be = {}) {
     const o = i === U.db - 1 ? V : 0;
     for (const u of [45, w - (o ? 105 : 85)]) for (const q of [45, cd - 85]) L('Lábazat', 'Állítható láb', u, u + 40, 0, A.lab, q, q + 40, 'lab');
     if (be.labazat) labazat(L, 0, w, cd, !!o, 0);
-    L('Fenéklap', 'Fenéklap', 0, w - o, Y0, Y0 + V, 0, cd);
-    L('Oldallap', 'Bal oldallap', 0, V, Y0 + V, top, 0, cd); L('Oldallap', 'Jobb oldallap', w - V, w, Y0 + V - o, top, 0, cd, o ? 'front' : 'korpusz');
-    L('Hátlap', 'Hátlap', V, w - V, Y0 + V, top, 0, H);
+    L('Fenéklap', 'Fenéklap', 0, w - o, Y0, Y0 + V, H, cd);
+    L('Oldallap', 'Bal oldallap', 0, V, Y0 + V, top, H, cd); L('Oldallap', 'Jobb oldallap', w - V, w, Y0 + V - o, top, H, cd, o ? 'front' : 'korpusz');
+    L('Hátlap', 'Hátlap', 0, w, Y0, top, 0, H, 'hat');
     L('Kötőlap', 'Kötőlap, elöl', V, w - V, top - V, top, cd - 80, cd); L('Kötőlap', 'Kötőlap, hátul', V, w - V, top - V, top, H, H + 80);
-    const id = `${k}/f1`, M = { mozgo: id }, a = V + fk.sin, b = w - V - fk.sin, y = Y0 + V + fk.alul, y1 = y + fk.mag, q0 = cd - fk.mely;
-    mozgo.push({ id, k, fajta: 'fiok', nev: `Cipőfiók ${i + 1}`, ir: [0, 0, 1], ut: fk.ut });
+    const id = `${k}/f1`, M = { mozgo: id }, a = V + fk.sin, b = w - V - fk.sin, y = Y0 + V + fk.alul, y1 = y + fk.mag, q0 = H + fk.res;
+    mozgo.push({ id, k, fajta: 'fiok', nev: `Cipőfiók ${i + 1}`, ir: [0, 0, 1], ut: cd - q0 - fk.marad });
     L('Fiókfront', 'Fiókfront', G, w - G, Y0 + G, top - G, cd, U.d, 'front', { ...M, osztas: [w, top - Y0] });
     L('Fióktest', 'Fiók oldala', a, a + V, y, y1, q0, cd, 'fa', M); L('Fióktest', 'Fiók oldala', b - V, b, y, y1, q0, cd, 'fa', M);
     L('Fióktest', 'Fiók belső eleje', a + V, b - V, y, y1, cd - V, cd, 'fa', M); L('Fióktest', 'Fiók hátulja', a + V, b - V, y, y1, q0, q0 + V, 'fa', M);
@@ -132,9 +132,9 @@ export function epit(be = {}) {
   // Felső szekrénysor: egyetlen, falra rögzített korpusz öt ajtóval; a front a teljes mélységen belül van
   const R = POLCSOR, r1 = R.y0 + R.h, zf = R.z0 + R.d, k = korp('P', 'P', R.nev, 'felso', [R.x0, felsoAlja(be), R.z0], [R.x0 + R.w, r1, zf]);
   const P = (tipus, nev, u0, u1, y0, y1, z0, z1, anyag = 'korpusz', x) => uj(k, tipus, nev, [R.x0 + u0, y0, z0], [R.x0 + u1, y1, z1], anyag, x), zk = zf - F;
-  P('Fenéklap', 'Fenéklap', 0, R.w - V, R.y0, R.y0 + V, R.z0, zk); P('Tetőlap', 'Tetőlap', 0, R.w - V, r1 - V, r1, R.z0, zk);
-  P('Oldallap', 'Bal oldallap', 0, V, R.y0 + V, r1 - V, R.z0, zk); P('Oldallap', 'Jobb oldallap', R.w - V, R.w, R.y0, r1, R.z0, zk, 'front');
-  P('Hátlap', 'Hátlap', V, R.w - V, R.y0 + V, r1 - V, R.z0, R.z0 + H);
+  P('Fenéklap', 'Fenéklap', 0, R.w - V, R.y0, R.y0 + V, R.z0 + H, zk); P('Tetőlap', 'Tetőlap', 0, R.w - V, r1 - V, r1, R.z0 + H, zk);
+  P('Oldallap', 'Bal oldallap', 0, V, R.y0 + V, r1 - V, R.z0 + H, zk); P('Oldallap', 'Jobb oldallap', R.w - V, R.w, R.y0, r1, R.z0 + H, zk, 'front');
+  P('Hátlap', 'Hátlap', 0, R.w, R.y0, r1, R.z0, R.z0 + H, 'hat');
   if (be.aljlap !== false) P('Burkolólap', 'Alsó burkolólap', 0, R.w, R.y0 - V, R.y0, R.z0, zf, 'alj');
   if (be.felsolec !== false) felsolec((tipus, nev, u0, u1, y0, y1, q0, q1, anyag) => P(tipus, nev, u0, u1, y0, y1, R.z0 + q0, R.z0 + q1, anyag), R.w, R.d, true, 0);
   for (let u = R.osztas; u < R.w; u += R.osztas) P('Középosztó', 'Középosztó', u - V / 2, u + V / 2, R.y0 + V, r1 - V, R.z0 + H, zk);
@@ -174,12 +174,12 @@ export function fogasok() {
 /* ---------- listák ---------- */
 export const ker = v => Math.round(v * 10) / 10;
 export const meret = p => p.a.map((v, i) => ker(p.b[i] - v)).sort((a, b) => b - a);
-const ANYAGNEV = { front: 'Bútorlap, frontszín', korpusz: 'Bútorlap, korpuszszín', fa: 'Bútorlap, tölgyhatású', polc: 'Bútorlap, sarokpolc és oldala színe', alj: 'Bútorlap, felső szekrény alja', lab: 'Vasalat', fogo: 'Vasalat', fem: 'Vasalat', rud: 'Vasalat' };
+const ANYAGNEV = { front: 'Bútorlap, frontszín', korpusz: 'Bútorlap, korpuszszín', hat: `MDF hátlap, ${A.hatlap} mm, korpuszszín`, fa: 'Bútorlap, tölgyhatású', polc: 'Bútorlap, sarokpolc és oldala színe', alj: 'Bútorlap, felső szekrény alja', lab: 'Vasalat', fogo: 'Vasalat', fem: 'Vasalat', rud: 'Vasalat' };
 const gyujt = (L, kulcs, uj) => { const m = new Map(); for (const p of L) { const k = kulcs(p), q = m.get(k); if (q) { q.db++; q.hol.add(p.k); } else m.set(k, { ...uj(p), db: 1, hol: new Set([p.k]) }); } return [...m.values()]; };
 // minden alkatrész, korpuszonként összevonva; méretek készen, élzárással
 export const jegyzek = al => gyujt(al, p => [p.k, p.tipus, p.nev, ...meret(p), p.anyag].join('|'), p => { const [h, s, v] = meret(p); return { k: p.k, tipus: p.tipus, nev: p.nev, h, s, v, anyag: ANYAGNEV[p.anyag] }; });
 // 18 mm-es lapok szabáshoz: az összeépített fedőlap két rétegben
-export const laplista = al => gyujt(al.filter(p => ANYAGNEV[p.anyag] !== 'Vasalat').flatMap(p => Array(p.reteg || 1).fill(p)), p => [...meret(p).slice(0, 2), p.anyag].join('|'), p => { const [h, s] = meret(p); return { h, s, v: A.lap, anyag: ANYAGNEV[p.anyag] }; }).sort((a, b) => a.anyag.localeCompare(b.anyag, 'hu') || b.h - a.h || b.s - a.s);
+export const laplista = al => gyujt(al.filter(p => ANYAGNEV[p.anyag] !== 'Vasalat').flatMap(p => Array(p.reteg || 1).fill(p)), p => [...meret(p).slice(0, 2), p.anyag].join('|'), p => { const [h, s] = meret(p); return { h, s, v: p.anyag === 'hat' ? A.hatlap : A.lap, anyag: ANYAGNEV[p.anyag] }; }).sort((a, b) => a.anyag.localeCompare(b.anyag, 'hu') || b.h - a.h || b.s - a.s);
 // front: szélesség × magasság, a névleges osztással együtt
 export const frontlista = al => gyujt(al.filter(p => p.osztas), p => [p.tipus, ...p.osztas].join('|'), p => ({ tipus: p.tipus, ow: p.osztas[0], oh: p.osztas[1], w: p.osztas[0] - 2 * G, h: p.osztas[1] - 2 * G, v: F }));
 export const terulet = L => L.reduce((s, l) => s + l.h * l.s * l.db / 1e6, 0);

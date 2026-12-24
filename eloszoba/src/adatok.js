@@ -2,7 +2,7 @@
 // Alaprajzi koordináták: x jobbra, z lefelé (ahogy a V13 lapon látszik), a nullpont a közlekedő bal felső belső sarka. A magasság y.
 export const A = {
   belmagassag: 2840,
-  lap: 18, front: 18, hatlap: 18, dupla: 36,
+  lap: 18, front: 18, hatlap: 4, dupla: 36,
   lab: 100, felsoSav: 100, also: 1304, felso: 1336,
   frontHezag: 2,                                   // minden front névleges osztásából oldalanként
   falVastag: 100,                                  // EGYEZTETENDŐ, csak a látványhoz
@@ -51,7 +51,7 @@ export const TALCA = { sin: 13, mag: 55, alul: 25, res: 2, marad: 30 };         
 
 export const ULOKE = {
   jel: 'Ü', nev: 'Fiókos ülőke', x0: 1830, z0: 3020, w: 2000, d: 410, h: 450, db: 5, osztas: 400,
-  fiok: { sin: 13, mely: 372, mag: 160, alul: 20, ut: 340 },                                  // EGYEZTETENDŐ, jelképes
+  fiok: { sin: 13, mag: 160, alul: 20, res: 2, marad: 30 },                                  // EGYEZTETENDŐ, jelképes
 };
 
 // Felső szekrénysor: a sarokszekrényből fordul be a fogasok fölé, teteje és homloksíkja egy vonalban a szekrényével

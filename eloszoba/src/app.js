@@ -28,6 +28,7 @@ const G = {
   fal: std({ color: '#f4f4f3', roughness: .95 }), padlo: std({ map: padloKep, color: '#dedede', roughness: .2, envMapIntensity: .6 }), ajto: std({ map: faKep, color: '#d9d2c6', roughness: .7 }), feher: std({ color: '#f6f7f7', roughness: .35 }),
   uveg: std({ color: '#4b5557', roughness: .28 }), keret: std({ color: '#77736e', roughness: .5 }), lampa: new THREE.MeshBasicMaterial({ color: '#fff' }), led: new THREE.MeshBasicMaterial({ color: '#ffd9a0' }), szegely: std({ color: '#d9d9d8', roughness: .3 }),
 };
+G.hat = G.korpusz;
 const derengA = (() => {                                            // a LED puha fénye a padlón
   const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'), k = g.createImageData(256, 64);
   for (let i = 0; i < 256 * 64; i++) { const x = (i % 256) / 255, y = (i >> 8) / 63, s = v => v * v * (3 - 2 * v), a = s(Math.min(1, Math.min(x, 1 - x) * 7)) * s(Math.max(0, 1 - Math.abs(y - .45) / .5)); k.data.set([255, 205, 140, a * 150], i * 4); }
