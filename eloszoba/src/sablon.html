@@ -80,6 +80,10 @@
     <section role="tabpanel" id="p3" aria-labelledby="f3" hidden>
       <p class="kis">Előzetes listák, kész méretek élzárással együtt, milliméterben. Gyártás előtt az Egyeztetés fül pontjait tisztázni kell.</p>
       <div class="gombok"><button data-csv="front">Frontlista</button><button data-csv="lap">Bútorlaplista</button><button data-csv="alk">Alkatrészjegyzék</button></div>
+      <h2>Szabásjegyzék a lapszabászatnak</h2>
+      <p class="kis">Szabásméretek a frontok nélkül, élenként az élzáró vastagságával. Az Excelt e-mailben küldheted, a CSV-t a szabászgép programja olvassa be.</p>
+      <label class="nfm">Élzáró vastagsága, ezt vonja le a kész méretből<select id="k-elz"><option value="0.4">0,4 mm</option><option value="1">1 mm</option><option value="2">2 mm</option></select></label>
+      <div class="gombok" id="szabas"><button data-sz="xlsx">Excel</button><button data-sz="csv">CSV</button></div><div id="szab-kesz" role="status"></div>
       <div id="kesz" role="status"></div>
       <h2>Frontok</h2><div id="l-front"></div>
       <h2>Bútorlapok 18 mm, MDF hátlapok 4 mm</h2><div id="l-lap"></div>

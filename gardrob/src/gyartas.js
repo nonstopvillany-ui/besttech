@@ -143,11 +143,6 @@ export function vasalat(be, n = 0, resz = '') {
   if (!n) ad('Összekötő csavar, szomszéd szekrények', 6 * 4);
   return Object.entries(o).map(([k, [db, e]]) => [k, `${db} ${e}`]);
 }
-export function csv(L) {
-  const S = [['Jel', 'Hely', 'Megnevezés', 'Anyag', 'Vastagság', 'Db', 'Szabás hossz', 'Szabás szélesség', 'Élzárt hosszú él', 'Élzárt rövid él', 'Szálirány', 'Megjegyzés'],
-    ...L.map(l => [l.jel, l.hol, l.nev, l.anyag, l.v, l.db, sz(l.h), sz(l.s), l.elH, l.elS, 'nincs', l.megj || ''])];
-  return '\ufeff' + S.map(r => r.map(x => /[;"\n]/.test(x) ? `"${String(x).replace(/"/g, '""')}"` : x).join(';')).join('\r\n');
-}
 
 /* ---------- rajzlapok: A4 fekvő, 0,1 mm egységben, SVG-szövegként ---------- */
 const PW = 2970, PH = 2100, KEK = '#1f49d6', esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

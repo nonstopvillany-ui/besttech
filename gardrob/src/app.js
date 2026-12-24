@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import * as M from './model.js';
 import feny from './feny.json';
 import * as G from './gyartas.js';
+import { szabasCsv, szabasXlsx } from '../../kozos/szabas.js';
 import { ELLENTMONDAS, HIANY } from './egyeztetes.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -841,7 +842,9 @@ $('#fiok-allas').onclick = e => e.target.dataset.v && fiokra(fiok, +e.target.dat
 $('#gy-front').onclick = () => gyartPdf($('#gy-kesz'), 'front');
 $('#gy-hatfal').onclick = () => gyartPdf($('#gy-kesz'), 'hatfal');
 $('#gy-pdf').onclick = () => gyartPdf($('#gy-kesz'));
-$('#gy-csv').onclick = () => kiad(new File([G.csv(G.lapok(gyart))], 'Gardrób szabásjegyzék.csv', { type: 'text/csv' }), $('#gy-kesz'));
+const szabLista = () => G.lapok(gyart).map(l => ({ ...l, anyag: l.anyag.replace(/ \d+$/, ''), fas: G.fas(gyart, l.nev === 'Fiók eleje' ? 'fiok' : 'korpusz') && l.v >= M.V }));
+$('#gy-csv').onclick = () => kiad(new File([szabasCsv(szabLista(), gyart.el)], 'Gardrób szabásjegyzék.csv', { type: 'text/csv' }), $('#gy-kesz'));
+$('#gy-xlsx').onclick = () => { const b = szabasXlsx(szabLista(), gyart.el, 'Gardróbszoba, szabásjegyzék'); kiad(new File([b], 'Gardrób szabásjegyzék.xlsx', { type: b.type }), $('#gy-kesz')); };
 /* ---------- színek, fogantyú, kézzel írt vasalattípusok ---------- */
 const SORSZIN = [['korpusz', 'Korpusz és hátfal'], ['fiok', 'Fiókelőlapok'], ['fogo', 'Fogantyú']];
 function szinPanel() {
