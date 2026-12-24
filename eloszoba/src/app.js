@@ -453,9 +453,11 @@ function tervKattint() {
 
 /* ---------- beállítások megtartása ---------- */
 // a gombbal elmentett színek, marásminta, világítás és láthatóság a következő megnyitáskor is ez marad; a nézet, a kijelölés és a nyitott ajtók nem
-const MENTKULCS = 'eloszoba-beallitas', MENTK = ['front', 'fal', 'mennyezet', 'el', 'fogo', 'panel', 'led', 'dekor', 'feny'];
-const beall = () => JSON.stringify({ minta, szinek, be, all: Object.fromEntries(MENTK.map(k => [k, all[k]])) }), GYARI = beall();
-let mentve = GYARI, mentHiba = '';
+// a vendég a neki küldött linkben kapott beállítással indul; amit ő ment, külön kulcsra kerül
+let kapott = null; try { kapott = JSON.parse(localStorage.getItem('vendeg'))?.b?.eloszoba ?? null; } catch { /* nincs vendégadat */ }
+const MENTKULCS = kapott ? 'eloszoba-beallitas-vendeg' : 'eloszoba-beallitas', MENTK = ['front', 'fal', 'mennyezet', 'el', 'fogo', 'panel', 'led', 'dekor', 'feny'];
+const beall = () => JSON.stringify({ minta, szinek, be, all: Object.fromEntries(MENTK.map(k => [k, all[k]])) });
+let GYARI = beall(), mentve = GYARI, mentHiba = '';
 function beallit(s) {                                               // csak az ismert és érvényes értékeket veszi át
   const o = JSON.parse(s), jo = (cel, k, v) => { if (v !== undefined && typeof v === typeof cel[k]) cel[k] = v; };
   if (Object.hasOwn(NF_MINTA, o.minta)) minta = o.minta;
@@ -464,9 +466,10 @@ function beallit(s) {                                               // csak az i
   for (const k of MENTK) if (k !== 'feny') jo(all, k, o.all?.[k]); const f = o.all?.feny; if (Number.isFinite(f)) all.feny = Math.max(0, Math.min(100, f));
   $('#k-feny').value = all.feny;
 }
-function mentesKi() { const most = beall(); $('#megtart').disabled = most === mentve && !mentHiba; $('#eredeti').disabled = most === GYARI; $('#mentes-ki').textContent = mentHiba || (most !== mentve ? 'Van nem mentett módosítás.' : mentve === GYARI ? 'Most az eredeti beállítás látszik.' : 'Megjegyezve. Ezen az eszközön így nyílik meg.'); }
+function mentesKi() { const most = beall(); $('#megtart').disabled = most === mentve && !mentHiba; $('#eredeti').disabled = most === GYARI; $('#mentes-ki').textContent = mentHiba || (most !== mentve ? 'Van nem mentett módosítás.' : mentve === GYARI ? kapott ? 'Most a neked küldött beállítás látszik.' : 'Most az eredeti beállítás látszik.' : 'Megjegyezve. Ezen az eszközön így nyílik meg.'); }
 $('#megtart').onclick = () => { const s = beall(); try { localStorage.setItem(MENTKULCS, s); mentve = s; mentHiba = ''; } catch { mentHiba = 'Ez a böngésző nem engedi a mentést. Privát ablakban nem működik.'; } mentesKi(); };
 $('#eredeti').onclick = () => { beallit(GYARI); epites(); szinez(); allapot(); adatlap(); };
+if (kapott) { try { beallit(JSON.stringify(kapott)); mentve = GYARI = beall(); } catch { beallit(GYARI); } }
 try { const s = localStorage.getItem(MENTKULCS); if (s) { beallit(s); mentve = beall(); } } catch { beallit(GYARI); }
 
 /* ---------- mutató, séta ---------- */
