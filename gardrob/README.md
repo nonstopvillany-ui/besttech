@@ -25,3 +25,7 @@ npm run epites    # index.html újragenerálása
 A fénytérkép a geometriához tartozik: a `model.js` bármely méretének módosítása után a `sutes` lépés kötelező.
 
 A színek, a fogantyú, a fiókok és a kapcsolók `gardrob-beallitas` néven a böngészőben maradnak meg (vendégnél `gardrob-beallitas-vendeg`), a főoldal vendéglinkje ezt viszi tovább. A kézzel írt vasalattípusok külön, `gardrob-vasalat` néven, a linkbe nem kerülnek bele.
+
+## Szabásjegyzék a lapszabászatnak
+
+A közös kód a `../kozos/szabas.js`. Excel (.xlsx, két lap: Szabásjegyzék és Összesítő) és CSV (UTF-8, pontosvessző, tizedespont, ékezet nélküli fejléc). Soronként egy lap, élenként az élzáró vastagságával; a szabásméret és a kész méret külön oszlopban is benne van. Választható, hogy a Hossz és a Szélesség élzáró nélkül vagy élzáróval együtt értendő, mert a szabászatok nem egyformán kérik.

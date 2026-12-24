@@ -842,9 +842,11 @@ $('#fiok-allas').onclick = e => e.target.dataset.v && fiokra(fiok, +e.target.dat
 $('#gy-front').onclick = () => gyartPdf($('#gy-kesz'), 'front');
 $('#gy-hatfal').onclick = () => gyartPdf($('#gy-kesz'), 'hatfal');
 $('#gy-pdf').onclick = () => gyartPdf($('#gy-kesz'));
+let szm = 'szabas'; try { if (localStorage.getItem('szabas-meret') === 'brutto') szm = 'brutto'; } catch { /* marad a szabásméret */ }
+$('#k-szm').value = szm; $('#k-szm').onchange = e => { szm = e.target.value; $('#gy-kesz').replaceChildren(); try { localStorage.setItem('szabas-meret', szm); } catch { /* privát ablakban csak a bezárásig marad */ } };
 const szabLista = () => G.lapok(gyart).map(l => ({ ...l, anyag: l.anyag.replace(/ \d+$/, ''), fas: G.fas(gyart, l.nev === 'Fiók eleje' ? 'fiok' : 'korpusz') && l.v >= M.V }));
-$('#gy-csv').onclick = () => kiad(new File([szabasCsv(szabLista(), gyart.el)], 'Gardrób szabásjegyzék.csv', { type: 'text/csv' }), $('#gy-kesz'));
-$('#gy-xlsx').onclick = () => { const b = szabasXlsx(szabLista(), gyart.el, 'Gardróbszoba, szabásjegyzék'); kiad(new File([b], 'Gardrób szabásjegyzék.xlsx', { type: b.type }), $('#gy-kesz')); };
+$('#gy-csv').onclick = () => kiad(new File([szabasCsv(szabLista(), gyart.el, szm === 'brutto')], 'Gardrób szabásjegyzék.csv', { type: 'text/csv' }), $('#gy-kesz'));
+$('#gy-xlsx').onclick = () => { const b = szabasXlsx(szabLista(), gyart.el, 'Gardróbszoba, szabásjegyzék', szm === 'brutto'); kiad(new File([b], 'Gardrób szabásjegyzék.xlsx', { type: b.type }), $('#gy-kesz')); };
 /* ---------- színek, fogantyú, kézzel írt vasalattípusok ---------- */
 const SORSZIN = [['korpusz', 'Korpusz és hátfal'], ['fiok', 'Fiókelőlapok'], ['fogo', 'Fogantyú']];
 function szinPanel() {

@@ -414,6 +414,8 @@ $('#p3 .gombok').onclick = e => {
 // szabásjegyzék: a modell kész méreteiből az élzáró levonva; a 36 mm-es lap két rétegként
 let elz = 1; try { const v = +localStorage.getItem('eloszoba-elzaro'); if ([.4, 1, 2].includes(v)) elz = v; } catch { /* marad az 1 mm */ }
 $('#k-elz').value = String(elz); $('#k-elz').onchange = e => { elz = +e.target.value; $('#szab-kesz').replaceChildren(); try { localStorage.setItem('eloszoba-elzaro', elz); } catch { /* privát ablakban csak a bezárásig marad */ } };
+let szm = 'szabas'; try { if (localStorage.getItem('szabas-meret') === 'brutto') szm = 'brutto'; } catch { /* marad a szabásméret */ }
+$('#k-szm').value = szm; $('#k-szm').onchange = e => { szm = e.target.value; $('#szab-kesz').replaceChildren(); try { localStorage.setItem('szabas-meret', szm); } catch { /* privát ablakban csak a bezárásig marad */ } };
 function szabLista() {
   const m = new Map(); for (const p of D.al) {
     if (p.osztas || ['lab', 'fogo', 'fem', 'rud'].includes(p.anyag)) continue;
@@ -423,7 +425,7 @@ function szabLista() {
   }
   return [...m.values()].sort((a, b) => a.anyag.localeCompare(b.anyag, 'hu') || b.h - a.h || b.s - a.s).map((l, i) => ({ ...l, jel: `E-${String(i + 1).padStart(2, '0')}`, hol: [...l.H].join(', ') }));
 }
-$('#szabas').onclick = e => { const n = e.target.dataset.sz; if (!n) return; const b = n === 'csv' ? szabasCsv(szabLista(), elz) : szabasXlsx(szabLista(), elz, 'Előszoba, szabásjegyzék a frontok nélkül'); $('#szab-kesz').replaceChildren(...letoltok(new File([b], `Előszoba szabásjegyzék.${n}`, { type: b.type }))); };
+$('#szabas').onclick = e => { const n = e.target.dataset.sz; if (!n) return; const b = n === 'csv' ? szabasCsv(szabLista(), elz, szm === 'brutto') : szabasXlsx(szabLista(), elz, 'Előszoba, szabásjegyzék a frontok nélkül', szm === 'brutto'); $('#szab-kesz').replaceChildren(...letoltok(new File([b], `Előszoba szabásjegyzék.${n}`, { type: b.type }))); };
 $('#egyeztetes').innerHTML = [['Eldöntendő', DONTES], ['Helyszínen ellenőrizendő', MERES], ['Vasalat és rögzítés', VASALAT]].map(([c, L]) => `<h2>${c}</h2><ol>${L.map(([b, s]) => `<li><b>${b}</b>${s}</li>`).join('')}</ol>`).join('');
 const ful = b => { $$('#fulek button').forEach(q => { const v = q === b; q.setAttribute('aria-selected', v); q.tabIndex = v ? 0 : -1; $('#' + q.getAttribute('aria-controls')).hidden = !v; }); };
 $('#fulek').onclick = e => e.target.role === 'tab' && ful(e.target); $('#fulek').onkeydown = e => { const L = $$('#fulek button'), i = L.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && i >= 0) { const b = L[(i + d + 4) % 4]; b.focus(); ful(b); } };

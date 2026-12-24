@@ -31,3 +31,7 @@ Az `epites` készíti újra az `index.html` fájlt a `src` mappából. Az `ellen
 ## Gyártás előtt
 
 A listák előzetesek. Az `EGYEZTETENDŐ` jelű adatok (falvastagság, ajtómagasság, lámpák, ruhalift, sínek, tálcák, lamellaméret) feltételezések, az alkalmazás Egyeztetés füle sorolja fel őket.
+
+## Szabásjegyzék a lapszabászatnak
+
+A közös kód a `../kozos/szabas.js`. Excel (.xlsx, két lap: Szabásjegyzék és Összesítő) és CSV (UTF-8, pontosvessző, tizedespont, ékezet nélküli fejléc). Soronként egy lap, élenként az élzáró vastagságával; a szabásméret és a kész méret külön oszlopban is benne van. Választható, hogy a Hossz és a Szélesség élzáró nélkül vagy élzáróval együtt értendő, mert a szabászatok nem egyformán kérik.
