@@ -72,9 +72,9 @@ export function epit(be = {}) {
       K('Hátlap', 'Hátlap', V, w - V, Y1 + V, Y2 - V, 0, H);
       K('Polc', 'Kulcstároló teteje', V, w - V, m.kulcs - V / 2, m.kulcs + V / 2, H, cd);
       // kihúzható fiókok az ajtók mögött, rekeszenként egyenletesen elosztva: alul a kulcsoknak, a fölötte lévő két rekeszben az iratoknak
-      let fi = 0; const rekesz = (y0, y1, db, aj, nev, hossz) => { for (let i = 0; i < db; i++) talca(KF, K, [V, w - V], Math.round(y0 + i * (y1 - y0) / db) + TALCA.alul, cd, fi++, aj, nev, i + 1, hossz); };
+      let fi = 0; const rekesz = (y0, y1, db, aj, nev) => { for (let i = 0; i < db; i++) talca(KF, K, [V, w - V], Math.round(y0 + i * (y1 - y0) / db) + TALCA.alul, cd, fi++, aj, nev, i + 1); };
       rekesz(Y1 + V, m.kulcs - V / 2, m.kulcsFiok, 1, 'Kulcsos fiók');
-      rekesz(m.kulcs + V / 2, m.felsoPolc[0], m.iratFiok, 2, 'Alsó iratfiók', TALCA.iratMely); rekesz(m.felsoPolc[0] + V, m.felsoPolc[1], m.iratFiok, 2, 'Felső iratfiók', TALCA.iratMely);
+      rekesz(m.kulcs + V / 2, m.felsoPolc[0], m.iratFiok, 2, 'Alsó iratfiók'); rekesz(m.felsoPolc[0] + V, m.felsoPolc[1], m.iratFiok, 2, 'Felső iratfiók');
       for (const y of m.felsoPolc) K('Polc', 'Polc', V, w - V, y, y + V, H, cd);
       ajto(KF, 0, w, Y1, m.kulcs, m.ajto, 'Kulcstároló ajtaja'); ajto(KF, 0, w, m.kulcs, Y2, m.ajto);
       continue;
@@ -95,9 +95,9 @@ export function epit(be = {}) {
       if (r.lift) mozgo.push({ id: `${k}/lift`, k, fajta: 'lift', nev: 'Ruhalift', x: X(LIFT.hatul), z: [Z(V), Z(w - V)], y: LIFT.forgas });
       ajtok(k, y0, y1, r.ajto);
     }
-    function talca(k, L, [u0, u1], y, mely, i, aj = 1, nev = 'Cipőtálca', sorsz = i + 1, hossz = TALCA.mely) {
-      const id = `${k}/f${i + 1}`, a = u0 + TALCA.sin, b = u1 - TALCA.sin, q1 = mely - 10, q0 = q1 - hossz, M = { mozgo: id }, y1 = y + TALCA.mag, n = nev === 'Cipőtálca' ? 'Tálca' : /irat/.test(nev) ? 'Iratfiók' : nev;
-      mozgo.push({ id, k, fajta: 'fiok', nev: `${nev} ${sorsz}`, ir: [-1, 0, 0], ut: TALCA.ut, ajto: `${k}/a${aj}` });
+    function talca(k, L, [u0, u1], y, mely, i, aj = 1, nev = 'Cipőtálca', sorsz = i + 1) {       // a tálca a szekrény teljes belső mélységét kitölti
+      const id = `${k}/f${i + 1}`, a = u0 + TALCA.sin, b = u1 - TALCA.sin, q1 = mely - TALCA.res, q0 = H + TALCA.res, M = { mozgo: id }, y1 = y + TALCA.mag, n = nev === 'Cipőtálca' ? 'Tálca' : /irat/.test(nev) ? 'Iratfiók' : nev;
+      mozgo.push({ id, k, fajta: 'fiok', nev: `${nev} ${sorsz}`, ir: [-1, 0, 0], ut: q1 - q0 - TALCA.marad, ajto: `${k}/a${aj}` });
       L('Fióktest', `${n} oldala`, a, a + V, y, y1, q0, q1, 'fa', M); L('Fióktest', `${n} oldala`, b - V, b, y, y1, q0, q1, 'fa', M);
       L('Fióktest', `${n} eleje`, a + V, b - V, y, y1, q1 - V, q1, 'fa', M); L('Fióktest', `${n} hátulja`, a + V, b - V, y, y1, q0, q0 + V, 'fa', M);
       L('Fióktest', `${n} alja`, a + V, b - V, y, y + V, q0 + V, q1 - V, 'fa', M);
