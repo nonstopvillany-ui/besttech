@@ -1,5 +1,6 @@
 // Méret- és ütközésvizsgálat a V13 terv és a leírás alapján: npm run ellenorzes
 import * as M from '../src/model.js';
+import { NF_MINTA, nfGond } from '../src/nettfront.js';
 let hiba = 0; const all = (nev, jo, kapott = '') => { if (!jo) hiba++; console.log(jo ? 'jó   ' : 'HIBA ', nev, kapott); };
 const { al, mozgo, korpusz } = M.epit(), H = M.HELYISEG, A = M.A, e = .01;
 const egy = (nev, a, b) => all(nev, Math.abs(a - b) < e, `${a}`);
@@ -13,6 +14,7 @@ egy('mennyezeti sáv', M.PANEL.mennyezet.x1 - M.PANEL.mennyezet.x0, 590);
 for (const m of M.MODULOK) for (const r of [m.also, m.felso]) if (r?.fakk) egy(`${m.jel} polcközök`, r.fakk.reduce((a, b) => a + b) + 5 * 18, r === m.also ? A.also : A.felso);
 for (const k of korpusz) { const L = al.filter(p => p.k === k.id && p.nev !== 'Fogantyú'); all(`${k.nev} befoglaló`, [0, 1, 2].every(i => Math.min(...L.map(p => p.a[i])) >= k.a[i] - e && Math.max(...L.map(p => p.b[i])) <= k.b[i] + e)); }
 const fr = M.frontlista(al); console.log(fr.map(f => `${f.db}× ${f.tipus} ${f.w}×${f.h}`).join(', '));
+for (const k in NF_MINTA) all(`Nett Front ${k} mérethatár`, !nfGond(k, fr).some(g => /mérethatár/.test(g)));
 // a szomszédos frontok hézaga
 const F = al.filter(p => p.osztas); for (const a of F) for (const b of F) for (const i of [0, 1, 2]) { const d = b.a[i] - a.b[i], o = [0, 1, 2].filter(q => q !== i); if (d >= -e && d < 30 && o.every(q => Math.min(a.b[q], b.b[q]) - Math.max(a.a[q], b.a[q]) > 1) && Math.abs(d - 4) > e) all(`fuga ${a.id} ${b.id}`, false, d); }
 // átfedés: nyugalmi helyzet

@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import * as M from './model.js';
 import { faKep, padloKep, vel } from './anyagok.js';
+import { NF_SZIN, NF_MINTA, nfSzin, nfGond } from './nettfront.js';
 import { DONTES, MERES, VASALAT } from './egyeztetes.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], { A, HELYISEG, ULOKE, PANEL, SOR, MODULOK, LIFT, SZIN } = M;
@@ -22,7 +23,7 @@ let kell = true; const frissit = arny => { kell = true; if (arny === true) rajz.
 
 const std = p => new THREE.MeshStandardMaterial({ roughness: .7, ...p });
 const G = {
-  front: std({ roughness: .62 }), korpusz: std({ map: faKep }), fa: std({ map: faKep, roughness: .6 }), lab: std({ color: '#1d1d1e' }), fogo: std({ color: '#121213', roughness: .45, metalness: .4 }),
+  front: std({ roughness: .62 }), mart: std({ roughness: .62, vertexColors: true }), korpusz: std({ map: faKep }), fa: std({ map: faKep, roughness: .6 }), lab: std({ color: '#1d1d1e' }), fogo: std({ color: '#121213', roughness: .45, metalness: .4 }),
   fem: std({ color: '#b9bcbf', roughness: .35, metalness: .8 }), rud: std({ color: '#c8cacc', roughness: .25, metalness: .9 }), hatter: std({ color: '#1b1917', roughness: .95 }),
   fal: std({ color: '#f4f4f3', roughness: .95 }), padlo: std({ map: padloKep, color: '#dedede', roughness: .2, envMapIntensity: .6 }), ajto: std({ map: faKep, color: '#d9d2c6', roughness: .7 }), feher: std({ color: '#f6f7f7', roughness: .35 }),
   uveg: std({ color: '#4b5557', roughness: .28 }), keret: std({ color: '#77736e', roughness: .5 }), lampa: new THREE.MeshBasicMaterial({ color: '#fff' }), led: new THREE.MeshBasicMaterial({ color: '#ffd9a0' }), szegely: std({ color: '#d9d9d8', roughness: .3 }),
@@ -37,7 +38,7 @@ const elA = new THREE.LineBasicMaterial({ color: '#14100c', transparent: true, o
 // Méretpontos hasáb. A mintás anyagoknál a rost az alkatrész leghosszabb élével párhuzamos.
 function doboz(a, b, anyag, x = {}) {
   const m = a.map((v, i) => b[i] - v), geo = new THREE.BoxGeometry(...m.map(v => v * mm));
-  if (anyag.map) {
+  if (anyag.map || anyag === G.front) {
     const L = m.indexOf(Math.max(...m)), P = geo.attributes.position, N = geo.attributes.normal, uv = geo.attributes.uv, eu = vel(), ev = vel(), k = x.padlo;
     for (let i = 0; i < P.count; i++) {
       const p = [P.getX(i), P.getY(i), P.getZ(i)], n = [N.getX(i), N.getY(i), N.getZ(i)].findIndex(q => Math.abs(q) > .5);
@@ -46,6 +47,39 @@ function doboz(a, b, anyag, x = {}) {
     }
   }
   const s = new THREE.Mesh(geo, anyag); s.position.set(...a.map((v, i) => (v + b[i]) / 2 * mm)); s.castShadow = x.arny !== false; s.receiveShadow = true; return s;
+}
+// Mart front: a külső lap valódi mélységgel, a többi oldal sík. A rost mindig függőleges. A mélyebb rész kicsit sötétebb, mert a fény nehezebben ér oda.
+function martFront(p, m) {
+  const ajto = p.tipus === 'Ajtólap', W = ajto ? p.b[2] - p.a[2] : p.b[0] - p.a[0], H = p.b[1] - p.a[1], F = A.front, P = [], N = [], U = [], C = [], E = [], eu = vel(), ev = vel();
+  // u: szélesség, v: magasság, d: mélység a külső síktól befelé; középre igazítva
+  const v3m = (u, v, d) => ajto ? [(d - F / 2) * mm, (v - H / 2) * mm, (u - W / 2) * mm] : [(u - W / 2) * mm, (v - H / 2) * mm, (F / 2 - d) * mm], ki = ajto ? ([x, y, z]) => [-z, y, x] : q => q;
+  const lap = (Q, n) => { const X = Q.map(q => v3m(...q)), [a, b, c] = X, e = b.map((v, i) => v - a[i]), f = c.map((v, i) => v - a[i]), nn = ki(n), k = nn[0] * (e[1] * f[2] - e[2] * f[1]) + nn[1] * (e[2] * f[0] - e[0] * f[2]) + nn[2] * (e[0] * f[1] - e[1] * f[0]) > 0;
+    for (const i of k ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { P.push(...X[i]); N.push(...nn); U.push(Q[i][0] * mm / .6 + eu, Q[i][1] * mm / 1.2 + ev); const s = 1 - .05 * Math.min(5, Q[i][2] < F ? Q[i][2] : 0); C.push(s, s, s); } };
+  const vonal = (...Q) => { for (let i = 1; i < Q.length; i++) E.push(...v3m(...Q[i - 1]), ...v3m(...Q[i])); }, ferde = (nu, nv, ds, dd) => { const l = Math.hypot(ds, dd); return [nu * dd / l, nv * dd / l, ds / l]; };
+  const keret = (u0, v0, u1, v1, K) => {                            // körbefutó profil és a közepe
+    for (let i = 1; i < K.length; i++) { const [s, d] = K[i - 1], [t, e] = K[i], a = [u0 + s, v0 + s, d], b = [u1 - s, v0 + s, d], c = [u1 - s, v1 - s, d], g = [u0 + s, v1 - s, d], A2 = [u0 + t, v0 + t, e], B2 = [u1 - t, v0 + t, e], C2 = [u1 - t, v1 - t, e], G2 = [u0 + t, v1 - t, e], n = (x, y) => ferde(x, y, t - s, e - d);
+      lap([a, b, B2, A2], n(0, 1)); lap([b, c, C2, B2], n(-1, 0)); lap([c, g, G2, C2], n(0, -1)); lap([g, a, A2, G2], n(1, 0)); if (d !== e) vonal(A2, B2, C2, G2, A2); }
+    const [s, d] = K.at(-1); lap([[u0 + s, v0 + s, d], [u1 - s, v0 + s, d], [u1 - s, v1 - s, d], [u0 + s, v1 - s, d]], [0, 0, 1]);
+  };
+  let D0 = 0;                                                       // ilyen mélyen kezdődnek a sík oldalak
+  if (m.kor) { D0 = m.kor[0][1]; keret(0, 0, W, H, m.kor); }
+  else if (m.tok) {
+    const k = m.tok, r = 3, L = (a, b, c, d, z) => lap([[a, c, z], [b, c, z], [b, d, z], [a, d, z]], [0, 0, 1]);
+    L(0, k, 0, H, 0); L(W - k, W, 0, H, 0);                         // a két álló léc végigfut, a fekvők közéjük illeszkednek
+    for (const [a, i] of [[k, 1], [W - k, -1]]) { lap([[a, 0, 0], [a, H, 0], [a + i * r / 2, H, 2.5], [a + i * r / 2, 0, 2.5]], ferde(i, 0, r / 2, 2.5)); vonal([a, 0, 0], [a, H, 0]); for (const [v0, v1] of [[0, k], [H - k, H]]) lap([[a + i * r / 2, v0, 2.5], [a + i * r / 2, v1, 2.5], [a + i * r, v1, 0], [a + i * r, v0, 0]], ferde(-i, 0, r / 2, 2.5)); lap([[a + i * r / 2, k, 2.5], [a + i * r / 2, H - k, 2.5], [a + i * r, H - k, 4], [a + i * r, k, 4]], ferde(i, 0, r / 2, 1.5)); }
+    for (const [v0, v1, v, i] of [[0, k, k, 1], [H - k, H, H - k, -1]]) { L(k + r, W - k - r, v0, v1, 0); lap([[k + r, v, 0], [W - k - r, v, 0], [W - k - r, v + i * 2, 4], [k + r, v + i * 2, 4]], ferde(0, i, 2, 4)); vonal([k, v, 0], [W - k, v, 0]); }
+    L(k + r, W - k - r, k + 2, H - k - 2, 4);
+  } else {
+    D0 = m.max; const d = u => { const t = (((u - 23.5 + 12.5) % 25) + 25) % 25 - 12.5; return m.borda(Math.abs(t)); }, n = Math.round(W / .8);
+    for (let i = 0; i < n; i++) { const a = W * i / n, b = W * (i + 1) / n, da = d(a), db = d(b), l = Math.hypot(b - a, db - da); lap([[a, 0, da], [b, 0, db], [b, H, db], [a, H, da]], [(db - da) / l, 0, (b - a) / l]); for (const [v, y] of [[0, -1], [H, 1]]) lap([[a, v, D0], [b, v, D0], [b, v, db], [a, v, da]], [0, y, 0]); }
+    for (const [u, x] of [[0, -1], [W, 1]]) lap([[u, 0, D0], [u, H, D0], [u, H, d(u)], [u, 0, d(u)]], [x, 0, 0]);
+  }
+  for (const [u, x] of [[0, -1], [W, 1]]) lap([[u, 0, D0], [u, H, D0], [u, H, F], [u, 0, F]], [x, 0, 0]);
+  for (const [v, y] of [[0, -1], [H, 1]]) lap([[0, v, D0], [W, v, D0], [W, v, F], [0, v, F]], [0, y, 0]);
+  lap([[0, 0, F], [W, 0, F], [W, H, F], [0, H, F]], [0, 0, -1]);
+  for (const z of [D0, F]) vonal([0, 0, z], [W, 0, z], [W, H, z], [0, H, z], [0, 0, z]); for (const [u, v] of [[0, 0], [W, 0], [W, H], [0, H]]) vonal([u, v, D0], [u, v, F]);
+  const geo = new THREE.BufferGeometry(), vg = new THREE.BufferGeometry(); for (const [k, L, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(L, n)); vg.setAttribute('position', new THREE.Float32BufferAttribute(E, 3));
+  const s = new THREE.Mesh(geo, G.mart), l = new THREE.LineSegments(vg, elA); s.position.set(...p.a.map((v, i) => (v + p.b[i]) / 2 * mm)); s.castShadow = s.receiveShadow = true; l.raycast = () => {}; s.add(l); elek.push(l); return s;
 }
 const elek = [], elez = s => { const l = new THREE.LineSegments(new THREE.EdgesGeometry(s.geometry), elA); l.raycast = () => {}; s.add(l); elek.push(l); return s; };
 
@@ -95,7 +129,7 @@ const arnyek = [[3.0, 4.5, 2.6, 3.1], [.35, 2.9, 1.7, 2.0]].map(([x, z, tx, tz])
 /* ---------- bútor ---------- */
 const butor = new THREE.Group(), panelG = new THREE.Group(), panelR = {}, ledG = new THREE.Group(); szin.add(butor, panelG, ledG);
 const allas = {};                                                  // mozgó egység -> { t, cel }, újraépítés után is megmarad
-let D, kocsik, mozgok, lapok;
+let minta = 'A33/R3', D, kocsik, mozgok, lapok;
 const urit = g => { g.traverse(o => o.geometry?.dispose()); g.clear(); };
 function epites() {
   urit(butor); urit(panelG); urit(ledG); elek.length = 0; D = M.epit(be); kocsik = {}; mozgok = {}; lapok = [];
@@ -106,7 +140,8 @@ function epites() {
     if (m.fajta === 'lift') lift(m, g);
   }
   for (const p of D.al) {
-    const s = elez(doboz(p.a, p.b, G[p.anyag])), q = p.mozgo && mozgok[p.mozgo]; if (q) s.position.sub(q.g.position);
+    const mi = NF_MINTA[minta], b2 = p.nev === 'Fogantyú' ? p.b[0] - p.a[0] === 22 ? [[p.a, [p.b[0] + 9, p.b[1], p.b[2]]]] : [[[p.a[0], p.a[1], p.a[2] - 9], p.b]] : [[p.a, p.b]];   // a fogantyú a mart rész aljáig ér
+    const s = p.osztas && mi.cs !== 'Sima' ? martFront(p, mi) : elez(doboz(...b2[0], G[p.anyag])), q = p.mozgo && mozgok[p.mozgo]; if (q) s.position.sub(q.g.position);
     s.userData = { p, alap: s.position.clone() }; (q ? q.g : kocsik[p.k]).add(s); lapok.push(s);
   }
   // falpanel: helyenként egy csoport, a lamellák és a háttér egybevonva
@@ -278,22 +313,32 @@ $('#k-feny').oninput = e => { all.feny = +e.target.value; allapot(); };
 $('#k-robb').oninput = e => { const s = +e.target.value; if (s && !['kivul', 'elol', 'oldal'].includes(all.nezet) || all.egyedul) nezet('kivul', { cel: [V(-3.9, 3.7, 7.6), V(1.75, 1.45, 2.7), 50] }); all.robb = s; robbant(); allapot(); };
 
 const SORSZIN = [['front', 'Frontok', G.front], ['korpusz', 'Korpuszok', G.korpusz], ['fa', 'Lamella és fedőlapok', G.fa]], szinek = { front: 'antracit', korpusz: 'tölgy', fa: 'natúr tölgy' };
+const gombSor = (k, n, L) => Object.entries(L).map(([s, c]) => `<button data-c="${k}" data-s="${s}" style="background:${c}" aria-label="${n}: ${s}" title="${s}" aria-pressed="${szinek[k] === s}"></button>`).join('');
+const frontNev = () => { const q = nfSzin(szinek.front); return `${SZIN.front[szinek.front] || q ? szinek.front : 'egyedi szín'}${q ? ` (Nett Front, ${q.fajta.toLowerCase()})` : ''}`; };
+function nettfront() {
+  const cs = {}; for (const k in NF_MINTA) (cs[NF_MINTA[k].cs] ||= []).push(k); const gond = nfGond(minta, M.frontlista(D.al));
+  $('#nettfront').innerHTML = `<label class="nfm">Marásminta<select id="nf-minta">${Object.entries(cs).map(([c, L]) => `<optgroup label="${c}">${L.map(k => `<option value="${k}"${k === minta ? ' selected' : ''}>${k} · ${NF_MINTA[k].n}</option>`).join('')}</optgroup>`).join('')}</select></label>${gond.map(g => `<p class="kis nfg">${g}</p>`).join('')}
+    <div class="szinsor"><b>Kiválasztva: ${frontNev()}</b>${Object.entries(NF_SZIN).map(([f, L]) => `<span class="kis">${f}</span><div>${gombSor('front', 'Nett Front', L)}</div>`).join('')}</div>`;
+}
+$('#nettfront').onchange = e => { if (e.target.id !== 'nf-minta') return; minta = e.target.value; epites(); allapot(); adatlap(); nettfront(); $('#nf-minta').focus(); };
+$('#nettfront').onclick = e => { const s = e.target.dataset.s; if (!s) return; szinek.front = s; szinez(); $(`#nettfront [data-s="${s}"]`).focus(); };
 function szinez() {
-  for (const [k, , a] of SORSZIN) { const c = SZIN[k][szinek[k]] || szinek[k]; a.color.set(c); if (k === 'korpusz') { const m = szinek[k] === 'tölgy' ? faKep : null; if (a.map !== m) { a.map = m; a.needsUpdate = true; } } }
-  $('#szinek').innerHTML = SORSZIN.map(([k, n]) => `<div class="szinsor"><b>${n}: ${SZIN[k][szinek[k]] ? szinek[k] : 'egyedi'}</b><div>${Object.entries(SZIN[k]).map(([s, c]) => `<button data-c="${k}" data-s="${s}" style="background:${c}" aria-label="${n}: ${s}" title="${s}" aria-pressed="${szinek[k] === s}"></button>`).join('')}<label>Egyedi <input type="color" data-c="${k}" value="${SZIN[k][szinek[k]] || szinek[k]}"></label></div></div>`).join(''); frissit();
+  const nf = nfSzin(szinek.front), fm = nf?.fa ? faKep : null; for (const a of [G.front, G.mart]) { a.color.set(nf?.c || SZIN.front[szinek.front] || szinek.front); a.metalness = nf?.fem ? .45 : 0; a.roughness = nf?.fem ? .42 : .62; if (a.map !== fm) { a.map = fm; a.needsUpdate = true; } }
+  for (const [k, , a] of SORSZIN.slice(1)) { const c = SZIN[k][szinek[k]] || szinek[k]; a.color.set(c); if (k === 'korpusz') { const m = szinek[k] === 'tölgy' ? faKep : null; if (a.map !== m) { a.map = m; a.needsUpdate = true; } } }
+  $('#szinek').innerHTML = SORSZIN.map(([k, n]) => `<div class="szinsor"><b>${n}: ${k === 'front' ? frontNev() : SZIN[k][szinek[k]] ? szinek[k] : 'egyedi'}</b><div>${gombSor(k, n, SZIN[k])}<label>Egyedi <input type="color" data-c="${k}" value="${(k === 'front' && nfSzin(szinek[k])?.c) || SZIN[k][szinek[k]] || szinek[k]}"></label></div></div>`).join(''); if (D) { nettfront(); lista(); } frissit();
 }
 $('#szinek').onclick = e => { const d = e.target.dataset; if (d.s) { szinek[d.c] = d.s; szinez(); $(`#szinek [data-c="${d.c}"][data-s="${d.s}"]`).focus(); } };
 $('#szinek').onchange = e => { if (e.target.type === 'color') { szinek[e.target.dataset.c] = e.target.value; szinez(); } };
 
 function lista() {
   const t = (f, S) => `<table class="lista"><thead><tr>${f.map(x => `<th>${x}</th>`).join('')}</tr></thead>${S.map(s => `<tr>${s.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`, F = M.frontlista(D.al), L = M.laplista(D.al);
-  $('#l-front').innerHTML = t(['Front', 'Osztás', 'db', 'Kész méret'], F.map(f => [f.tipus, `${f.ow} × ${f.oh}`, f.db, `${f.w} × ${f.h}`])) + '<p class="kis">Szélesség × magasság, 18 mm vastag.</p>';
+  $('#l-front').innerHTML = t(['Front', 'Osztás', 'db', 'Kész méret'], F.map(f => [f.tipus, `${f.ow} × ${f.oh}`, f.db, `${f.w} × ${f.h}`])) + `<p class="kis">Szélesség × magasság, ${NF_MINTA[minta].va} mm vastag. Marásminta: ${minta}, ${NF_MINTA[minta].n.toLowerCase()}. Szín: ${frontNev()}.</p>`;
   $('#l-lap').innerHTML = [...new Set(L.map(l => l.anyag))].map(a => { const Q = L.filter(l => l.anyag === a); return `<p class="kis">${a}: ${M.terulet(Q).toLocaleString('hu-HU', { maximumFractionDigits: 1 })} m²</p>` + t(['Méret', 'db'], Q.map(l => [`${l.h} × ${l.s}`, l.db])); }).join('') + '<p class="kis">A 36 mm-es fedőlapok két 18 mm-es rétegként szerepelnek. A 2000 mm-es lapot egy darabból kell szabni. A lamellás falpanel nincs a listában.</p>';
 }
 const csv = S => new Blob(['\ufeff' + S.map(s => s.map(x => `"${String(x).replace(/"/g, '""').replace(/(\d)\.(\d)/g, '$1,$2')}"`).join(';')).join('\r\n')], { type: 'text/csv' });
 $('#p3 .gombok').onclick = e => {
   const n = e.target.dataset.csv; if (!n) return; const hol = l => [...l.hol].join(', ');
-  const [nev, S] = { front: () => ['Előszoba frontlista', [['Típus', 'Osztás szélesség', 'Osztás magasság', 'Kész szélesség', 'Kész magasság', 'Vastagság', 'db', 'Korpusz'], ...M.frontlista(D.al).map(f => [f.tipus, f.ow, f.oh, f.w, f.h, f.v, f.db, hol(f)])]],
+  const [nev, S] = { front: () => ['Előszoba frontlista', [['Típus', 'Osztás szélesség', 'Osztás magasság', 'Kész szélesség', 'Kész magasság', 'Vastagság', 'db', 'Marásminta', 'Szín', 'Korpusz'], ...M.frontlista(D.al).map(f => [f.tipus, f.ow, f.oh, f.w, f.h, NF_MINTA[minta].va, f.db, minta, frontNev(), hol(f)])]],
     lap: () => ['Előszoba bútorlaplista', [['Hossz', 'Szélesség', 'Vastagság', 'Anyag', 'db', 'Korpusz'], ...M.laplista(D.al).map(l => [l.h, l.s, l.v, l.anyag, l.db, hol(l)])]],
     alk: () => ['Előszoba alkatrészjegyzék', [['Korpusz', 'Típus', 'Alkatrész', 'Hossz', 'Szélesség', 'Vastagság', 'Anyag', 'db'], ...M.jegyzek(D.al).map(p => [p.k, p.tipus, p.nev, p.h, p.s, p.v, p.anyag, p.db])]] }[n]();
   const f = new File([csv(S)], nev + '.csv', { type: 'text/csv' }), gomb = (s, fn) => { const b = document.createElement('button'); b.textContent = s; b.onclick = fn; return b; }, p = document.createElement('p'), d = document.createElement('div'); d.className = 'gombok'; p.textContent = 'Kész: ' + f.name;
@@ -346,5 +391,5 @@ function kor(most) {
   }
   requestAnimationFrame(kor);
 }
-szinez(); epites(); adatlap(); kp.aspect = vaszon.clientWidth / vaszon.clientHeight || 1; nezet('persp'); $('#betolt').hidden = true; requestAnimationFrame(kor);
+epites(); szinez(); adatlap(); kp.aspect = vaszon.clientWidth / vaszon.clientHeight || 1; nezet('persp'); $('#betolt').hidden = true; requestAnimationFrame(kor);
 window.__e = { all, allas, get D() { return D; }, kp, ko, vez, koppint, nezet, rajz, bejarat };

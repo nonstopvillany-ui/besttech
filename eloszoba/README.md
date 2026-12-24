@@ -23,6 +23,7 @@ Az `epites` készíti újra az `index.html` fájlt a `src` mappából. Az `ellen
 | `src/adatok.js` | Központi méretek és színek. A bútor mérete itt módosítható |
 | `src/model.js` | Az adatokból minden lapot külön alkatrészként előállító szerkezeti modell és a listák |
 | `src/egyeztetes.js` | Eldöntendő és helyszínen ellenőrizendő pontok |
+| `src/nettfront.js` | Nett Front színek és marásminták a 2026-os katalógusból |
 | `src/anyagok.js` | Tölgy és márványmintás felületek |
 | `src/app.js` | 3D megjelenítés és kezelés (Three.js) |
 | `eszkozok/` | Építés és méretellenőrzés |
