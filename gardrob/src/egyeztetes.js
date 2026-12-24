@@ -4,13 +4,13 @@ export const ELLENTMONDAS = [
   ['Akasztórúd magassága zárva', 'Az elölnézeten kb. 2550 mm, a lift oldalnézetén kb. 2698 mm.', 'Kérésre 40 mm-rel lejjebb, kb. 2658 mm-en.'],
   ['Hely a zárt rúd fölött', 'A rajz szerint csak kb. 24 mm maradt volna, ennyibe a vállfa kampója alig fért be.', 'A lift 40 mm-rel lejjebb került, így kb. 64 mm marad.'],
   ['Hely a vállfa mögött', 'A lift forgáspontja 225 mm-re van a korpusz hátuljától. A 3 mm-es hátlappal 222 mm marad, egy 450 mm széles vállfának 225 mm kell.', '400 mm széles vállfákkal, azok elférnek.'],
-  ['Oldalnézetek eleje', 'Az oldalnézetek elöl is mutatnak egy 18 mm-es lapot, az elölnézet viszont nyitott, látható polcokkal.', 'Elöl nyitott; a polcok 18 mm-rel beljebb kezdődnek az elülső élnél. Ide kerülhet a fiók előlapja.'],
+  ['Oldalnézetek eleje', 'Az oldalnézetek elöl is mutatnak egy 18 mm-es lapot, az elölnézet viszont nyitott, látható polcokkal.', 'Elöl nyitott; a polcok 18 mm-rel beljebb kezdődnek az elülső élnél. Ide kerülhet a fiók eleje.'],
   ['Az 5. szekrény tetőlapja és a hátfal', 'A 150 mm-es túlnyúlás ugyanoda esik, ahol a hátfal 01-es lapja fut (150 × 18 mm).', 'A tetőlap sarka kapott kivágást, a 01-es lap ép, ahogy a hátfal gyártmányterve mutatja.'],
   ['40 cm-es felirat az alaprajzon', 'A 6–9. fölötti „40” méretvonal valójában 418 mm-t fog át, vagyis a 18 mm-es lapot is. A 2068 mm-es összeg így jön ki.', '400 mm korpusz + 18 mm lap.'],
   ['Levágott méretfelirat', 'A nyitott lift rajzán a „~188” felirat vége lemaradt a lapról.', 'A rajzból mérve 1879 mm, ami kerekítve 1880.'],
 ];
 export const HIANY = [
-  ['A 2. szekrény fiókjai', 'A fiókdoboz anyaga nincs megadva.', '8 fiók 18 mm-es lapból, 3 mm-es HDF aljjal, Strong StrongBall S5 550 mm-es golyós sínnel (92006). Az előlap a korpusz síkjában, fölötte 50 mm rés. A korpusz konfirmát csavarral.'],
+  ['A 2. szekrény fiókjai', 'A fiókdoboz anyaga nincs megadva.', '8 fiók 18 mm-es bútorlapból, az alja is az, Strong StrongBall S5 550 mm-es golyós sínnel (92006). Külön előlap nincs: az első lap nagyobb, és becsúszik a korpuszba. Oldalt és alul 3 mm, fölül 50 mm rés. A korpusz konfirmát csavarral.'],
   ['Akusztikus falpanel típusa', 'A panel vastagsága és lamellamérete nincs megadva. A sok gyári panel 2400–2600 mm magas, a felület viszont padlótól mennyezetig 2840 mm: vagy magasabb tábla kell, vagy vízszintes toldás.', '21 mm vastag, 28 mm-es lamella, 11 mm-es köz (a referenciakép aránya szerint), toldás nélkül, a mennyezetig. A Megjelenítés fülön átállítható.'],
   ['A tolóajtó helye az 5. szekrény felőli oldalon', 'A nyílás széle és a fal között pontosan 400 mm van, ennyi a nyitott szárny szélessége is. Ráhagyás nincs, a sínvégnek és a fal egyenetlenségének sem marad hely.', 'Két 400 mm-es szárny, nyitva a szárny a falig ér. A helyszínen le kell mérni.'],
   ['A tolóajtó sínjének rögzítése', 'A sín az 5. szekrény 18 mm-es oldalára, és a hátfalra esik, a lamellák elé. A lamellák nem teherhordók.', 'Falon kívüli sín 88 mm mély takaródobozban. Teherhordó alátét és átmenő rögzítés kell, a kivitelezővel kell egyeztetni.'],

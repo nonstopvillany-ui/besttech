@@ -110,7 +110,8 @@ const faKep = vaszonKep(1024, 2110, (g, W, H) => {
 faKep.wrapS = faKep.wrapT = THREE.RepeatWrapping;
 const ANYAG = {
   fa: sutott({ map: faKep, vertexColors: true, roughness: .62 }),
-  lap: sutott({ color: '#f3f3f2', roughness: .72 }), lab: sutott({ color: '#b9b8b4', roughness: .4, metalness: .25 }),
+  lap: sutott({ color: '#f3f3f2', roughness: .72 }),
+  fiok: sutott({ color: '#f3f3f2', roughness: .72, vertexColors: true }), lab: sutott({ color: '#b9b8b4', roughness: .4, metalness: .25 }),
   fal: sutott({ color: '#eceae7', roughness: .95 }), mennyezet: sutott({ color: '#f1efeb', roughness: .95 }),
   padlo: sutott({ map: padloKep, roughness: .42 }),
   panel: sutott({ vertexColors: true, roughness: .82 }),
@@ -462,16 +463,30 @@ function fiokEpit(c) {
     for (let i = 0; i < p.count; i++) { const j = Math.min(1, Math.max(0, (y0 + p.getY(i) / mm - h[0]) / (h[1] - h[0]))) * (n - 1), k = ((yp ? f.nv : f.nu) - 1) / 2, [a, b] = yp ? [j, k] : [k, j]; L.push((f.x + (f.fordit ? b : a) + .5) / feny.w, (f.y + (f.fordit ? a : b) + .5) / feny.h); }
     g.setAttribute('lm', new THREE.Float32BufferAttribute(L, 2)); return g;
   };
+  // A fióknak nincs saját sütött fénye: lapirány, mélység és sarokközelség szerint árnyaljuk, hogy az oldala és a belseje elváljon
+  const arnyal = (g, m, D) => {
+    const p = g.attributes.position, n = g.attributes.normal, L = [], sm = (v, h) => { v = Math.min(1, Math.max(0, v / h)); return v * v * (3 - 2 * v); };
+    const u0 = Math.min(U(D.u0), U(D.u0 + D.w)), m1 = D.m0 + D.hossz;
+    for (let i = 0; i < p.count; i++) {
+      const x = (p.getX(i) + m.x) / mm - u0, y = (p.getY(i) + m.y) / mm - D.y0, z = (p.getZ(i) + m.z) / mm, nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i), h = y / D.h; let t = 1;
+      if (ny > .5) t = y > 20 ? 1 : .46 + .2 * sm(Math.min(x, D.w - x, z - D.m0, m1 - z), 130);                                  // felső él, illetve a fiók feneke
+      else if (ny < -.5) t = .45;
+      else if (Math.abs(nx) > .5) t = nx * (x - D.w / 2) > 0 ? .6 + .1 * h + .08 * sm(m1 - z, 120) : .5 + .2 * h;                  // kívül, illetve belül
+      else if (nz * (z - (D.m0 + m1) / 2) < 0) t = .56 + .2 * h; else if (nz < 0) t = .6;
+      t **= 1.8; L.push(t, t * .985, t * .96);                  // a képernyőre alakítás a világos tónusokat összenyomja, ezért erősebb
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(L, 3));
+  };
   for (const f of G.fiokok(c, gyart)) {
     const g = new THREE.Group(), { elo: E, doboz: D } = f, kod = f.sor * 2 + f.o, adat = { n: c.n, kod, g, t: 0, cel: regi.get(kod) || 0, ut: (D.hossz - 30) * mm }; cs.add(g);
     const lap = (u0, u1, y0, y1, m0, m1) => {
-      const m = new THREE.Mesh(fenyt(new THREE.BoxGeometry((u1 - u0) * mm, (y1 - y0) * mm, (m1 - m0) * mm), fel[f.o], (y0 + y1) / 2), ANYAG.lap);
-      m.position.set((U(u0) + U(u1)) / 2 * mm, (y0 + y1) / 2 * mm, (m0 + m1) / 2 * mm); m.userData = { cab: c.n, fiok: adat }; g.add(m); return m;
+      const m = new THREE.Mesh(fenyt(new THREE.BoxGeometry((u1 - u0) * mm, (y1 - y0) * mm, (m1 - m0) * mm, 6, 4, 8), fel[f.o], (y0 + y1) / 2), ANYAG.fiok);
+      m.position.set((U(u0) + U(u1)) / 2 * mm, (y0 + y1) / 2 * mm, (m0 + m1) / 2 * mm); m.userData = { cab: c.n, fiok: adat }; arnyal(m.geometry, m.position, D); g.add(m);
+      const l = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), elAnyag); l.position.copy(m.position); l.userData.el = 'c' + c.n; elek.push(l); g.add(l);
     };
-    const elolap = lap(E.u0, E.u0 + E.w, E.y0, E.y1, c.d - V, c.d), u1 = D.u0 + D.w, y1 = D.y0 + D.h, m1 = D.m0 + D.hossz;
-    lap(D.u0, D.u0 + V, D.y0, y1, D.m0, m1); lap(u1 - V, u1, D.y0, y1, D.m0, m1); lap(D.u0 + V, u1 - V, D.y0, y1, D.m0, D.m0 + V); lap(D.u0 + V, u1 - V, D.y0, y1, m1 - V, m1); lap(D.u0, u1, D.y0 - G.FIOK.hdf, D.y0, D.m0, m1);
+    lap(E.u0, E.u0 + E.w, E.y0, E.y1, c.d - V, c.d); const u1 = D.u0 + D.w, y1 = D.y0 + D.h, m1 = D.m0 + D.hossz;
+    lap(D.u0, D.u0 + V, D.y0, y1, D.m0, m1); lap(u1 - V, u1, D.y0, y1, D.m0, m1); lap(D.u0 + V, u1 - V, D.y0, y1, D.m0, D.m0 + V); lap(D.u0 + V, u1 - V, D.y0, D.y0 + V, D.m0 + V, m1);
     for (const u of [D.u0 - 6, u1 + 6]) { const s = new THREE.Mesh(new THREE.BoxGeometry(.01, .045, D.hossz * mm), acel); s.position.set(U(u) * mm, (f.polc + G.FIOK.sinY) * mm, (D.m0 + D.hossz / 2) * mm); g.add(s); }
-    const l = new THREE.LineSegments(new THREE.EdgesGeometry(elolap.geometry), elAnyag); l.position.copy(elolap.position); l.userData.el = 'c' + c.n; elek.push(l); g.add(l);
     fiok.push(adat); fiokAllas(adat, adat.cel);
   }
 }
@@ -634,7 +649,7 @@ function adatlap() {
   const s = (a, b, k = '') => `<tr class="${k}"><th>${a}</th><td>${b}</td></tr>`;
   $('#adatlap').innerHTML = `<h3>${c.n}. szekrény</h3><p>${helyek[c.n]}</p>
   <div class="gombok"><button data-m="elol">Elölnézet</button><button data-m="kozel">Közelítés</button><button data-m="egyedul" aria-pressed="${all.egyedul}">Csak ez látszik</button>${c.lift ? `<button data-m="lift">${all.lift[c.n] ? 'Lift zárása' : 'Lift nyitása'}</button>` : ''}${sajat.length ? `<button data-m="fiok">${sajat.some(f => f.cel) ? 'Fiókok betolása' : 'Fiókok kihúzása'}</button>` : ''}</div>
-  <div class="gombok"><button data-m="gyart">Gyártmányterv PDF</button>${sajat.length ? '<button data-m="gyartfiok">Fiókok gyártmányterve PDF</button>' : ''}</div><div id="adat-kesz" role="status"></div>
+  <h2>Gyártmányterv PDF-ben</h2><div class="gombok"><button data-gyt="also">Alsó korpusz</button><button data-gyt="felso">Felső korpusz</button>${sajat.length ? '<button data-gyt="fiok">Fiókok</button>' : ''}</div><div id="adat-kesz" role="status"></div>
   <h2>Fiókok az alsó részben</h2><p class="kis">Koppints arra a rekeszre, ahová fiókot szeretnél.</p><div id="rekeszek" style="grid-template-columns:repeat(${osz},1fr)">${rek}</div>
   <h2>Méretek</h2>
   <table>${s('Szélesség', szam(c.w) + ' mm')}${s('Korpuszmélység', c.d + ' mm')}${s('Legfelső tetőlap mélysége', c.teto + ' mm', 'uj')}${s('Magasság a tetőlapig', '2740 mm')}
@@ -669,10 +684,10 @@ function kiad(f, hova) {                                              // a kész
   hova.replaceChildren(p, d); hova.scrollIntoView({ block: 'nearest' });
 }
 let gyartFut = false;
-async function gyartPdf(hova, n = 0, fiokos = false) {
+async function gyartPdf(hova, n = 0, resz = '') {
   if (gyartFut) return; gyartFut = true; hova.textContent = 'A PDF készül…'; await new Promise(r => setTimeout(r, 30));
-  const nev = !n ? 'Gardrób gyártmányterv' : n === 'hatfal' ? 'Gyártmányterv, hátfal' : `Gyártmányterv, ${n}. szekrény${fiokos ? ' fiókjai' : ''}`;
-  try { kiad(new File([await G.pdf(G.rajzlapok(gyart, n, fiokos))], nev + '.pdf', { type: 'application/pdf' }), hova); }
+  const nev = !n ? 'Gardrób gyártmányterv' : n === 'hatfal' ? 'Gyártmányterv, hátfal' : `Gyártmányterv, ${n}. szekrény${{ also: ', alsó korpusz', felso: ', felső korpusz', fiok: ' fiókjai' }[resz] || ''}`;
+  try { kiad(new File([await G.pdf(G.rajzlapok(gyart, n, resz))], nev + '.pdf', { type: 'application/pdf' }), hova); }
   catch (x) { console.error(x); hova.textContent = 'A PDF nem készült el. Próbáld újra.'; }
   gyartFut = false;
 }
@@ -704,11 +719,11 @@ $('#adatlap').onclick = e => {
   if (r) {                                                       // polc helyett fiók vagy vissza
     const L = gyart.fiok[c.n] ||= Array(G.rekesz(c)).fill(0); L[r] = L[r] ? 0 : 1; gyartMent(); $('#adat-kesz').replaceChildren(); $('#gy-kesz').replaceChildren(); fiokEpit(c); adatlap(); allapot(); gyartas(); $(`[data-r="${r}"]`)?.focus(); return;
   }
+  if (e.target.dataset.gyt) { const d = $('#adat-kesz'); d.dataset.n = c.n; gyartPdf(d, c.n, e.target.dataset.gyt); return; }
   if (!m) return;
   if (m === 'elol') nezet('elol', { cab: c.n });
   if (m === 'lift') liftre(c.n, +!all.lift[c.n]);
   if (m === 'fiok') { const L = fiok.filter(f => f.n === c.n); fiokra(L, +!L.some(f => f.cel)); }
-  if (m === 'gyart' || m === 'gyartfiok') { const d = $('#adat-kesz'); d.dataset.n = c.n; gyartPdf(d, c.n, m === 'gyartfiok'); }
   if (m === 'egyedul' || m === 'kozel') {
     if (m === 'egyedul') all.egyedul = !all.egyedul;
     if (m === 'kozel' || all.egyedul) {
