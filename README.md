@@ -7,6 +7,8 @@ A kezdőoldal (`index.html`) a tervek menüje, minden terv külön mappában van
 | `gardrob/` | Gardróbszoba és hálószoba 3D látványterve |
 | `eloszoba/` | Előszoba és közlekedő méretpontos 3D bútorterve |
 | `villanyterv/` | Villanyterv-tervező: alaprajz, fali nézetek, 3D, megosztható link |
+| `butortervezo/` | Bútortervező: helyiség, nyílások, fények, bútor és belső felosztás lépésenként, gyártmányterv PDF, szabásjegyzék, megosztható link |
+| `kozos/` | több tervben használt kód: szabásjegyzék Excelben és CSV-ben, PDF-készítés |
 | `kepek/` | a menü képei és az ikon |
 
 A kezdőoldal és a tervek egyszerű jelszót kérnek (`KULCS` az `index.html`-ben és a tervek `src/sablon.html` fájljában). Ez csak a véletlen látogatókat tartja távol, a tároló tartalma nyilvános.
@@ -29,4 +31,4 @@ A tervek a böngészőben maradnak. A kollégának küldött link (`#k=…`) a t
 
 A tervek a „21 Villanyterv” nevű Drive-mappákba is menthetők (`villanyterv/drive.js`). A Drive gomb egy Apps Script kódot ad, amelyet a felhasználó a saját Google-fiókjában tesz közzé webalkalmazásként. A cím és a véletlen kulcs csak a böngészőben van, ebbe a tárolóba nem kerülhet.
 
-A `data-sajat` jelű kártya (villanyterv) vendégnek nem osztható meg a Beállításokban.
+A `data-sajat` jelű kártya (villanyterv, bútortervező) vendégnek nem osztható meg a Beállításokban.

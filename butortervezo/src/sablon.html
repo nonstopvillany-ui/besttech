@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<script>if (/^\/besttech\/butortervezo\/(index\.html)?$/.test(location.pathname) && localStorage.getItem('belepve') !== 'e932ee487ec60644124ae736ddc51dc03748556a1e5e7036d5918520ce27d0d5' && !location.hash.startsWith('#t=')) location.replace('../');</script>
+<title>Bútortervező</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <a id="fooldal" href="../" hidden>Főoldal</a>
+  <h1><button id="tervek" aria-haspopup="dialog"><span id="cim">Bútortervező</span></button></h1>
+  <nav id="lepesek" aria-label="Lépések"></nav>
+  <div id="vissza"><button id="k-vissza" aria-label="Visszavonás" title="Visszavonás">↶</button><button id="k-elore" aria-label="Újra" title="Újra">↷</button></div>
+</header>
+<main>
+  <section id="ter" aria-label="Rajz">
+    <div id="harom"><canvas id="vaszon" tabindex="0" aria-label="A terv forgatható 3D képe"></canvas></div>
+    <div id="alap" hidden></div>
+    <div id="nezetek" role="group" aria-label="Nézet"><button data-n="alap">Alaprajz</button><button data-n="szoba">3D</button><button data-n="belul">Belülről</button><button data-n="butor">Bútor</button></div>
+    <button id="nyit" aria-pressed="false">Ajtók nyitása</button>
+    <p id="betolt">A tervező betöltése…</p>
+  </section>
+  <aside><div id="panel"></div></aside>
+</main>
+<div id="szol" role="status"></div>
+<dialog id="ablak" aria-labelledby="ablakcim"></dialog>
+<script>/*JS*/</script>
+</body>
+</html>

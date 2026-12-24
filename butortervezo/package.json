@@ -1,0 +1,9 @@
+{
+  "name": "butortervezo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "epites": "node eszkozok/epites.mjs"
+  },
+  "devDependencies": { "esbuild": "0.25.10", "three": "0.180.0" }
+}
