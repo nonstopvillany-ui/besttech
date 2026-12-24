@@ -68,9 +68,16 @@ export const DEKOR = {
   ernyo: { nev: 'Esernyőtartó', hely: [4070, 0, 3325], meret: [155, 490, 155], forgat: .25 },
 };
 
+// Fogantyútípusok: h: hossz, sz: szélesség, ki: kiállás a frontból; h nélkül nincs fogantyú. A szélétől mért hely EGYEZTETENDŐ
+export const FOGOK = {
+  rud160: { n: 'Vékony rúd, 160 mm', h: 160, sz: 8, ki: 22 }, rud320: { n: 'Hosszú rúd, 320 mm', h: 320, sz: 8, ki: 28 },
+  szeles: { n: 'Széles, lapos, 160 mm', h: 160, sz: 24, ki: 20 }, gomb: { n: 'Kerek gomb, 30 mm', h: 30, sz: 30, ki: 25 }, nyomos: { n: 'Fogantyú nélkül, nyomásra nyílik' },
+};
+
 export const SZIN = {
   front: { antracit: '#3d4145', grafit: '#25272a', 'világosszürke': '#b9bbba', 'fehér': '#efeeea', homok: '#cbbba3', 'zsályazöld': '#7d8b78', 'sötétkék': '#2c3a4d' },
   korpusz: { 'tölgy': '#c8a67b', antracit: '#4a4e52', 'világosszürke': '#c4c5c3', 'fehér': '#efeeea' },
+  fogo: { fekete: '#121213', 'szálcsiszolt acél': '#a9acae', 'sárgaréz': '#b08a4a', bronz: '#5f4a38', 'fehér': '#efeeea' },
   fa: { 'natúr tölgy': '#c6a275', 'világos tölgy': '#d9b88b', 'füstölt tölgy': '#8a6544', 'dió': '#6f4a30' },
 };
 SZIN.polc = SZIN.alj = { ...SZIN.fa, 'sonoma tölgy': '#d1c2b3' };   // a nyitott sarokpolc lapjai és a felső szekrénysor alja, a korpusztól függetlenül
