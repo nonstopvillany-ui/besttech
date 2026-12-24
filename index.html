@@ -132,7 +132,7 @@ $('belep').onsubmit = async e => {
   e.preventDefault(); const g = $('belep').querySelector('button'), j = $('jelszo').value, m = olvas('meghivo', null); g.disabled = true; $('hiba').textContent = '';
   try {
     if (await kulcs(j) === KULCS) { T.setItem('belepve', KULCS); T.removeItem('vendeg'); $('jelszo').value = ''; mutat('menu'); }
-    else if (m && (await kulcs(j, m.s)).slice(0, 32) === m.k) { T.setItem('vendeg', JSON.stringify({ n: m.n, t: m.t, b: m.b })); T.removeItem('eloszoba-beallitas-vendeg'); T.removeItem('belepve'); $('jelszo').value = ''; mutat('menu'); }
+    else if (m && (await kulcs(j, m.s)).slice(0, 32) === m.k) { T.setItem('vendeg', JSON.stringify({ n: m.n, t: m.t, b: m.b })); for (const k of VISZ) T.removeItem(k + '-beallitas-vendeg'); T.removeItem('belepve'); $('jelszo').value = ''; mutat('menu'); }
     else { $('hiba').textContent = 'Hibás jelszó. Ha linket kaptál, azon keresztül nyisd meg az oldalt.'; $('jelszo').select(); }
   } catch { $('hiba').textContent = 'A belépés nem sikerült. Nyisd meg az oldalt privát mód nélkül, https címen.'; }
   g.disabled = false;
@@ -143,8 +143,9 @@ $('ki').onclick = () => { T.removeItem('belepve'); T.removeItem('vendeg'); mutat
 const ujJelszo = () => { $('vjelszo').value = 'terv-' + String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000); };
 const el = (n, o = {}, ...gy) => { const x = Object.assign(document.createElement(n), o); x.append(...gy); return x; };
 for (const k of kartyak) if (!('sajat' in k.dataset)) $('melyik').append(el('label', {}, el('input', { type: 'checkbox', value: k.dataset.terv }), cim(k.dataset.terv)));
-// az előszobánál a „Beállítások megtartása” gombbal elmentett színek és fogantyú is a linkbe kerülnek
-const elosz = () => $('melyik').querySelector('[value=eloszoba]').checked, viszi = () => { $('viszi').hidden = !elosz(); $('viszi').textContent = olvas('eloszoba-beallitas', null) ? 'Az előszoba azokkal a színekkel és fogantyúval megy el, amelyeket ezen az eszközön megtartottál. Ha később módosítasz, készíts új linket.' : 'Az előszoba most az eredeti beállítással megy el. Ha a saját színeidet küldenéd, előbb ott nyomd meg a Beállítások megtartása gombot.'; };
+// az ezen az eszközön elmentett színek, fogantyú és fiókok is a linkbe kerülnek (az előszobánál gombbal, a gardróbnál magától mentődik)
+const VISZ = ['eloszoba', 'gardrob'], NEV = { eloszoba: 'Az előszoba', gardrob: 'A gardrób' }, elment = k => olvas(k + '-beallitas', null), vitt = () => VISZ.filter(k => $('melyik').querySelector(`[value=${k}]`)?.checked);
+const viszi = () => { const L = vitt(); $('viszi').hidden = !L.length; $('viszi').textContent = L.map(k => elment(k) ? `${NEV[k]} azokkal a színekkel és fogantyúval megy el, ${k === 'eloszoba' ? 'amelyeket ezen az eszközön megtartottál' : 'amelyek ezen az eszközön be vannak állítva'}.` : k === 'eloszoba' ? 'Az előszoba most az eredeti beállítással megy el. Ha a saját színeidet küldenéd, előbb ott nyomd meg a Beállítások megtartása gombot.' : `${NEV[k]} most az eredeti beállítással megy el.`).join(' ') + ' Ha később módosítasz, készíts új linket.'; };
 $('melyik').onchange = viszi;
 const uzenet = m => `Látványterv: ${m.link}\nJelszó: ${m.j}`;
 const lista = () => {
@@ -162,7 +163,7 @@ $('uj').onsubmit = async e => {
   if (!n || j.length < 4) return void (h.textContent = 'Írj be egy nevet és legalább 4 karakteres jelszót.');
   if (!t.length) return void (h.textContent = 'Válassz ki legalább egy tervet.');
   if (await kulcs(j) === KULCS) return void (h.textContent = 'Ez a te jelszavad, ezzel mindent látna. Adj meg másikat.');
-  const s = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join(''), k = (await kulcs(j, s)).slice(0, 32), sz = elosz() && olvas('eloszoba-beallitas', null), b = sz ? { eloszoba: sz } : undefined;
+  const s = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join(''), k = (await kulcs(j, s)).slice(0, 32), sz = vitt().filter(elment).map(q => [q, elment(q)]), b = sz.length ? Object.fromEntries(sz) : undefined;
   T.setItem('megosztasok', JSON.stringify([{ n, j, t, link: location.origin + location.pathname + '#m=' + kodol({ n, t, s, k, b }) }, ...olvas('megosztasok', [])]));
   $('uj').reset(); ujJelszo(); viszi(); lista(); $('keszcim').focus(); $('kesz').scrollIntoView({ block: 'nearest' }); $('szol').textContent = '';
 };

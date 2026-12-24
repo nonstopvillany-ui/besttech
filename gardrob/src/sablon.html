@@ -47,6 +47,8 @@
       <div id="adatlap"></div>
     </section>
     <section role="tabpanel" id="p2" aria-labelledby="f2" hidden>
+      <h2>Színek</h2><div id="szinek"></div>
+      <h2>Fiókfogantyú</h2><select id="k-fogo" aria-label="Fiókfogantyú típusa"></select>
       <h2>Világítás</h2>
       <label class="kap"><span>LED-spotok</span><input type="checkbox" id="k-spot" checked></label>
       <label class="csu"><span>Általános fény <output id="feny-ki"></output></span><input type="range" id="k-feny" min="0" max="100" value="55"></label>
@@ -79,13 +81,17 @@
       <label class="kap"><span>Felső támaszok (a rajz szerint)</span><input type="checkbox" id="k-tamasz" checked></label>
       <label class="kap"><span>Ágy, éjjeliszekrények, tévé</span><input type="checkbox" id="k-halo" checked></label>
       <label class="kap"><span>Függönyök</span><input type="checkbox" id="k-fuggony" checked></label>
+      <h2>Beállítások</h2>
+      <p class="kis">A színek, a fogantyú, a fiókok és a kapcsolók maguktól megmaradnak ezen az eszközön.</p>
+      <div class="gombok"><button id="eredeti">Vissza az eredetire</button></div>
     </section>
     <section role="tabpanel" id="p3" aria-labelledby="f3" hidden><div id="egyeztetes"></div></section>
     <section role="tabpanel" id="p4" aria-labelledby="f4" hidden>
       <h2>Gyártmányterv</h2>
-      <p class="kis">Szabásjegyzék, műhelyrajz szekrényenként, fiókterv, furatok és vasalatlista.</p>
-      <div class="gombok"><button id="gy-pdf">Teljes terv PDF-ben</button><button id="gy-hatfal">Hátfal PDF-ben</button><button id="gy-csv">Szabásjegyzék táblázatban</button></div>
+      <p class="kis">3D-képek zárva és nyitva, szétszedett elemek élzárással, szabásjegyzék, műhelyrajzok, fiókterv és vasalatlista.</p>
+      <div class="gombok"><button id="gy-pdf">Teljes terv PDF-ben</button><button id="gy-front">Csak a frontok PDF-ben</button><button id="gy-hatfal">Hátfal PDF-ben</button><button id="gy-csv">Szabásjegyzék táblázatban</button></div>
       <div id="gy-kesz" role="status"></div>
+      <div id="tipushely"></div>
       <div id="gy-be">
         <h2>Élzáró a látható éleken</h2>
         <div class="szeg"><button data-gy="el" data-v="0.4">0,4 mm</button><button data-gy="el" data-v="1">1 mm</button><button data-gy="el" data-v="2">2 mm</button></div>
