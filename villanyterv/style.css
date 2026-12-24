@@ -73,7 +73,7 @@ thead th{font-weight:650}
 .vazlat{fill:#1f49d61c;stroke:#1f49d6;stroke-width:20}.sp{fill:#1f49d6}.sp.elso{fill:#c0271c}
 .mv{stroke:#c0271c;stroke-width:9;fill:none}
 .mt{font-weight:600;fill:#c0271c;paint-order:stroke;stroke:#fff;stroke-width:36px;stroke-linejoin:round}
-.fallap{fill:#faf8f4;stroke:#26231f;stroke-width:14}.padlo{stroke:#26231f;stroke-width:34}
+.fallap.nyitott{fill:none;stroke-dasharray:60 45}.falcim{font-size:190px;font-weight:650;fill:#26231f;cursor:pointer}.fallap:not(.nyitott){fill:#faf8f4;stroke:#26231f;stroke-width:14}.padlo{stroke:#26231f;stroke-width:34}
 .fnyil rect{fill:#fff;stroke:#26231f;stroke-width:11}.fnyil.ablak rect{fill:#dcedf6}.fnyil.ajto rect{fill:#efe6d6}.fnyil path{fill:none;stroke:#26231f;stroke-width:6;stroke-opacity:.45}
 .fcim{font-size:92px;font-weight:600;fill:#4b463f;paint-order:stroke;stroke:#ffffffcc;stroke-width:26px}
 .ejto{pointer-events:none;stroke:#c0271c;stroke-width:6;stroke-dasharray:26 20}
@@ -111,8 +111,8 @@ select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px s
 .szobagombok{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .nezo #eszkozok,.nezo header .gombok,.nezo #bezar{display:none}
 #szerk.nezo main{grid-template-columns:minmax(0,1fr) 320px}
-#szerk:is([data-mod="3d"],[data-mod=lista]) main{grid-template-columns:196px minmax(0,1fr)}
-#szerk.nezo:is([data-mod="3d"],[data-mod=lista]) main{grid-template-columns:minmax(0,1fr)}
+#szerk[data-mod=lista] main{grid-template-columns:196px minmax(0,1fr)}
+#szerk.nezo[data-mod=lista] main{grid-template-columns:minmax(0,1fr)}
 .doboz{fill:#fff;stroke:#26231f;stroke-width:16}.hely{fill:#f4f1ec}.osztas{stroke:#dcd6cc;stroke-width:4}.sin{fill:#cfd3d6}
 .tsor{font-size:88px;font-weight:650;fill:#6b655c;text-anchor:start!important}.tsor.jobb{text-anchor:end!important;font-weight:450}
 .kesz{cursor:pointer}.kesz rect{fill:#fff;stroke:#26231f;stroke-width:7}.kesz circle{fill:#d7d2c9;stroke:#26231f;stroke-width:4}.kesz .kar{fill:#26231f;stroke:none}.kesz.fi>rect:first-child{fill:#e9eefc}.kesz.fi .kar{fill:#0c3bd0}.kesz.ures>rect{fill:#fff;stroke:#b9b2a6;stroke-dasharray:24 18}
