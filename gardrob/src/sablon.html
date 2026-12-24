@@ -40,6 +40,7 @@
       <button role="tab" id="f1" aria-controls="p1" aria-selected="true">Szekrények</button>
       <button role="tab" id="f2" aria-controls="p2" aria-selected="false">Megjelenítés</button>
       <button role="tab" id="f3" aria-controls="p3" aria-selected="false">Egyeztetés</button>
+      <button role="tab" id="f4" aria-controls="p4" aria-selected="false">Gyártás</button>
     </div>
     <section role="tabpanel" id="p1" aria-labelledby="f1">
       <div id="valaszto" role="group" aria-label="Szekrény kiválasztása"></div>
@@ -53,6 +54,9 @@
       <div class="lift"><span>1. szekrény</span><div class="szeg" data-lift="1"><button data-v="0" aria-pressed="true">Zárva</button><button data-v="1" aria-pressed="false">Nyitva</button></div></div>
       <div class="lift"><span>2. szekrény</span><div class="szeg" data-lift="2"><button data-v="0" aria-pressed="true">Zárva</button><button data-v="1" aria-pressed="false">Nyitva</button></div></div>
       <label class="kap"><span>Ruhák a lifteken</span><input type="checkbox" id="k-ruha" checked></label>
+      <h2>Fiókok</h2>
+      <div class="lift"><span>Minden fiók</span><div class="szeg" id="fiok-allas"><button data-v="0" aria-pressed="true">Betolva</button><button data-v="1" aria-pressed="false">Kihúzva</button></div></div>
+      <p class="kis">Egyetlen fiókot úgy húzol ki, hogy a modellben rákoppintasz.</p>
       <h2>Tolóajtó</h2>
       <div class="lift"><span>Fehér Gladstone tölgy</span><div class="szeg" id="ajto-allas"><button data-v="0" aria-pressed="true">Zárva</button><button data-v="1" aria-pressed="false">Nyitva</button></div></div>
       <label class="kap"><span>Tolóajtó látszik</span><input type="checkbox" id="k-ajto" checked></label>
@@ -77,6 +81,19 @@
       <label class="kap"><span>Függönyök</span><input type="checkbox" id="k-fuggony" checked></label>
     </section>
     <section role="tabpanel" id="p3" aria-labelledby="f3" hidden><div id="egyeztetes"></div></section>
+    <section role="tabpanel" id="p4" aria-labelledby="f4" hidden>
+      <h2>Gyártmányterv</h2>
+      <p class="kis">Szabásjegyzék, műhelyrajz szekrényenként, fiókterv, furatok és vasalatlista.</p>
+      <div class="gombok"><button id="gy-pdf">Teljes terv PDF-ben</button><button id="gy-hatfal">Hátfal PDF-ben</button><button id="gy-csv">Szabásjegyzék táblázatban</button></div>
+      <div id="gy-kesz" role="status"></div>
+      <div id="gy-be">
+        <h2>Élzáró a látható éleken</h2>
+        <div class="szeg"><button data-gy="el" data-v="0.4">0,4 mm</button><button data-gy="el" data-v="1">1 mm</button><button data-gy="el" data-v="2">2 mm</button></div>
+        <p class="kis">Az élzáró a szabásméretre rákerül. Egy szekrény egyoldalas terve a Szekrények fülön kérhető.</p>
+      </div>
+      <h2>Anyag</h2><table id="gy-ossz"></table>
+      <h2>Vasalat</h2><table id="gy-vas"></table>
+    </section>
   </aside>
 </main>
 <script>/*JS*/</script>

@@ -9,6 +9,7 @@ Méretarányos, böngészőben futó 3D látványterv a kilenc szekrényes gardr
 | `index.html` | a kész alkalmazás egyetlen fájlban (generált, ne szerkeszd kézzel) |
 | `src/model.js` | minden méret és elhelyezés, milliméterben |
 | `src/app.js`, `style.css`, `sablon.html` | megjelenítés és kezelőfelület |
+| `src/gyartas.js` | gyártmányterv: fiókok, szabásjegyzék, élzárás, vasalat, műhelyrajzok, PDF |
 | `src/egyeztetes.js` | rajzi ellentmondások és hiányzó adatok listája |
 | `src/feny.json` | előre számolt fénytérkép (generált) |
 | `eszkozok/` | fényszámítás és építés |
