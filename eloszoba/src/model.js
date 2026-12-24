@@ -1,5 +1,5 @@
 // A V13 terv szerkezeti modellje: minden lap külön alkatrész. Kizárólag az adatok.js méreteiből épül.
-import { A, SOR, MODULOK, LIFT, TALCA, ULOKE, PANEL, HELYISEG } from './adatok.js';
+import { A, SOR, MODULOK, LIFT, TALCA, ULOKE, POLCSOR, PANEL, HELYISEG } from './adatok.js';
 export * from './adatok.js';
 const V = A.lap, F = A.front, H = A.hatlap, G = A.frontHezag, Y0 = A.lab, Y1 = A.lab + A.also, Y2 = Y1 + A.felso;
 
@@ -28,7 +28,7 @@ export function epit(be = {}) {
     korp(KA, m.jel, `${m.jel} alsó korpusz`, 'also', [X(m.d), 0, Z(0)], [X(0), Y1, Z(w)]); korp(KF, m.jel, `${m.jel} felső korpusz`, 'felso', [X(m.d), Y1, Z(0)], [X(0), Y2, Z(w)]);
 
     if (m.sarok) {
-      const L = doboz(KA), P = m.polc.alja, T = m.polc.teteje - A.dupla, ny = be.nyitott || 'mind', del = ny !== 'uloke';      // a sarokpolc a közlekedő felől mindig nyitott; mind: az előtér és az ülőke felől is
+      const L = doboz(KA), P = m.polc.alja, T = m.polc.teteje - V, ny = be.nyitott || 'mind', del = ny !== 'uloke';      // a sarokpolc a közlekedő felől mindig nyitott; mind: az előtér és az ülőke felől is
       labak(L);
       L('Fenéklap', 'Fenéklap', 0, w - V, Y0, Y0 + V, 0, cd);
       L('Oldallap', 'Bal oldallap', 0, V, Y0 + V, T, 0, cd);
@@ -37,7 +37,7 @@ export function epit(be = {}) {
       if (ny === 'eloter') L('Hátlap', 'Sarokpolc hátlapja', V, w, P, T, 0, H, 'fa');
       L('Tetőlap', 'Zárt rész teteje, a sarokpolc alja', V, del ? w : w - V, P - V, P, 0, cd, 'fa');
       for (const y of m.alsoPolc) L('Polc', 'Polc', V, w - V, y, y + V, H, cd);
-      L('Fedőlap', 'Sarokpolc fedőlapja', 0, w, T, m.polc.teteje, 0, m.d, 'fa', { reteg: 2 });
+      L('Fedőlap', 'Sarokpolc fedőlapja', 0, w, T, m.polc.teteje, 0, m.d, 'fa');
       ajto(KA, 0, w, Y0, P, m.ajto);
       const K = doboz(KF);
       K('Fenéklap', 'Fenéklap', 0, w - V, Y1, Y1 + V, 0, cd); K('Tetőlap', 'Tetőlap', 0, w - V, Y2 - V, Y2, 0, cd);
@@ -96,34 +96,35 @@ export function epit(be = {}) {
   korp('Ü-tető', 'Ü', 'Ülőke fedőlapja', 'uloke', [U.x0, top, U.z0], [U.x0 + U.w, U.h, U.z0 + U.d]);
   uj('Ü-tető', 'Fedőlap', 'Ülőke fedőlapja', [U.x0, top, U.z0], [U.x0 + U.w, U.h, U.z0 + U.d], 'fa', { reteg: 2 });
 
+  // Felső polcsor: egyetlen, falra rögzített nyitott korpusz 18 mm-es lapokból
+  const R = POLCSOR, r1 = R.y0 + R.h, k = korp('P', 'P', R.nev, 'felso', [R.x0, R.y0, R.z0], [R.x0 + R.w, r1, R.z0 + R.d]);
+  const P = (tipus, nev, u0, u1, y0, y1, q0 = 0) => uj(k, tipus, nev, [R.x0 + u0, y0, R.z0 + q0], [R.x0 + u1, y1, R.z0 + R.d], 'fa');
+  P('Fenéklap', 'Fenéklap', 0, R.w, R.y0, R.y0 + V); P('Tetőlap', 'Tetőlap', 0, R.w, r1 - V, r1);
+  P('Oldallap', 'Bal oldallap', 0, V, R.y0 + V, r1 - V); P('Oldallap', 'Jobb oldallap', R.w - V, R.w, R.y0 + V, r1 - V);
+  uj(k, 'Hátlap', 'Hátlap', [R.x0 + V, R.y0 + V, R.z0], [R.x0 + R.w - V, r1 - V, R.z0 + H], 'fa');
+  for (let u = R.osztas; u < R.w; u += R.osztas) P('Középosztó', 'Középosztó', u - V / 2, u + V / 2, R.y0 + V, r1 - V, H);
+
   return { al, mozgo, korpusz };
 }
 
 /* ---------- lamellás falpanel ---------- */
-// Felületenként: háttérlap és lamellák. A lamellák a mennyezeti sávval egy vonalban futnak (x = 4310-től kiosztva).
+// Felületenként: háttérlap és lamellák, a bejárat falától (x = 4310) kiosztva. A felső polcsor alatt ér véget, mellette a mennyezetig fut.
 export function panel(be = {}) {
   const P = PANEL, E = HELYISEG.eloter, B = A.belmagassag, p = P.lamella + P.koz, ki = [], S = MODULOK.at(-1), U = ULOKE;
   const osztas = (a, b, veg) => { const L = []; for (let k = veg - P.lamella; k >= a - .01; k -= p) if (k + P.lamella <= b + .01) L.push(k); return L; };
   const t = (hely, tipus, a, b) => ki.push({ hely, tipus, a, b });
   // az ülőke mögött a fedőlap tetejétől, a szabad falszakaszon a padlótól
-  for (const [x0, x1, y0] of [[U.x0, U.x0 + U.w, U.h], [U.x0 + U.w, E.x1, 0]]) {
-    t('fal', 'hatter', [x0, y0, E.z0], [x1, B, E.z0 + P.hatter]);
+  for (const [x0, x1, y0, y1] of [[U.x0, U.x0 + U.w, U.h, POLCSOR.y0], [U.x0 + U.w, E.x1, 0, B]]) {
+    t('fal', 'hatter', [x0, y0, E.z0], [x1, y1, E.z0 + P.hatter]);
   }
-  for (const k of osztas(U.x0, E.x1, E.x1)) t('fal', 'lamella', [k, k + P.lamella > U.x0 + U.w ? 0 : U.h, E.z0 + P.hatter], [k + P.lamella, B, E.z0 + P.vastag]);
-  const M = P.mennyezet;
-  t('mennyezet', 'hatter', [M.x0, B - P.hatter, E.z0 + P.vastag], [M.x1, B, E.z1]);
-  t('szemkozt', 'hatter', [M.x0, 0, E.z1 - P.hatter], [M.x1, B - P.hatter, E.z1]);
-  for (const k of osztas(M.x0, M.x1, M.x1)) {
-    t('mennyezet', 'lamella', [k, B - P.vastag, E.z0 + P.vastag], [k + P.lamella, B - P.hatter, E.z1 - P.hatter]);
-    t('szemkozt', 'lamella', [k, 0, E.z1 - P.vastag], [k + P.lamella, B - P.vastag, E.z1 - P.hatter]);
-  }
+  for (const k of osztas(U.x0, E.x1, E.x1)) { const jobb = k >= U.x0 + U.w, ut = !jobb && k + P.lamella > U.x0 + U.w; if (!ut) t('fal', 'lamella', [k, jobb ? 0 : U.h, E.z0 + P.hatter], [k + P.lamella, jobb ? B : POLCSOR.y0, E.z0 + P.vastag]); }
   // a sarokszekrény ülőke felőli oldala; ha a sarokpolc arra nyílik, a nyílás szabadon marad
-  const x = SOR.hat, z0 = E.z0 + P.vastag, z1 = S.z0 + S.w, top = Y2, savok = be.nyitott !== 'eloter' ? [[U.h, S.polc.alja], [S.polc.teteje - A.dupla, top]] : [[U.h, top]];
+  const x = SOR.hat, z0 = E.z0 + P.vastag, z1 = S.z0 + S.w, top = POLCSOR.y0, savok = be.nyitott !== 'eloter' ? [[U.h, S.polc.alja], [S.polc.teteje - V, top]] : [[U.h, top]];
   for (const [y0, y1] of savok) {
     t('oldal', 'hatter', [x, y0, z0], [x + P.hatter, y1, z1]);
     for (const k of osztas(z0, z1, z1)) t('oldal', 'lamella', [x + P.hatter, y0, k], [x + P.vastag, y1, k + P.lamella]);
   }
-  if (be.panelElol) for (const [y0, y1] of be.nyitott === 'uloke' ? [[A.lab, top]] : [[A.lab, S.polc.alja], [S.polc.teteje, top]]) {
+  if (be.panelElol) for (const [y0, y1] of be.nyitott === 'uloke' ? [[A.lab, Y2]] : [[A.lab, S.polc.alja], [S.polc.teteje, Y2]]) {
     t('elol', 'hatter', [x - S.d, y0, z1], [x, y1, z1 + P.hatter]);
     for (const k of osztas(x - S.d, x, x)) t('elol', 'lamella', [k, y0, z1 + P.hatter], [k + P.lamella, y1, z1 + P.vastag]);
   }

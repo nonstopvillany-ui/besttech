@@ -2,15 +2,16 @@
 export const DONTES = [
   ['A mélység a frontot is tartalmazza', 'A 690, 400 és 410 mm-t teljes mélységnek vettem, a 18 mm-es fronttal együtt. A korpusz így 672, 382 és 392 mm mély. Ha a front ezen felül értendő, a szekrény 18 mm-rel beljebb ér a közlekedőbe.'],
   ['Falpanel a szekrény oldalán', 'A lamella a sarokszekrény ülőke felőli oldalán fut, így a befoglaló méret nem nő. Az előtér felőli oldalra külön bekapcsolható, ott 21 mm-rel kiállna az ülőke síkjából.'],
+  ['Felső polcsor a fogasok fölött', 'A sarokszekrényből fordul be, 2000 × 410 × 400 mm, elöl nyitott, öt 400 mm-es osztással. Alja 2340, teteje 2740 mm-en van, egy vonalban a szekrénnyel. A magasságát és azt, hogy maradjon-e nyitott, el kell dönteni.'],
+  ['Nett Front frontok', 'A bordázott front 25 mm-enként ismétlődik, ezért 396 helyett 397 mm széles kell belőle, 3 mm-es hézaggal. A keretes frontok 20 vagy 22 mm vastagok a tervben szereplő 18 helyett. A színeket valódi mintán kell kiválasztani.'],
   ['Hátlap', 'A V13 metszetei 18 mm-es hátlapot mutatnak, így épült a modell. A 3 mm-es hátlap több belső mélységet adna.'],
   ['A korpuszok színe', 'A leírás csak a frontokat adja meg. A belső lapok tölgyhatásúak, a kívülről látszó oldalak frontszínűek. Átszínezhető.'],
   ['Fogantyú', 'A tervben csak jelképes. Vékony fekete fogantyú került fel, kikapcsolható.'],
 ];
 export const MERES = [
   ['A beugró teljesen kitöltött', 'A szekrénysor 1990 mm-t kap a falak között, ráhagyás nélkül. A falak merőlegességét és méretét több magasságban le kell mérni.'],
-  ['A bejárati ajtó nyílása', 'A pántok a WC felőli falnál vannak, az ajtó befelé nyílik. Teljesen kinyitva a lamellás falsávra és a WC ajtaja elé fordul. A nyitási szöget és az ajtóütközőt egyeztetni kell.'],
+  ['A bejárati ajtó nyílása', 'A pántok a WC felőli falnál vannak, az ajtó befelé nyílik. Teljesen kinyitva a WC felőli fal és a WC ajtaja elé fordul. A nyitási szöget és az ajtóütközőt egyeztetni kell.'],
   ['A bejárat körüli nyers sáv', 'A fotón az ajtó körül és fölött nyitott, szigetelt hézag látszik. Ezt a falpanel előtt le kell zárni, és meg kell mérni a panel tényleges csatlakozását.'],
-  ['A WC ajtó tokja', 'A panel pontosan a nyílás szélénél, 3720 mm-nél kezdődik. A 95 és 80 cm-es nyílásokat tokkal együtt értettem. Ha a tokborítás ezen túlnyúlik, a panelsáv ütközik vele.'],
   ['Dugaljak a WC ajtó mellett', 'Három nyitott szerelvénydoboz látszik a fotón. Bútor nem takarja őket.'],
   ['Átjáró nyitott szekrényajtónál', 'A 690 mm mély szekrények nyitott ajtaja mellett 744 mm marad az 1140 mm-es közlekedőből.'],
   ['Ajtómagasság, falvastagság, bejárat osztása', 'A fotókról becsültem: beltéri ajtó 2110 mm tokkal, bejárat 2400 mm, üveg 930 és ajtó 1110 mm. A falvastagság csak látvány.'],
@@ -22,5 +23,7 @@ export const VASALAT = [
   ['Ülőke fiókjai', 'A sín 350 mm-es, a doboz 338 × 350 × 160 mm. A típus és a teherbírás egyeztetendő.'],
   ['Az ülőke terhelése', 'Az öt önálló korpusz 400 mm-enként két oldallappal támasztja alá a 2000 mm-es lapot. A lábak és a kötések terhelhetőségét ellenőrizni kell.'],
   ['A sarokpolc fölötti rész', 'A polc a közlekedő, az előtér és az ülőke felől is nyitott, ezért a felső korpuszt itt csak a 2B felőli oldallap támasztja alá. A felső korpuszt a 2B szekrényhez kell csavarozni, és a tartását méretezni kell. Ha ez kevés, sarokoszlop vagy az egyik oldal zárása segít.'],
+  ['Felső polcsor rögzítése', 'Nem áll lábon, a falhoz és a sarokszekrényhez kell rögzíteni. A tartást a fal anyagához és a terheléshez kell méretezni.'],
+  ['Spot a sarokpolcban', 'A fedőlap 18 mm vastag, fölötte a felső korpusz 18 mm-es fenéklapja van. A süllyesztett lámpa beépítési mélységét ehhez kell választani.'],
   ['Falhoz rögzítés', 'A magas korpuszokat a falhoz és egymáshoz kell rögzíteni. A lamellás burkolat és a fogasok rögzítése a fal anyagától függ.'],
 ];

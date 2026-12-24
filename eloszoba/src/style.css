@@ -29,7 +29,7 @@ aside{border-left:1px solid var(--vonal);display:flex;flex-direction:column;min-
 #fulek button[aria-selected=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--ink)}
 [role=tabpanel]{overflow-y:auto;padding:16px 18px 28px;flex:1}
 h2{font-size:15px;font-weight:650;margin:22px 0 6px}[role=tabpanel]>h2:first-child{margin-top:0}
-#valaszto{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-bottom:14px}
+#valaszto{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:14px}
 #valaszto button{padding:0;background:#f3f0eb;font-weight:600}
 #valaszto button[aria-pressed=true]{background:var(--jel);color:#fff}
 #adatlap h3{font-size:24px;line-height:1.1;margin:0 0 4px;letter-spacing:-.02em}
@@ -61,7 +61,7 @@ input[type=checkbox]:checked{background:var(--jel)}input[type=checkbox]:checked:
   #alnezet button{padding:0 9px;font-size:14px}[role=tabpanel]{padding:12px 14px 24px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-#valaszto{grid-template-columns:repeat(6,1fr)}
+#valaszto{grid-template-columns:repeat(4,1fr)}
 #alkatresz{position:absolute;left:14px;bottom:12px;margin:0;font-size:14px;color:var(--ink);background:#fff;padding:7px 11px;border-radius:7px;max-width:70%}
 #feliratok span.halk{color:var(--ink);font-weight:500;background:#ffffffc9}
 .szeg button{flex:1 0 auto;padding:0 10px}

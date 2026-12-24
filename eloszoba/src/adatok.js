@@ -54,9 +54,11 @@ export const ULOKE = {
   fiok: { sin: 13, mely: 350, mag: 160, alul: 20, ut: 320 },                                  // EGYEZTETENDŐ, jelképes
 };
 
+// Felső polcsor: a sarokszekrényből fordul be a fogasok fölé, teteje és homloksíkja egy vonalban a szekrényével
+export const POLCSOR = { jel: 'P', nev: 'Felső polcsor', x0: 1830, z0: 3020, w: 2000, d: 410, h: 400, y0: 2340, osztas: 400 };   // elöl nyitott, a magassága EGYEZTETENDŐ
+
 export const PANEL = {
   hatter: 9, vastag: 21, lamella: 27, koz: 13,     // EGYEZTETENDŐ
-  mennyezet: { x0: 3720, x1: 4310 },               // 590 mm, a V13 szerint változatlan
   fogas: { db: 6, x: [2080, 3580], y: [1620, 1780] },
 };
 

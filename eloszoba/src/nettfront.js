@@ -7,7 +7,7 @@ export const NF_SZIN = {
   'Festett': { 'Nett 62': '#e9eaea', 'Nett 63': '#dedbd0', 'Nett 72': '#778275', 'Nett 74': '#735f61', 'Nett 75': '#456476' },
 };
 export const nfSzin = n => { for (const f in NF_SZIN) if (NF_SZIN[f][n]) return { c: NF_SZIN[f][n], fajta: f, fa: f === 'Fautánzat', fem: f === 'Fémes fólia' }; };
-// kor: a front szélétől mért [távolság, mélység] pontok körbefutva, tok: tompán illesztett keret szélessége, borda: mélység a 25 mm-es osztásban, a horony közepétől mérve; va: gyári vastagság
+// kor: a front szélétől mért [távolság, mélység] pontok körbefutva, tok: tompán illesztett keret szélessége, borda: mélység a 25 mm-es osztásban, a horony közepétől mérve (a gyári 3D modellekről leolvasva); va: gyári vastagság
 const el = [[0, 4.2], [5.5, 0]];
 export const NF_MINTA = {
   'A33/R3': { n: 'Sima', cs: 'Sima', va: 18 },
@@ -23,12 +23,12 @@ export const NF_MINTA = {
   'FK207/R3': { n: 'Széles keret, 80 mm', cs: 'Keretes', va: 20, kor: [[0, 0], [80, 0], [82, 4]] },
   'FK208/R3': { n: 'Széles keret szegéllyel, 80 mm', cs: 'Keretes', va: 20, kor: [[0, 0], [7, 0], [8.5, 2.5], [10, 0], [80, 0], [82, 4]] },
   'FK209/R3': { n: 'Széles illesztett keret, 80 mm', cs: 'Keretes', va: 20, tok: 80 },
-  B100: { n: 'Delta, íves hullám', cs: 'Bordázott', va: 18, max: 3.2, borda: t => 3.2 * (1 - (t / 12.5) ** 2) },
-  B101: { n: 'Berek, szögletes borda', cs: 'Bordázott', va: 18, max: 2.6, borda: t => 2.6 * Math.min(1, Math.max(0, (8.2 - t) / 1.6)) },
-  B102: { n: 'Kendig, finom gerinc', cs: 'Bordázott', va: 18, max: 2.9, borda: t => t < 10.5 ? 2.9 - .7 * (t / 10.5) ** 2 : 2.2 - 2.2 * Math.sqrt(Math.max(0, 1 - ((12.5 - t) / 2) ** 2)) },
-  B103: { n: 'Bérc, sűrű borda', cs: 'Bordázott', va: 18, max: 3.1, borda: t => { const q = Math.min(t, 12.5 - t); return q < 4.2 ? 3.1 * Math.sqrt(1 - (q / 4.2) ** 2) : 0; } },
-  B104: { n: 'Márga, széles borda', cs: 'Bordázott', va: 18, max: 3, borda: t => 3 * Math.min(1, Math.max(0, 4 - t)) },
-  B105: { n: 'Karszt, íves horony', cs: 'Bordázott', va: 18, max: 2.7, borda: t => t < 6 ? 2.7 * (1 - (t / 6) ** 2) : 0 },
+  B100: { n: 'Delta, íves hullám', cs: 'Bordázott', va: 18, max: 2, borda: t => Math.max(0, Math.sqrt(39.44 ** 2 - t * t) - 37.44) },
+  B101: { n: 'Berek, szögletes borda', cs: 'Bordázott', va: 18, max: 2, borda: t => 2 * Math.min(1, Math.max(0, (7.65 - t) / 1.15)) },
+  B102: { n: 'Kendig, finom gerinc', cs: 'Bordázott', va: 18, max: 2.29, borda: t => t < 10.7 ? Math.sqrt(1e4 - t * t) - 97.712 : Math.min(1.68, 1.5 - Math.sqrt(Math.max(0, 2.25 - (12.5 - t) ** 2))) },
+  B103: { n: 'Bérc, sűrű borda', cs: 'Bordázott', va: 18, max: 2, borda: t => Math.max(0, Math.sqrt(Math.max(0, 16 - Math.min(t, 12.5 - t) ** 2)) - 2) },
+  B104: { n: 'Márga, széles borda', cs: 'Bordázott', va: 18, max: 2.5, borda: t => 2.5 * Math.min(1, Math.max(0, (3.67 - t) / .67)) },
+  B105: { n: 'Karszt, íves horony', cs: 'Bordázott', va: 18, max: 2.5, borda: t => t < 5.6 ? Math.max(0, Math.sqrt(56.25 - t * t) - 5) : 0 },
 };
 // Gyártható-e a kész méret (szélesség × magasság), és folyamatos-e rajta a bordázat
 export const nfGond = (minta, L) => {
