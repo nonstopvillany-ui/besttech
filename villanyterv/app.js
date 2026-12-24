@@ -596,7 +596,10 @@ const pdfKesz = async (lapok = oldalak) => {                               // k�
 };
 const fajlNev = (v, t = T) => t.nev.replace(/[\\/:*?"<>|]/g, '') + (/villanyterv/i.test(t.nev) ? '' : ' villanyterv') + v;
 const letolt = f => { const u = URL.createObjectURL(f); h('a', { href: u, download: f.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 10000); };
-const mentPanel = (f, c) => { const megoszt = navigator.canShare?.({ files: [f] }); lapNyit = 'link'; $('#panel').replaceChildren(gomb('Vissza', () => { lapNyit = null; panel(); }), cim(c), bek(f.name), megoszt ? gomb('Mentés a Drive-ra vagy küldés', () => navigator.share({ files: [f] }).catch(() => {}), 1) : null, gomb(megoszt ? 'Letöltés erre az eszközre' : 'Letöltés', () => letolt(f), !megoszt), bek(megoszt ? 'Az első gombnál válaszd a Drive-ot, majd a munka 21 Villanyterv mappáját.' : 'Letöltés után a fájlt a munka 21 Villanyterv mappájába tedd.')); };
+const mentPanel = (f, c) => {
+  const megoszt = navigator.canShare?.({ files: [f] }), uz = h('p', { className: 'hiba', role: 'status' }); uz.hidden = true;
+  const kuld = () => navigator.share({ files: [f] }).catch(x => { if (x?.name === 'AbortError') return; console.warn(x); letolt(f); uz.textContent = `Ez az eszköz nem engedi a közvetlen küldést, ezért a fájlt letöltöttem. A Letöltések között találod: ${f.name}`; uz.hidden = false; });
+  lapNyit = 'link'; $('#panel').replaceChildren(gomb('Vissza', () => { lapNyit = null; panel(); }), cim(c), bek(f.name), megoszt ? gomb('Mentés a Drive-ra vagy küldés', kuld, 1) : null, gomb(megoszt ? 'Letöltés erre az eszközre' : 'Letöltés', () => letolt(f), !megoszt), uz, bek(megoszt ? 'Az első gombnál válaszd a Drive-ot, majd a munka 21 Villanyterv mappáját.' : 'Letöltés után a fájlt a munka 21 Villanyterv mappájába tedd.')); };
 const oldalsavra = async () => { if (mod === '3d' || mod === 'lista') await valt('alap'); };
 const pdfAd = async (lapok, v) => { await oldalsavra(); lapNyit = 'link'; $('#panel').replaceChildren(cim('PDF készül…')); await new Promise(r => setTimeout(r, 30)); try { mentPanel(pdfUt = new File([await pdfKesz(lapok)], fajlNev(v), { type: 'application/pdf' }), 'PDF kész'); await drivePdf(); } catch (x) { console.error(x); lapNyit = null; panel(); sugo('A PDF nem készült el. Próbáld a Nyomtatás gombot.'); } };
 $('#pdf').onclick = () => pdfAd(oldalak, '.pdf');
