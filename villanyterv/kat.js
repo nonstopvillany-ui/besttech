@@ -9,6 +9,9 @@ export const GYARI = {
   k107:   { n: 'Keresztkapcsoló', r: '107', cs: 'Kapcsolók', a: 'k7', m: 'kapcs', k: 1, b: 1 },
   k1077:  { n: 'Dupla keresztkapcsoló', r: '107+7', cs: 'Kapcsolók', a: 'k7', m: 'kapcs', k: 1, b: 2 },
   dimmer: { n: 'Fényerőszabályzó', r: 'FSZ', cs: 'Kapcsolók', a: 'dim', m: 'kapcs', k: 1, b: 0 },
+  // red: csak redőnyt kapcsol
+  redk:   { n: 'Redőnykapcsoló', r: 'RK', cs: 'Kapcsolók', a: 'redk', m: 'kapcs', k: 1, b: 1, red: 1 },
+  redny:  { n: 'Redőnynyomógomb', r: 'RNY', cs: 'Kapcsolók', a: 'redny', m: 'kapcs', k: 1, b: 1, red: 1 },
   dug:    { n: 'Dugalj', r: 'D', cs: 'Dugaljak', a: 'dug', m: 'dugalj', k: 1 },
   dugcsap:{ n: 'Csapfedeles dugalj', r: 'DCS', cs: 'Dugaljak', a: 'dugcs', m: 'dugalj', k: 1 },
   net:    { n: 'Internet (UTP)', r: 'NET', cs: 'Dugaljak', a: 'net', m: 'dugalj', k: 1 },
@@ -28,10 +31,11 @@ export const GYARI = {
   falil:  { n: 'Fali lámpa', r: 'FL', cs: 'Lámpák', a: 'falil', m: 'falil' },
   eloszto:{ n: 'Elosztótábla', r: 'ET', cs: 'Egyéb', a: 'eloszto', m: 'eloszto' },
   mozgas: { n: 'Mozgásérzékelő', r: 'ME', cs: 'Egyéb', a: 'mozg', m: 'mozgas' },
+  redony: { n: 'Redőny kábelkiállás, 4 eres', r: 'R', cs: 'Redőny', a: 'redony', m: 'redony', d: 68 },
   kiallas:{ n: 'Kábelkiállás', r: 'K', cs: 'Egyéb', a: 'kiall', m: 'dugalj' },
 };
-export const ALAP = { kapcs: 135, dugalj: 35, termo: 150, doboz: 260, falil: 200, eloszto: 150, mozgas: 230, suto: 45, venti: 230, szel: 15, igaz: 25, belmag: 270 };
-export const ALAPNEV = { kapcs: 'Kapcsoló', dugalj: 'Dugalj', termo: 'Termosztát', doboz: 'Kötődoboz', falil: 'Fali lámpa', eloszto: 'Elosztótábla', mozgas: 'Mozgásérzékelő', suto: 'Sütő kiállás', venti: 'Fali ventilátor' };
+export const ALAP = { kapcs: 135, dugalj: 35, termo: 150, doboz: 260, falil: 200, eloszto: 150, mozgas: 230, suto: 45, venti: 230, redony: 220, szel: 15, igaz: 25, belmag: 270 };
+export const ALAPNEV = { kapcs: 'Kapcsoló', dugalj: 'Dugalj', termo: 'Termosztát', doboz: 'Kötődoboz', falil: 'Fali lámpa', eloszto: 'Elosztótábla', mozgas: 'Mozgásérzékelő', suto: 'Sütő kiállás', venti: 'Fali ventilátor', redony: 'Redőny kiállás' };
 export const OSZTAS = 71;                                 // két keretbe tett szerelvény közepe közti távolság, mm
 
 // alaprajzi jelek: 0,0 a falsík, −y a szoba felé
@@ -39,6 +43,8 @@ const billeno = (...v) => v.map(([x, y, i]) => `<path class="n" d="M0-45L${x} ${
 const lapat = (y, r) => [0, 120, 240].map(a => `<path class="n" d="M0 ${y}q${r * .55} ${-r * .15} ${r * .3} ${-r * .8}" transform="rotate(${a} 0 ${y})"/>`).join('');
 export const RAJZ = {
   k1: billeno(d1), k5: billeno(d1, d2), k3: billeno(d1, d2, [0, -205, 1]), k6: billeno(d1, d4), k66: billeno(d1, d4, [125, -140, 1], [-125, 50, -1]), k7: billeno(d1, d2, d3, d4),
+  redk: '<path d="M-80 0H80V-170H-80Z"/><path class="t" d="M-40-100L0-145L40-100ZM-40-70L0-25L40-70Z"/>', redny: '<circle cy="-90" r="90"/><path class="t" d="M-38-105L0-148L38-105ZM-38-75L0-32L38-75Z"/>',
+  redony: '<path d="M-95 0H95V-130H-95Z"/><path class="n" d="M-95-33H95M-95-65H95M-95-98H95"/>',
   dim: billeno(d1) + '<path class="t" d="M-130-120l60 0l0-70z"/>',
   dug: '<path d="M-85 0A85 85 0 0 1 85 0Z"/><path class="n" d="M0-85V-160M-55-160H55"/>', dugcs: '<path class="t" d="M-85 0A85 85 0 0 1 85 0Z"/><path class="n" d="M0-85V-160M-55-160H55"/>',
   vak: '<path d="M-70 0H70V-140H-70Z"/>', kabkiv: '<path d="M-70 0H70V-140H-70Z"/><circle class="t" cy="-70" r="26"/>',
