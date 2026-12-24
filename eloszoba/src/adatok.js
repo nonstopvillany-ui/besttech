@@ -30,7 +30,7 @@ export const HELYISEG = {
 };
 
 // A szekrénysor a beugróban: hátul x = 1830, a homloksík a közlekedő felé néz. z0: kezdet, w: szélesség, d: teljes mélység a fronttal együtt.
-// fakk: polcközök alulról fölfelé; talca: cipőtálca minden polcközben, szám esetén csak az alsó ennyiben; pant: a zsanér oldala a közlekedőből nézve
+// fakk: polcközök alulról fölfelé; talca: cipőtálca minden polcközben, szám esetén csak a felső ennyiben; pant: a zsanér oldala a közlekedőből nézve
 export const SOR = { hat: 1830, nez: 'közlekedő' };
 const ALSO = [314, 300, 300, 300], FELSO = [346, 300, 300, 300];
 export const MODULOK = [

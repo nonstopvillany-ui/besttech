@@ -62,7 +62,8 @@ export function epit(be = {}) {
       const kk = r.oszto ? [[V, w / 2 - V / 2], [w / 2 + V / 2, w - V]] : [[V, w - V]];
       if (r.oszto) L('Középosztó', 'Középosztó', w / 2 - V / 2, w / 2 + V / 2, y0 + V, y1 - V, H, cd);
       if (r.fakk) { let y = y0 + V; r.fakk.forEach((f, i) => {
-        if (r.talca === true || i < r.talca) kk.forEach((q, j) => talca(k, L, q, y + TALCA.alul, cd, j * r.talca + i, j + 1));
+        const n = r.talca === true ? r.fakk.length : r.talca || 0, s = i - r.fakk.length + n;      // s: hányadik tálcás sor alulról
+        if (s >= 0) kk.forEach((q, j) => talca(k, L, q, y + TALCA.alul, cd, j * n + s, j + 1));
         y += f; if (i < r.fakk.length - 1) for (const [a, b] of kk) L('Polc', 'Polc', a, b, y, y + V, H, cd); y += V;
       }); }
       if (r.rud) L('Vasalat', 'Fix ruhafogasrúd', V, w - V, r.rud - 12, r.rud + 12, cd / 2 - 12, cd / 2 + 12, 'rud');
