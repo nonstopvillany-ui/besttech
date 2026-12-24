@@ -62,6 +62,12 @@ export const PANEL = {
   fogas: { db: 6, x: [2080, 3580], y: [1620, 1780] },
 };
 
+// Lakberendezési tárgyak: hely (a talp közepe), méret: hossz vagy szélesség × magasság × mélység. A forgatás a függőleges tengely körül, radiánban.
+export const DEKOR = {
+  bika: { nev: 'Bronz bika', hely: [1622, 1004, 3246], meret: [258, 144], forgat: -Math.PI * .75 },
+  ernyo: { nev: 'Esernyőtartó', hely: [4070, 0, 3325], meret: [155, 490, 155], forgat: .25 },
+};
+
 export const SZIN = {
   front: { antracit: '#3d4145', grafit: '#25272a', 'világosszürke': '#b9bbba', 'fehér': '#efeeea', homok: '#cbbba3', 'zsályazöld': '#7d8b78', 'sötétkék': '#2c3a4d' },
   korpusz: { 'tölgy': '#c8a67b', antracit: '#4a4e52', 'világosszürke': '#c4c5c3', 'fehér': '#efeeea' },

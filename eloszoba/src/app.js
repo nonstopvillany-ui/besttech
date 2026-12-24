@@ -3,12 +3,13 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import * as M from './model.js';
 import { faKep, padloKep, vel } from './anyagok.js';
+import { bikaGeo, ernyotarto } from './dekor.js';
 import { NF_SZIN, NF_MINTA, nfSzin, nfGond } from './nettfront.js';
 import { DONTES, MERES, VASALAT } from './egyeztetes.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], { A, HELYISEG, ULOKE, POLCSOR, PANEL, SOR, MODULOK, LIFT, SZIN } = M;
 const mm = .001, v3 = p => new THREE.Vector3(p[0] * mm, p[1] * mm, p[2] * mm), lassu = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const all = { nezet: '', sor: 'sor', val: '', resz: 'mind', egyedul: false, elem: -1, szet: 60, front: true, fal: true, mennyezet: true, meret: false, el: true, fogo: true, panel: true, led: true, feny: 60, robb: 0 };
+const all = { nezet: '', sor: 'sor', val: '', resz: 'mind', egyedul: false, elem: -1, szet: 60, front: true, fal: true, mennyezet: true, meret: false, el: true, fogo: true, panel: true, led: true, dekor: true, feny: 60, robb: 0 };
 const be = { aljlap: true, labazat: false, felsolec: true, panelElol: false, nyitott: 'mind' };
 
 /* ---------- jelenet ---------- */
@@ -127,6 +128,15 @@ const arnyek = [[3.0, 4.5, 2.6, 3.1], [.35, 2.9, 1.7, 2.0]].map(([x, z, tx, tz])
   const l = new THREE.SpotLight('#fffaf2', 1, 0, 1.35, .7, 1.2); l.position.set(x, 2.78, z); l.target.position.set(tx, .3, tz); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -.0006; l.shadow.normalBias = .012; l.shadow.radius = 5; l.shadow.camera.near = .1; l.shadow.camera.far = 9; szin.add(l, l.target); return l;
 });
 
+/* ---------- lakberendezési tárgyak ---------- */
+const dekorG = new THREE.Group(); szin.add(dekorG);
+{
+  const { bika, ernyo } = M.DEKOR, rak = (g, d) => { g.scale.setScalar(mm); g.position.copy(v3(d.hely)); g.rotation.y = d.forgat; g.traverse(o => { o.castShadow = o.receiveShadow = !!o.isMesh; }); g.userData.felirat = `${d.nev}, ${d.meret.join(' × ')} mm`; dekorG.add(g); };
+  const geo = bikaGeo(), b = geo.boundingBox; geo.scale(bika.meret[0] / (b.max.x - b.min.x), bika.meret[1] / b.max.y, 1);
+  const g = new THREE.Group(); g.add(new THREE.Mesh(geo, std({ vertexColors: true, roughness: .36, metalness: .72 }))); rak(g, bika);
+  rak(ernyotarto(std({ color: '#d4d4d1', roughness: .5, side: THREE.DoubleSide }), G.fogo), ernyo);
+}
+
 /* ---------- bútor ---------- */
 const butor = new THREE.Group(), panelG = new THREE.Group(), panelR = {}, ledG = new THREE.Group(); szin.add(butor, panelG, ledG);
 const allas = {};                                                  // mozgó egység -> { t, cel }, újraépítés után is megmarad
@@ -143,6 +153,7 @@ function epites() {
   for (const p of D.al) {
     const mi = NF_MINTA[minta], b2 = p.nev === 'Fogantyú' ? p.b[0] - p.a[0] === 22 ? [[p.a, [p.b[0] + 9, p.b[1], p.b[2]]]] : [[[p.a[0], p.a[1], p.a[2] - 9], p.b]] : [[p.a, p.b]];   // a fogantyú a mart rész aljáig ér
     const s = p.osztas && mi.cs !== 'Sima' ? martFront(p, mi) : elez(doboz(...b2[0], G[p.anyag])), q = p.mozgo && mozgok[p.mozgo]; if (q) s.position.sub(q.g.position);
+    if (p.anyag === 'hat' && p.k.startsWith('S-')) s.material = [0, 1, 2, 3, 4, 5].map(i => i === 4 ? G.polc : G.korpusz);      // a hátlap ülőke felől látszó éle a famintás oldalhoz illik
     s.userData = { p, alap: s.position.clone() }; (q ? q.g : kocsik[p.k]).add(s); lapok.push(s);
   }
   // falpanel: helyenként egy csoport, a lamellák és a háttér egybevonva
@@ -297,7 +308,7 @@ function allapot() {
   for (const l of lapok) { const p = l.userData.p, fr = p.osztas, h = p.nev === 'Fogantyú'; l.visible = elem ? elem.al.includes(p) : (all.front || !fr && !h) && (all.fogo || !h); }
   for (const id in mozgok) if (mozgok[id].m.fajta === 'lift') mozgok[id].g.visible = !elem;
   for (const l of elek) { const v = all.val && !all.egyedul && kocsik[l.parent.userData.p.k].userData.k.modul === all.val; l.material = v ? valA : elA; l.visible = v || all.el; }
-  szoba.visible = !csak; padlo.visible = !csak; panelG.visible = all.panel && !csak; ledG.visible = all.led && !csak;
+  szoba.visible = !csak; padlo.visible = !csak; panelG.visible = all.panel && !csak; ledG.visible = all.led && !csak; dekorG.visible = all.dekor && !csak;
   meretek(...(all.meret ? meretLista() : [[]]));
   $$('#nezetek button').forEach(b => b.setAttribute('aria-pressed', b.dataset.nezet === all.nezet && !all.egyedul)); $$('#alnezet button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sor === all.sor));
   $$('[data-k]').forEach(b => { b.checked = all[b.dataset.k]; }); $$('[data-be]').forEach(b => { b.checked = be[b.dataset.be]; }); $$('#nyitott button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === be.nyitott));
@@ -395,7 +406,7 @@ $('#nezetek').onclick = e => { if (e.target.dataset.nezet) { nezet(e.target.data
 
 /* ---------- beállítások megtartása ---------- */
 // a gombbal elmentett színek, marásminta, világítás és láthatóság a következő megnyitáskor is ez marad; a nézet, a kijelölés és a nyitott ajtók nem
-const MENTKULCS = 'eloszoba-beallitas', MENTK = ['front', 'fal', 'mennyezet', 'el', 'fogo', 'panel', 'led', 'feny'];
+const MENTKULCS = 'eloszoba-beallitas', MENTK = ['front', 'fal', 'mennyezet', 'el', 'fogo', 'panel', 'led', 'dekor', 'feny'];
 const beall = () => JSON.stringify({ minta, szinek, be, all: Object.fromEntries(MENTK.map(k => [k, all[k]])) }), GYARI = beall();
 let mentve = GYARI, mentHiba = '';
 function beallit(s) {                                               // csak az ismert és érvényes értékeket veszi át
@@ -415,10 +426,11 @@ try { const s = localStorage.getItem(MENTKULCS); if (s) { beallit(s); mentve = b
 const sugar = new THREE.Raycaster(); let le = null;
 function talalat(x, y) {
   const r = vaszon.getBoundingClientRect(); sugar.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2), kam); kulso();
-  return sugar.intersectObjects([butor, szoba, padlo, panelG], true).find(h => { for (let o = h.object; o; o = o.parent) if (!o.visible) return false; return !h.object.isLine; })?.object;
+  return sugar.intersectObjects([butor, szoba, padlo, panelG, dekorG], true).find(h => { for (let o = h.object; o; o = o.parent) if (!o.visible) return false; return !h.object.isLine; })?.object;
 }
 function koppint(x, y) {
   const o = talalat(x, y), u = o?.userData || {}, ki = $('#alkatresz'); ki.hidden = true;
+  for (let q = o; q; q = q.parent) if (q.userData.felirat) { ki.textContent = q.userData.felirat; ki.hidden = false; return; }
   if (u.bejarat) { bejarat.cel = 1 - bejarat.cel; frissit(); return; }
   if (u.lift) { cel(u.lift, nyitott(u.lift) ? 0 : 1); mindGomb(); adatlap(); return; }
   if (!u.p) { if (all.val && !all.egyedul) { all.val = ''; allapot(); adatlap(); } return; }
@@ -433,7 +445,7 @@ const BILL = { KeyW: 'w', ArrowUp: 'w', KeyS: 's', ArrowDown: 's', KeyA: 'a', Ke
 addEventListener('keydown', e => { const k = BILL[e.code]; if (all.nezet !== 'seta' || !k || e.target.closest?.('aside,header') || e.ctrlKey || e.metaKey) return; jar.gomb.add(k); e.preventDefault(); frissit(); });
 addEventListener('keyup', e => jar.gomb.delete(BILL[e.code])); addEventListener('blur', () => jar.gomb.clear());
 $$('#iranyok button').forEach(b => { const k = b.dataset.ir; b.onpointerdown = e => { b.setPointerCapture(e.pointerId); jar.gomb.add(k); }; b.onpointerup = b.onpointercancel = () => jar.gomb.delete(k); b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') jar.gomb.add(k); }; b.onkeyup = b.onblur = () => jar.gomb.delete(k); });
-const r = .17, JARHATO = [[r, 1140 * mm - r, r, KZ * mm - r], [r, 1.43 - r, 2.23 + r, 5.06 - r], [r, 4.31 - r, 3.43 + r, 5.06 - r], [3.83 + r, 4.31 - r, 3.02 + r, 5.06 - r]], szabad = (x, z) => JARHATO.some(([a, b, c, d]) => x >= a && x <= b && z >= c && z <= d);
+const r = .17, JARHATO = [[r, 1140 * mm - r, r, KZ * mm - r], [r, 1.43 - r, 2.23 + r, 5.06 - r], [r, 4.31 - r, 3.43 + r, 5.06 - r], [3.83 + r, 4.31 - r, 3.24 + r, 5.06 - r]], szabad = (x, z) => JARHATO.some(([a, b, c, d]) => x >= a && x <= b && z >= c && z <= d);
 function seta(dt) {
   const g = jar.gomb, e = (g.has('w') ? 1 : 0) - (g.has('s') ? 1 : 0), o = (g.has('d') ? 1 : 0) - (g.has('a') ? 1 : 0), f = (g.has('q') ? 1 : 0) - (g.has('e') ? 1 : 0); jar.yaw += f * dt * 1.5;
   const s = Math.sin(jar.yaw), c = Math.cos(jar.yaw), P = kp.position, x = P.x + (-s * e + c * o) * dt * 1.4, z = P.z + (-c * e - s * o) * dt * 1.4; if (szabad(x, z)) { P.x = x; P.z = z; } else if (szabad(x, P.z)) P.x = x; else if (szabad(P.x, z)) P.z = z;

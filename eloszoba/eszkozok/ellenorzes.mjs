@@ -24,6 +24,8 @@ const atfed = (p, q) => [0, 1, 2].every(i => Math.min(p.b[i], q.b[i]) - Math.max
 for (const be of [{}, { aljlap: false }, { nyitott: 'uloke' }, { nyitott: 'eloter' }]) { const B = M.epit(be).al, x = M.panel(be).flatMap(p => B.filter(q => atfed(p, q)).map(q => `${p.hely} / ${q.id} ${q.nev}`)); all('a falpanel nem ér bútorba ' + JSON.stringify(be), !x.length, x.slice(0, 4).join(', ')); }
 al.forEach((p, i) => al.slice(i + 1).forEach(q => { if (atfed(p, q)) { n++; if (n < 9) console.log('  átfedés:', p.id, p.nev, '/', q.id, q.nev); } })); all('nincs egymásba érő alkatrész', !n, n);
 for (const be of [{ nyitott: 'uloke' }, { nyitott: 'eloter' }, { labazat: true }, { labazat: true, felsolec: false }, { aljlap: false }]) { const B = M.epit(be).al; let n = 0; B.forEach((p, i) => B.slice(i + 1).forEach(q => { if (atfed(p, q)) { n++; if (n < 5) console.log('  ', p.id, p.nev, '/', q.id, q.nev); } })); all('változat: ' + JSON.stringify(be), !n, n); }
+// a tárgyak szabad helyen állnak (a körbefoglaló körükkel számolva)
+for (const d of Object.values(M.DEKOR)) { const [x, y, z] = d.hely, R = d.meret[2] ? Math.hypot(d.meret[0], d.meret[2]) / 2 : d.meret[0] / 2, q = { a: [x - R, y, z - R], b: [x + R, y + d.meret[1], z + R] }, u = [...al.filter(p => !p.mozgo), ...M.panel()].filter(p => atfed(p, q)); all(`${d.nev} szabad helyen áll`, !u.length && x + R < H.eloter.x1, u.map(p => p.nev || p.tipus).join(', ')); }
 // mozgástér: 90 fokra nyitott ajtók, kihúzott fiókok és tálcák
 const moz = m => al.filter(p => p.mozgo === m.id && p.nev !== 'Fogantyú').map(p => {
   if (m.fajta === 'fiok') return { ...p, a: p.a.map((v, i) => v + m.ir[i] * m.ut), b: p.b.map((v, i) => v + m.ir[i] * m.ut) };
