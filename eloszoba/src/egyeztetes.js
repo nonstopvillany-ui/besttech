@@ -5,8 +5,8 @@ export const DONTES = [
   ['Felső szekrénysor a fogasok fölött', 'A sarokszekrényből fordul be, 2000 × 410 × 400 mm, öt ajtóval. A 410 mm a 18 mm-es fronttal együtt értendő, a korpusz 392 mm mély. Teteje 2740 mm-en van, egy vonalban a szekrénnyel. A korpusz alja 2340 mm, alatta külön 18 mm-es famintás burkolólap van, ez kikapcsolható. A magasságát, a nyitás irányát és a fogantyút el kell dönteni.'],
   ['Nett Front frontok', 'A bordázott front 25 mm-enként ismétlődik, ezért 396 helyett 397 mm széles kell belőle, 3 mm-es hézaggal. A keretes frontok 20 vagy 22 mm vastagok a tervben szereplő 18 helyett. A színeket valódi mintán kell kiválasztani.'],
   ['Hátlap', 'A V13 metszetei 18 mm-es hátlapot mutatnak, így épült a modell. A 3 mm-es hátlap több belső mélységet adna.'],
-  ['A korpuszok színe', 'A leírás csak a frontokat adja meg. A belső lapok fehérek, a kívülről látszó oldalak frontszínűek. Átszínezhető.'],
-  ['A nyitott sarokpolc burkolata', 'A korpusz oldalát a polcban külön 18 mm-es lap fedi, elöl éltakaró léccel, így a színe független a korpusztól. A nyílás ettől 18 mm-rel keskenyebb.'],
+  ['A korpuszok színe', 'A leírás csak a frontokat adja meg. A belső lapok fehérek, a sarokszekrény előtér felőli oldala famintás, a többi kívülről látszó oldal frontszínű. Átszínezhető.'],
+  ['A nyitott sarokpolc oldala', 'A polc bal oldala egyetlen 18 mm-es famintás lap, a zárt alsó rész tetején áll, és a felső korpuszt is tartja. A polc alja is látszó 18 mm-es lap, az ajtó alatta kezdődik. Az összekötését és a felső korpusz falhoz rögzítését az asztalosnak kell megadnia.'],
   ['Fogantyú', 'A tervben csak jelképes. Vékony fekete fogantyú került fel, kikapcsolható.'],
 ];
 export const MERES = [

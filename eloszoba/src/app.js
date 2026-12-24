@@ -154,7 +154,7 @@ function epites() {
   // melegfehér fény: süllyesztett spot a sarokpolc fedőlapjának közepén, LED-csík az ülőke alatt
   const S = MODULOK.at(-1), y = S.polc.teteje - A.lap, U = ULOKE, led = (a, b) => ledG.add(doboz(a, b, G.led, { arny: false }));
   led([U.x0 + 60, A.lab - 5, U.z0 + 330], [U.x0 + U.w - 60, A.lab, U.z0 + 338]);
-  const sx = SOR.hat - S.d / 2, sz = S.z0 + S.w / 2 + A.lap, korong = (r, m, h, a) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r * mm, r * mm, h * mm, 32), a); c.position.set(sx * mm, (y - m) * mm, sz * mm); ledG.add(c); };
+  const sx = SOR.hat - S.d / 2, sz = S.z0 + (S.w + A.lap) / 2, korong = (r, m, h, a) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r * mm, r * mm, h * mm, 32), a); c.position.set(sx * mm, (y - m) * mm, sz * mm); ledG.add(c); };
   korong(34, 1, 2, G.fem); korong(25, 2, 2.5, G.led);
   const spot = new THREE.SpotLight('#ffd9a8', 1.1, 1.2, .72, .6, 1.4); spot.position.set(sx * mm, (y - 6) * mm, sz * mm); spot.target.position.set(sx * mm, 1, sz * mm); ledG.add(spot, spot.target);
   const dereng = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .75), derengA); dereng.rotation.x = -Math.PI / 2; dereng.position.set(2.83, .002, 3.38); dereng.raycast = () => {}; ledG.add(dereng);
@@ -315,7 +315,7 @@ $('#nyitott').onclick = e => { if (e.target.dataset.v) { be.nyitott = e.target.d
 $('#k-feny').oninput = e => { all.feny = +e.target.value; allapot(); };
 $('#k-robb').oninput = e => { const s = +e.target.value; if (s && !['kivul', 'elol', 'oldal'].includes(all.nezet) || all.egyedul) nezet('kivul', { cel: [V(-3.9, 3.7, 7.6), V(1.75, 1.45, 2.7), 50] }); all.robb = s; robbant(); allapot(); };
 
-const SORSZIN = [['front', 'Frontok', G.front], ['korpusz', 'Korpuszok', G.korpusz], ['polc', 'Nyitott sarokpolc', G.polc], ['alj', 'Felső szekrény alja', G.alj], ['fa', 'Lamella, ülőke teteje, fiókok', G.fa]], szinek = { front: 'antracit', korpusz: 'fehér', polc: 'natúr tölgy', alj: 'natúr tölgy', fa: 'natúr tölgy' };
+const SORSZIN = [['front', 'Frontok', G.front], ['korpusz', 'Korpuszok', G.korpusz], ['polc', 'Nyitott sarokpolc és oldala', G.polc], ['alj', 'Felső szekrény alja', G.alj], ['fa', 'Lamella, ülőke teteje, fiókok', G.fa]], szinek = { front: 'antracit', korpusz: 'fehér', polc: 'natúr tölgy', alj: 'natúr tölgy', fa: 'natúr tölgy' };
 const gombSor = (k, n, L) => Object.entries(L).map(([s, c]) => `<button data-c="${k}" data-s="${s}" style="background:${c}" aria-label="${n}: ${s}" title="${s}" aria-pressed="${szinek[k] === s}"></button>`).join('');
 const frontNev = () => { const q = nfSzin(szinek.front); return `${SZIN.front[szinek.front] || q ? szinek.front : 'egyedi szín'}${q ? ` (Nett Front, ${q.fajta.toLowerCase()})` : ''}`; };
 function nettfront() {
