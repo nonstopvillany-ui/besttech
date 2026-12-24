@@ -71,13 +71,34 @@ const hossz = e => { if (e.t !== 'keret') return K[e.t].n + ventiSz(e); const o 
 // viszonyítási élek egy falon: sarkok és nyílások szélei
 const elek = f => [{ u: 0, n: 'bal saroktól' }, ...nyilasok(T, f).flatMap(q => { const n = { ajto: 'ajtótól', ablak: 'ablaktól', nyilas: 'nyílástól' }[q.o.t]; return [{ u: q.u0, n, q }, { u: q.u1, n, q }]; }), { u: f.L, n: 'jobb saroktól' }];
 const falElemei = (f, nem) => T.elemek.filter(e => e.id !== nem).map(e => ({ e, u: falon(T, f, e) })).filter(q => q.u != null);
+// egy szerelvény helye a falon: u0..u1, a0..a1 (a: magasság, mm)
+const doboza = (e, u) => { const D = e.t === 'keret' ? 41 : modulok(e)[0].d / 2, F = fel(e), al = e.t === 'keret' && e.ir === 'f' ? (e.mod.length - 1) * OSZTAS : 0; return { u0: u - F - D, u1: u + F + D, a0: e.m * 10 - al - D, a1: e.m * 10 + D }; };
+const koz = (p, q) => [Math.max(p.u0, q.u0) - Math.min(p.u1, q.u1), Math.max(p.a0, q.a0) - Math.min(p.a1, q.a1)];   // vízszintes és függőleges hézag, átfedésnél negatív
+const fedi = (f, e, u, h = 0) => falElemei(f, e.id).filter(q => koz(doboza(e, u), doboza(q.e, q.u)).every(v => v < h));
+// összesorolás: amelyik kerettel összeér vagy átfedi, azzal közös keretbe kerülhet
+const parja = (f, e, u) => e.t !== 'keret' ? null : falElemei(f, e.id).filter(q => {
+  if (q.e.t !== 'keret' || q.e.mod.length + e.mod.length > 5) return false; const [x, y] = koz(doboza(e, u), doboza(q.e, q.u)); if (x > 40 || y > 40 || (x > 0 && y > 0)) return false;
+  return x < -60 && y < -60 || [q.e, e].every(k => k.mod.length === 1 || k.ir === (x > y ? 'v' : 'f'));   // többes keretet csak a saját irányában folytat
+}).sort((a, b) => Math.abs(a.u - u) + Math.abs(a.e.m - e.m) * 10 - Math.abs(b.u - u) - Math.abs(b.e.m - e.m) * 10)[0] || null;
+// a legközelebbi keret nagyjából azonos magasságban, fél méteren belül: ezt gombbal is össze lehet sorolni
+const kozeli = (f, e, u) => falElemei(f, e.id).filter(q => q.e.t === 'keret' && q.e.mod.length + e.mod.length < 6 && Math.abs(q.e.m - e.m) <= 20 && Math.abs(q.u - u) <= 500 + fel(e) + fel(q.e)).sort((a, b) => Math.abs(a.u - u) - Math.abs(b.u - u))[0] || null;
+const osszevon = (f, e, q) => {                           // e a q keretébe kerül, a kapcsolásaival, csöveivel együtt
+  const c = q.e, u = falon(T, f, e), [x, y] = koz(doboza(e, u), doboza(c, q.u)), egy = c.mod.length === 1 && e.mod.length === 1, elol = (egy ? x > y : c.ir === 'v') ? u < q.u : e.m > c.m, n0 = c.mod.length;
+  if (egy) { if (Math.max(x, y) > -60) c.ir = x > y ? 'v' : 'f'; } else if (n0 === 1) c.ir = e.ir;
+  const L = a => a.mod.map((id, i) => ({ id, kor: a.kor?.[i] || [], egyk: a.egyk?.[i] || [] })), M = elol ? [...L(e), ...L(c)] : [...L(c), ...L(e)];
+  c.mod = M.map(o => o.id); if (e.kor || c.kor) c.kor = M.map(o => o.kor); if (e.egyk || c.egyk) c.egyk = M.map(o => o.egyk); c.jegyzet = [c.jegyzet, e.jegyzet].filter(Boolean).join('; ');
+  const F = fel(c); falra(c, f, Math.min(f.L - F, Math.max(F, q.u + (c.ir === 'v' ? (elol ? -1 : 1) * e.mod.length * OSZTAS / 2 : 0))));
+  T.elemek = T.elemek.filter(k => k !== e); for (const o of T.csovek) for (const k of ['a', 'b']) if (o[k] === e.id) o[k] = c.id; T.csovek = T.csovek.filter(o => o.a !== o.b);
+  ki = c.id; sugo(`${c.mod.length}-es közös keret lett belőle. Az irányát az oldalsávon állíthatod.`); return c;
+};
 // igazítás: 1. meglévő szerelvény függőlegese, 2. a beállított távolság nyílástól vagy saroktól, 3. egész centi
 const illeszt = (f, u, m, e) => {
   const F = fel(e), ig = T.B.igaz * 10, utban = v => nyilasok(T, f).some(q => m * 10 > q.y0 - 40 && m * 10 < q.y1 + 40 && v + F > q.u0 - 30 && v - F < q.u1 + 30);
-  const o = falElemei(f, e.id).filter(q => Math.abs(q.u - u) <= ig && !utban(q.u)).sort((a, b) => Math.abs(a.u - u) - Math.abs(b.u - u))[0]; if (o) return o.u;
-  const j = elek(f).flatMap(r => [r.u - T.B.szel * 10 - F, r.u + T.B.szel * 10 + F]).filter(v => v - F > 0 && v + F < f.L && !utban(v)).sort((a, b) => Math.abs(a - u) - Math.abs(b - u));
+  const nyers = Math.min(f.L - F, Math.max(F, Math.round(u / 10) * 10)); if (e.t === 'keret' && !utban(nyers) && falElemei(f, e.id).some(q => q.e.t === 'keret' && Math.abs(q.e.m - m) <= 20 && Math.abs(q.u - nyers) <= 260 + F + fel(q.e) && (parja(f, e, nyers) || !fedi(f, e, nyers).length))) return nyers;   // másik keret mellé húzva nem ugrik el
+  const o = falElemei(f, e.id).filter(q => Math.abs(q.u - u) <= ig && !utban(q.u) && !fedi(f, e, q.u).length).sort((a, b) => Math.abs(a.u - u) - Math.abs(b.u - u))[0]; if (o) return o.u;
+  const j = elek(f).flatMap(r => [r.u - T.B.szel * 10 - F, r.u + T.B.szel * 10 + F]).filter(v => v - F > 0 && v + F < f.L && !utban(v) && !fedi(f, e, v).length).sort((a, b) => Math.abs(a - u) - Math.abs(b - u));
   if (j.length && (Math.abs(j[0] - u) <= 200 || utban(u))) return j[0];
-  return Math.min(f.L - F, Math.max(F, Math.round(u / 10) * 10));
+  return nyers;
 };
 const falra = (e, f, u) => { const [x, y] = pont(f, u); Object.assign(e, { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, f: f.f }); };
 const kozepre = e => { const s = T.szobak.find(q => bent(q.p, e.x, e.y)); if (!s) return; for (let k = 0; k < 2; k++) { const r = sugarak(s, e.x, e.y), x = e.x + (r[1] - r[0]) / 2, y = e.y + (r[3] - r[2]) / 2; if (Math.abs(e.x - x) < 200) e.x = x; if (Math.abs(e.y - y) < 200) e.y = y; } };
@@ -147,18 +168,31 @@ const lapRajz = (o, H) => {                                // egy szerelvény sz
   return g;
 };
 const csoUtak = f => { const H = T.B.belmag * 10, Q = new Map(falElemei(f).map(q => [q.e.id, q])), doboz = id => { const q = Q.get(id); if (!q) return null; const M = modulok(q.e, q.u).map(o => ({ u: o.u, y: H - o.m, d: (o.d || 82) / 2 })); return { mod: M, x0: Math.min(...M.map(o => o.u - o.d)), x1: Math.max(...M.map(o => o.u + o.d)), y0: Math.min(...M.map(o => o.y - o.d)), y1: Math.max(...M.map(o => o.y + o.d)) }; }; return utak(T.csovek, doboz, f.L, H); };
-const csoRajz = (f, kcs) => { const volt = []; return csoUtak(f).map(({ c, S }) => { let [x, y] = S.at(-1).c; while (volt.some(q => Math.abs(q[0] - x) < 200 && Math.abs(q[1] - y) < 60)) y += 62; volt.push([x, y]); return sv('g', { class: 'cso' + (kcs === c.id ? ' ki' : ''), 'data-id': c.id }, ...S.flatMap(q => [sv('path', { class: 'csofog', d: q.d }), sv('path', { class: 'csov', d: q.d, 'stroke-width': c.d })]), tx({ class: 'csot', x: x + 30 + c.d / 2, y: y - 14 - c.d / 2 }, `${c.n > 1 ? `${c.n}×` : ''}Ø${c.d}`)); }); };
+// az azonos úton futó, egyforma csövek közös feliratot kapnak (2×Ø16); a felirat a cső mentén a legközelebbi szabad helyre kerül
+const csoRajz = (f, kcs, foglalt) => {
+  const U = csoUtak(f), G = {}; for (const q of U) { const { a, b, d, ir } = q.c; (G[`${[a, b].sort()}/${d}/${ir || 0}`] ||= []).push(q); }
+  return U.map(q => { const { c, S } = q, g = sv('g', { class: 'cso' + (kcs === c.id ? ' ki' : ''), 'data-id': c.id }, ...S.flatMap(o => [sv('path', { class: 'csofog', d: o.d }), sv('path', { class: 'csov', d: o.d, 'stroke-width': c.d })])), K = Object.values(G).find(k => k.includes(q));
+    const vege = k => k.S.at(-1).c, kulso = K.reduce((a, b) => vege(b)[0] - vege(a)[0] > .5 || (Math.abs(vege(b)[0] - vege(a)[0]) <= .5 && vege(b)[1] < vege(a)[1]) ? b : a); if (kulso !== q) return g;
+    const n = K.reduce((a, k) => a + k.c.n, 0), sz = `${n > 1 ? `${n}×` : ''}Ø${c.d}`, w = sz.length * 40 + 10, [x, y] = vege(q), bal = Math.min(...K.map(k => vege(k)[0])), O = [];
+    for (let k = 0; k < 9; k++) for (const e of k ? [-1, 1] : [1]) { const Y = y - 14 - c.d / 2 + e * k * 70; O.push([x + 30 + c.d / 2, Y], [bal - 30 - c.d / 2 - w, Y]); }
+    const doboz = ([a, b]) => [a - 8, b - 56, a + w, b + 12], h = O.find(o => { const b = doboz(o); return b[1] > 0 && !foglalt.some(k => b[0] < k[2] && b[2] > k[0] && b[1] < k[3] && b[3] > k[1]); }) || O[0]; foglalt.push(doboz(h)); g.append(tx({ class: 'csot', x: h[0], y: h[1] }, sz)); return g; });
+};
 const falRajz = (f, kiv, kcs) => {
   const H = T.B.belmag * 10, g = sv('g', {}), N = nyilasok(T, f), S = sorrend(f);
   g.append(sv('rect', { class: 'fallap', x: 0, y: 0, width: f.L, height: H }), sv('path', { class: 'padlo', d: `M-60 ${H}H${f.L + 60}` }));
   for (const q of N) { const y = H - Math.min(q.y1, H), w = q.u1 - q.u0, m = Math.min(q.y1, H) - q.y0; const n = sv('g', { class: 'fnyil ' + q.o.t + (kiv === q.o.id ? ' ki' : ''), 'data-id': q.o.id }, sv('rect', { x: q.u0, y, width: w, height: m }), sv('path', { d: q.o.t === 'ablak' ? `M${q.u0 + w / 2} ${y}v${m}` : q.o.t === 'ajto' ? `M${q.u0} ${y}l${w} ${m / 2}l${-w} ${m / 2}` : '' }), tx({ class: 'fcim', x: q.u0 + w / 2, y: y + Math.min(m / 2, 700) }, `${NYILAS[q.o.t][0]} ${cm(q.o.w)}×${cm(q.o.m)}`)); if (q.y0 > 0) n.append(tx({ class: 'fcim', x: q.u0 + w / 2, y: y + Math.min(m / 2, 700) + 110 }, `parapet ${cm(q.y0)}`)); g.append(n); }
-  g.append(...csoRajz(f, kcs));
+  // a számozás és a magasság oda kerül, ahol sem szerelvényt, sem másik feliratot nem takar
+  const foglalt = S.map(({ e, u }) => { const d = doboza(e, u); return [d.u0 - 8, H - d.a1 - 8, d.u1 + 8, H - d.a0 + 8]; }), szabad = b => !foglalt.some(k => b[0] < k[2] && b[2] > k[0] && b[1] < k[3] && b[3] > k[1]);
+  const cimHely = ({ e, u }) => { const d = doboza(e, u), y = H - e.m * 10, w = 68 + `${e.m}`.length * 58, D = d.u1 - u, jo = u + D + 379 < f.L + 250, hely = (x, y, j) => ({ x, y, j, b: j ? [x - 56, y - 56, x + w, y + 56] : [x - w, y - 56, x + 56, y + 56] });
+    const O = [hely(d.u1 + 75, y, 1), hely(d.u0 - 75, y, 0)]; if (!jo) O.reverse(); const kx = u - (w - 56) / 2;
+    for (let k = 0; k < 5; k++) O.push(hely(kx, H - d.a1 - 75 - k * 118, 1), hely(kx, H - d.a0 + 75 + k * 118, 1)); const h = O.find(o => o.b[1] > 0 && o.b[3] < H && szabad(o.b)) || O[0]; foglalt.push(h.b); return h; };
+  const cimek = S.map(cimHely); g.append(...csoRajz(f, kcs, foglalt));
   const osz = []; for (const { e, u } of S) { const o = osz.find(x => Math.abs(x.u - u) < 12); if (o) o.m = Math.max(o.m, e.m); else osz.push({ u, m: e.m }); }
   for (const o of osz) g.append(sv('path', { class: 'ejto', d: `M${o.u} ${H - o.m * 10}V${H + 150}` }));
   S.forEach(({ e, u }, i) => {
     const M = modulok(e, u), c = sv('g', { class: 'fe' + (kiv === e.id ? ' ki' : ''), 'data-id': e.id }), F = fel(e), D = M[0].d ? M[0].d / 2 : 41, al = e.t === 'keret' && e.ir === 'f' ? (M.length - 1) * OSZTAS : 0;
     c.append(sv('rect', { class: 'fog', x: u - F - D - 45, y: H - M[0].m - D - 25, width: 2 * (F + D + 45), height: 2 * D + al + 50 })); if (e.t === 'keret') c.append(sv('rect', { class: 'keret', x: u - F - 41, y: H - M[0].m - 41, width: 2 * F + 82, height: al + 82, rx: 9 })); c.append(...M.map(o => lapRajz(o, H)));
-    const kozel = (el) => S.some(q => q.e !== e && Math.abs(q.e.m - e.m) < 14 && (q.u - u) * el > 12 && (q.u - u) * el < 560), jobb = (!kozel(1) || kozel(-1)) && u + F + 420 < f.L + 250, x = u + (jobb ? 1 : -1) * (F + D + 75), y = H - M[0].m;
+    const { x, y, j: jobb } = cimek[i];
     c.append(sv('circle', { class: 'sorsz', cx: x, cy: y, r: 52 }), tx({ class: 'sorszt', x, y: y + 24 }, i + 1), tx({ class: 'mag', x: x + (jobb ? 68 : -68), y: y + 30, 'text-anchor': jobb ? 'start' : 'end' }, `${e.m}`)); g.append(c);
   });
   const P = [...new Set([0, f.L, ...N.flatMap(q => [q.u0, q.u1]), ...S.flatMap(({ e, u }) => fel(e) ? [u - fel(e), u + fel(e)] : [u])].map(v => Math.round(v)))].sort((a, b) => a - b).filter((v, i, a) => !i || v - a[i - 1] > 14);
@@ -259,6 +293,7 @@ R.addEventListener('pointermove', e => {
     else if (el.w) { const q = kozelFal(T, o.x + p.x - hz.p.x, o.y + p.y - hz.p.y, 700); if (q) { const [x, y] = pont(q.f, Math.round(q.u / 10) * 10); Object.assign(el, { x, y, v: Math.abs(q.f.dx) < .5 ? 1 : 0 }); } }
     else if (K[el.t]?.plafon) { el.x = o.x + p.x - hz.p.x; el.y = o.y + p.y - hz.p.y; kozepre(el); }
     else { const q = kozelFal(T, p.x, p.y, 700); if (q) falra(el, q.f, illeszt(q.f, q.u, el.m, el)); }
+    if (el.t === 'keret' && mod !== 'tabla') { const w = falE(T, el), q = w && parja(w.f, el, w.u); sugo(q ? `Ha itt elengeded, egy közös, ${q.e.mod.length + el.mod.length}-es keretbe kerülnek.` : ''); }
     rajzol();
   } else if (eszkoz === 'szoba' && !pontok.length || eszkoz === 'vagas') G('seged').replaceChildren(sv('rect', { class: 'vazlat', x: Math.min(p.x, hz.p.x), y: Math.min(p.y, hz.p.y), width: Math.abs(p.x - hz.p.x), height: Math.abs(p.y - hz.p.y) }));
   else { const r = R.getBoundingClientRect(); nez.x = hz.nez.x - (e.clientX - hz.cx) / r.width * nez.w; nez.y = hz.nez.y - (e.clientY - hz.cy) / r.height * nez.h; nezet(); }
@@ -266,7 +301,7 @@ R.addEventListener('pointermove', e => {
 const ujSzoba = p => { p = rendez(p.map(q => q.map(v => Math.round(v / 10) * 10))); if (p.length < 4 || terulet(p) < 1e5) { sugo('Ez túl kicsi. Próbáld újra.'); pontok = []; G('seged').replaceChildren(); return; } const s = { id: uj(), nev: `Helyiség ${T.szobak.length + 1}`, p, jegyzet: '' }; T.szobak.push(s); valaszt(null); ki = s.id; valtozott(); frissit(); $('#panel input')?.select(); };
 const veg = e => {
   if (!ujjak.delete(e.pointerId)) return; if (csip) { if (!ujjak.size) csip = null; return; } if (!hz) return; const f = hz, p = hely(e); if (e.type === 'pointercancel') { meg(); hz = null; rajzol(); return; } hz = null;
-  if (f.moz) { if (f.elem) { valtozott(); panel(); } else if (eszkoz === 'vagas') { pontok = [f.p, p]; panel(); } else if (eszkoz === 'szoba' && !pontok.length) { G('seged').replaceChildren(); ujSzoba([[f.p.x, f.p.y], [p.x, f.p.y], [p.x, p.y], [f.p.x, p.y]]); } return; }
+  if (f.moz) { if (f.elem) { const w = f.elem.t === 'keret' && mod !== 'tabla' && falE(T, f.elem), q = w && parja(w.f, f.elem, w.u); if (q) { osszevon(w.f, f.elem, q); rajzol(); } else sugo(''); valtozott(); panel(); } else if (eszkoz === 'vagas') { pontok = [f.p, p]; panel(); } else if (eszkoz === 'szoba' && !pontok.length) { G('seged').replaceChildren(); ujSzoba([[f.p.x, f.p.y], [p.x, f.p.y], [p.x, p.y], [f.p.x, p.y]]); } return; }
   if (cs && mod === 'fal') return csoKoppint(f.id);
   if (kot?.l) { const l = lampak().find(x => x.id === f.id), Q = l ? [] : T.elemek.filter(x => x.id === f.id).flatMap(kotesek); if (l) lampaValt(l); else if (Q.length) { const J = Q.filter(q => illik(q.id, egyutt()[0])); kapcsValt(J.find(q => egyutt().some(x => q.L.includes(x))) || J.find(q => !q.L.length) || J[0]); } return; }
   if (kot) {
@@ -359,8 +394,9 @@ const panel = () => {
     return ki2(cim(red ? `Melyik redőnyt mozgatja a ${kisb(K[id].n)}?` : `Mit kapcsol a ${K[id].r}${billDb(id) > 1 ? ` ${kot.k + 1}. billentyűje` : ''}?`), L.length ? bek(`Koppints a ${red ? 'redőnyökre' : 'lámpákra'} az alaprajzon, vagy pipáld ki itt.`) : null, red ? redonyMegj({ id, L: be }) : null, h('div', { className: 'ujl' }, ...(red ? [['redony', 'Új redőny kiállás']] : [['lampa', 'Új mennyezeti lámpa'], ['falil', 'Új fali lámpa'], ['spot', 'Új spotlámpa'], ['eresz', 'Új ereszlámpa'], ['venti', 'Új fali ventilátor']]).map(([t, n]) => { const b = gomb(n, () => { kot.uj = kot.uj === t ? null : t; sugo(kot.uj ? (red ? 'Koppints az ablakra.' : !K[t].plafon ? `${K[t].n}: koppints a fal mellé.` : `${K[t].n}: koppints a helyére.`) : ''); panel(); }); b.setAttribute('aria-pressed', kot.uj === t); return b; })), ...(fr ? [h('fieldset', { className: 'friss' }, h('legend', { textContent: `${lampNev(fr)}, ${kisb(K[fr.t].n)} helye` }), ...helyMezok(fr).M)] : []), ...L.map(l => h('label', { className: 'kap' }, h('input', { type: 'checkbox', checked: be.includes(l), onchange: () => kotValt(l) }), `${lampNev(l)}, ${kisb(K[l.t].n)}`)), h('button', { type: 'button', className: 'fo', textContent: 'Kész', onclick: () => { kot = null; sugo(''); frissit(); } }));
   }
   if (e) {
-    const q = falE(T, e), keret = e.t === 'keret', { sz, r, M } = helyMezok(e);
+    const q = falE(T, e), keret = e.t === 'keret', { sz, r, M } = helyMezok(e), tars = keret && q && kozeli(q.f, e, q.u);
     return ki2(cim((lampaE(e) ? lampJel(e) + ' ' : '') + hossz(e)), lampaE(e) ? [...lampInfo(e).flat(), ventiE(e) ? ventiMezok(e) : null, redonyE(e) ? null : tipMezok(e)] : null, bek(q ? `${q.f.s.nev}, ${iranyN(q.f)}` : sz ? `${sz.nev}, mennyezet` : K[e.t].plafon ? 'Kültér, az eresz alatt' : 'Nincs falon vagy helyiségben.'), ...M,
+      tars ? gomb(`Egy keretbe ezzel: ${hossz(tars.e)}`, () => { osszevon(q.f, tars.e, { e, u: q.u }); kesz(); }) : null,
       keret ? h('fieldset', {}, h('legend', { textContent: `Keret: ${e.mod.length}-es` }), h('div', { className: 'szeg' }, ...[['f', 'Függőleges'], ['v', 'Vízszintes']].map(([v, n]) => { const b = gomb(n, () => { const u = q?.u; e.ir = v; if (q) falra(e, q.f, Math.min(q.f.L - fel(e), Math.max(fel(e), u))); kesz(); }); b.setAttribute('aria-pressed', e.ir === v); return b; })),
         ...e.mod.flatMap((id, i) => { const l = valaszto('', keretbe(), id, v => { e.mod[i] = v; if (e.egyk) e.egyk[i] = []; kesz(); }); l.querySelector('select').setAttribute('aria-label', `${i + 1}. szerelvény`); const kb = Array.from({ length: billDb(id) }, (_, k) => { const L = korE(e, i, k), n = billDb(id) > 1 ? `${k + 1}. billentyű: ` : ''; const b = gomb(L.length ? `${n || 'Kapcsolja: '}${L.map(lampNev).join(', ')}` : `${n}Mit kapcsol?`, () => kotKezd(e, i, k)); b.classList.add('kotg'); return b; }), kh = kotesek(e).filter(q => q.i === i && q.L.length).flatMap(q => [hibaSor(q.L[0]), redonyMegj(q)]).filter(Boolean); return [h('div', { className: 'modsor' }, l, h('button', { type: 'button', textContent: '×', ariaLabel: `${i + 1}. szerelvény kivétele`, onclick: () => { e.mod.splice(i, 1); e.kor?.splice(i, 1); e.egyk?.splice(i, 1); e.mod.length ? kesz() : torol(); } })), ...kb, ...kh]; }),
         e.mod.length < 5 ? valaszto('Szerelvény hozzáadása', [['', 'Válassz…'], ...keretbe()], '', v => { if (v) { e.mod.push(v); if (q) falra(e, q.f, Math.min(q.f.L - fel(e), Math.max(fel(e), q.u))); kesz(); } }) : null) : null,
