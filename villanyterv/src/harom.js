@@ -30,6 +30,11 @@ export function harom(vaszon, T, kat, { modulok, m0, nev, csovek = [], tart }) {
     const M = modulok(e, q.u); for (const o of M) { const w = (o.d || 82) * mm, a = new THREE.Mesh(new THREE.BoxGeometry(w * 1.25, w * 1.25, .02).translate(o.u * mm, o.m * mm, .01), kek); allit(a, q.f); if (!o.d) allit(new THREE.Mesh(new THREE.BoxGeometry(w * .8, w * .8, .008).translate(o.u * mm, o.m * mm, .023), feh), q.f); }
     const [x, y] = pont(q.f, q.u); felirat(`${nev(e)} · ${Math.round(m0(e))} cm`, (x - cx + q.f.nx * 130) * mm, m0(e) * .01 + .16, (y - cy + q.f.ny * 130) * mm, true);
   }
+  for (const o of T.targy || []) {                         // berendezés a falon
+    const q = falE(T, o); if (!q) continue; const s = Math.max(20, o.s), g = new THREE.BoxGeometry(o.w * mm, o.m * mm, s * mm).translate(q.u * mm, (o.p + o.m / 2) * mm, s / 2 * mm + .002);
+    allit(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: '#d5dee2' })), q.f); allit(new THREE.LineSegments(new THREE.EdgesGeometry(g), el), q.f);
+    const [x, y] = pont(q.f, q.u); felirat(o.nev || 'Tárgy', (x - cx + q.f.nx * (s + 60)) * mm, (o.p + o.m / 2) * mm, (y - cy + q.f.ny * (s + 60)) * mm, true);
+  }
   const zold = new THREE.MeshLambertMaterial({ color: '#1c8458' });
   for (const { P, d } of csovek) { const V = P.map(([x, y, m]) => new THREE.Vector3((x - cx) * mm, m * mm, (y - cy) * mm)).filter((v, i, a) => !i || v.distanceTo(a[i - 1]) > .004); if (V.length > 1) fo.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(V), V.length * 2, d * .65 * mm, 8), zold)); }
   if (tart) return meretez3();
