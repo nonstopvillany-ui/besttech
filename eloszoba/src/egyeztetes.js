@@ -2,10 +2,11 @@
 export const DONTES = [
   ['A mélység a frontot is tartalmazza', 'A 690, 400 és 410 mm-t teljes mélységnek vettem, a 18 mm-es fronttal együtt. A korpusz így 672, 382 és 392 mm mély. Ha a front ezen felül értendő, a szekrény 18 mm-rel beljebb ér a közlekedőbe.'],
   ['Falpanel a szekrény oldalán', 'A lamella a sarokszekrény ülőke felőli oldalán fut, így a befoglaló méret nem nő. Az előtér felőli oldalra külön bekapcsolható, ott 21 mm-rel kiállna az ülőke síkjából.'],
-  ['Felső polcsor a fogasok fölött', 'A sarokszekrényből fordul be, 2000 × 410 × 400 mm, elöl nyitott, öt 400 mm-es osztással. Alja 2340, teteje 2740 mm-en van, egy vonalban a szekrénnyel. A magasságát és azt, hogy maradjon-e nyitott, el kell dönteni.'],
+  ['Felső szekrénysor a fogasok fölött', 'A sarokszekrényből fordul be, 2000 × 410 × 400 mm, öt ajtóval. A 410 mm a 18 mm-es fronttal együtt értendő, a korpusz 392 mm mély. Teteje 2740 mm-en van, egy vonalban a szekrénnyel. A korpusz alja 2340 mm, alatta külön 18 mm-es famintás burkolólap van, ez kikapcsolható. A magasságát, a nyitás irányát és a fogantyút el kell dönteni.'],
   ['Nett Front frontok', 'A bordázott front 25 mm-enként ismétlődik, ezért 396 helyett 397 mm széles kell belőle, 3 mm-es hézaggal. A keretes frontok 20 vagy 22 mm vastagok a tervben szereplő 18 helyett. A színeket valódi mintán kell kiválasztani.'],
   ['Hátlap', 'A V13 metszetei 18 mm-es hátlapot mutatnak, így épült a modell. A 3 mm-es hátlap több belső mélységet adna.'],
-  ['A korpuszok színe', 'A leírás csak a frontokat adja meg. A belső lapok tölgyhatásúak, a kívülről látszó oldalak frontszínűek. Átszínezhető.'],
+  ['A korpuszok színe', 'A leírás csak a frontokat adja meg. A belső lapok fehérek, a kívülről látszó oldalak frontszínűek. Átszínezhető.'],
+  ['A nyitott sarokpolc burkolata', 'A korpusz oldalát a polcban külön 18 mm-es lap fedi, elöl éltakaró léccel, így a színe független a korpusztól. A nyílás ettől 18 mm-rel keskenyebb.'],
   ['Fogantyú', 'A tervben csak jelképes. Vékony fekete fogantyú került fel, kikapcsolható.'],
 ];
 export const MERES = [
@@ -19,11 +20,11 @@ export const MERES = [
 ];
 export const VASALAT = [
   ['Ruhalift', 'Jelképes. A 764 mm-es belső szélességhez és a 672 mm-es mélységhez illő típust kell választani, teherbírással.'],
-  ['Cipőtálcák', 'Korpuszonként 4 darab, 338 × 330 × 55 mm, 13 mm-es oldalankénti sínhellyel. A tálca csak nyitott ajtónál húzható ki. A pánt nyitási szöge legalább 90 fok legyen.'],
+  ['Cipőtálcák', '15 darab, 330 mm mély és 55 mm magas: a két cipős szekrényben 4-4, a sarokszekrény alján 3 (338 mm szélesek), a ruhalift alatti szekrény alsó két sorában 2-2 (347 mm szélesek). Oldalanként 13 mm sínhellyel számoltam. A tálca csak nyitott ajtónál húzható ki. A pánt nyitási szöge legalább 90 fok legyen.'],
   ['Ülőke fiókjai', 'A sín 350 mm-es, a doboz 338 × 350 × 160 mm. A típus és a teherbírás egyeztetendő.'],
   ['Az ülőke terhelése', 'Az öt önálló korpusz 400 mm-enként két oldallappal támasztja alá a 2000 mm-es lapot. A lábak és a kötések terhelhetőségét ellenőrizni kell.'],
   ['A sarokpolc fölötti rész', 'A polc a közlekedő, az előtér és az ülőke felől is nyitott, ezért a felső korpuszt itt csak a 2B felőli oldallap támasztja alá. A felső korpuszt a 2B szekrényhez kell csavarozni, és a tartását méretezni kell. Ha ez kevés, sarokoszlop vagy az egyik oldal zárása segít.'],
-  ['Felső polcsor rögzítése', 'Nem áll lábon, a falhoz és a sarokszekrényhez kell rögzíteni. A tartást a fal anyagához és a terheléshez kell méretezni.'],
+  ['Felső szekrénysor rögzítése', 'Nem áll lábon, a falhoz és a sarokszekrényhez kell rögzíteni. A tartást a fal anyagához és a terheléshez kell méretezni.'],
   ['Spot a sarokpolcban', 'A fedőlap 18 mm vastag, fölötte a felső korpusz 18 mm-es fenéklapja van. A süllyesztett lámpa beépítési mélységét ehhez kell választani.'],
   ['Falhoz rögzítés', 'A magas korpuszokat a falhoz és egymáshoz kell rögzíteni. A lamellás burkolat és a fogasok rögzítése a fal anyagától függ.'],
 ];

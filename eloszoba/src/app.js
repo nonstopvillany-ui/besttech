@@ -9,7 +9,7 @@ import { DONTES, MERES, VASALAT } from './egyeztetes.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], { A, HELYISEG, ULOKE, POLCSOR, PANEL, SOR, MODULOK, LIFT, SZIN } = M;
 const mm = .001, v3 = p => new THREE.Vector3(p[0] * mm, p[1] * mm, p[2] * mm), lassu = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const all = { nezet: '', sor: 'sor', val: '', resz: 'mind', egyedul: false, front: true, fal: true, mennyezet: true, meret: false, el: true, fogo: true, panel: true, led: true, feny: 60, robb: 0 };
-const be = { labazat: false, panelElol: false, nyitott: 'mind' };
+const be = { aljlap: true, labazat: false, panelElol: false, nyitott: 'mind' };
 
 /* ---------- jelenet ---------- */
 const vaszon = $('#vaszon'); let rajz;
@@ -23,7 +23,7 @@ let kell = true; const frissit = arny => { kell = true; if (arny === true) rajz.
 
 const std = p => new THREE.MeshStandardMaterial({ roughness: .7, ...p });
 const G = {
-  front: std({ roughness: .62 }), mart: std({ roughness: .62, vertexColors: true }), korpusz: std({ map: faKep }), fa: std({ map: faKep, roughness: .6 }), lab: std({ color: '#1d1d1e' }), fogo: std({ color: '#121213', roughness: .45, metalness: .4 }),
+  front: std({ roughness: .62 }), mart: std({ roughness: .62, vertexColors: true }), korpusz: std({ map: faKep }), fa: std({ map: faKep, roughness: .6 }), polc: std({ map: faKep, roughness: .6 }), alj: std({ map: faKep, roughness: .6 }), lab: std({ color: '#1d1d1e' }), fogo: std({ color: '#121213', roughness: .45, metalness: .4 }),
   fem: std({ color: '#b9bcbf', roughness: .35, metalness: .8 }), rud: std({ color: '#c8cacc', roughness: .25, metalness: .9 }), hatter: std({ color: '#1b1917', roughness: .95 }),
   fal: std({ color: '#f4f4f3', roughness: .95 }), padlo: std({ map: padloKep, color: '#dedede', roughness: .2, envMapIntensity: .6 }), ajto: std({ map: faKep, color: '#d9d2c6', roughness: .7 }), feher: std({ color: '#f6f7f7', roughness: .35 }),
   uveg: std({ color: '#4b5557', roughness: .28 }), keret: std({ color: '#77736e', roughness: .5 }), lampa: new THREE.MeshBasicMaterial({ color: '#fff' }), led: new THREE.MeshBasicMaterial({ color: '#ffd9a0' }), szegely: std({ color: '#d9d9d8', roughness: .3 }),
@@ -50,7 +50,7 @@ function doboz(a, b, anyag, x = {}) {
 }
 // Mart front: a külső lap valódi mélységgel, a többi oldal sík. A rost mindig függőleges. A mélyebb rész kicsit sötétebb, mert a fény nehezebben ér oda.
 function martFront(p, m) {
-  const ajto = p.tipus === 'Ajtólap', W = ajto ? p.b[2] - p.a[2] : p.b[0] - p.a[0], H = p.b[1] - p.a[1], F = A.front, P = [], N = [], U = [], C = [], E = [], eu = vel(), ev = vel();
+  const ajto = p.b[0] - p.a[0] === A.front, W = ajto ? p.b[2] - p.a[2] : p.b[0] - p.a[0], H = p.b[1] - p.a[1], F = A.front, P = [], N = [], U = [], C = [], E = [], eu = vel(), ev = vel();
   // u: szélesség, v: magasság, d: mélység a külső síktól befelé; középre igazítva
   const v3m = (u, v, d) => ajto ? [(d - F / 2) * mm, (v - H / 2) * mm, (u - W / 2) * mm] : [(u - W / 2) * mm, (v - H / 2) * mm, (F / 2 - d) * mm], ki = ajto ? ([x, y, z]) => [-z, y, x] : q => q;
   const lap = (Q, n) => { const X = Q.map(q => v3m(...q)), [a, b, c] = X, e = b.map((v, i) => v - a[i]), f = c.map((v, i) => v - a[i]), nn = ki(n), k = nn[0] * (e[1] * f[2] - e[2] * f[1]) + nn[1] * (e[2] * f[0] - e[0] * f[2]) + nn[2] * (e[0] * f[1] - e[1] * f[0]) > 0;
@@ -154,7 +154,7 @@ function epites() {
   // melegfehér fény: süllyesztett spot a sarokpolc fedőlapjának közepén, LED-csík az ülőke alatt
   const S = MODULOK.at(-1), y = S.polc.teteje - A.lap, U = ULOKE, led = (a, b) => ledG.add(doboz(a, b, G.led, { arny: false }));
   led([U.x0 + 60, A.lab - 5, U.z0 + 330], [U.x0 + U.w - 60, A.lab, U.z0 + 338]);
-  const sx = SOR.hat - S.d / 2, sz = S.z0 + S.w / 2, korong = (r, m, h, a) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r * mm, r * mm, h * mm, 32), a); c.position.set(sx * mm, (y - m) * mm, sz * mm); ledG.add(c); };
+  const sx = SOR.hat - S.d / 2, sz = S.z0 + S.w / 2 + A.lap, korong = (r, m, h, a) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r * mm, r * mm, h * mm, 32), a); c.position.set(sx * mm, (y - m) * mm, sz * mm); ledG.add(c); };
   korong(34, 1, 2, G.fem); korong(25, 2, 2.5, G.led);
   const spot = new THREE.SpotLight('#ffd9a8', 1.1, 1.2, .72, .6, 1.4); spot.position.set(sx * mm, (y - 6) * mm, sz * mm); spot.target.position.set(sx * mm, 1, sz * mm); ledG.add(spot, spot.target);
   const dereng = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .75), derengA); dereng.rotation.x = -Math.PI / 2; dereng.position.set(2.83, .002, 3.38); dereng.raycast = () => {}; ledG.add(dereng);
@@ -217,7 +217,7 @@ function meretLista() {
   if (all.robb) return [[], []];
   if (all.egyedul && all.val) {
     if (all.val === 'Ü') return [[...LX(3560, 0, [1830, 2230, 2630, 3030, 3430, 3830]), ...LX(3560, 520, [1830, 3830]), ...LY(1760, 3430, [0, 100, 414, 450], [1, 0, 0]), ...LZ(3900, 450, [3020, 3430])], []];
-    if (all.val === 'P') return [[...LX(3560, 2280, [1830, 2230, 2630, 3030, 3430, 3830]), ...LX(3560, 2800, [1830, 3830]), ...LY(1760, 3430, [2340, 2740], [1, 0, 0]), ...LZ(3900, 2340, [3020, 3430])], []];
+    if (all.val === 'P') return [[...LX(3560, 2280, [1830, 2230, 2630, 3030, 3430, 3830]), ...LX(3560, 2800, [1830, 3830]), ...LY(1760, 3430, [...new Set([M.felsoAlja(be), 2340, 2740])], [1, 0, 0]), ...LZ(3900, 2340, [3020, 3430])], []];
     const m = MODULOK.find(q => q.jel === all.val), x = 1830 - m.d, z = m.z0, y1 = all.resz === 'also' ? 1404 : 2740, y0 = all.resz === 'felso' ? 1404 : 0;
     const polc = m.sarok ? [100, 1004, 1404, 1804, 2740] : Y.slice(0, 4), H = [...new Set([y0, ...polc.filter(v => v > y0 && v <= y1), y1])];
     const L = [...LZ(x, y1 + 90, [z, z + m.w]), ...LY(x, z - 90, H, [0, 0, 1]), ...LX(z + m.w + 60, y1 + 90, [x, 1830])];
@@ -230,9 +230,9 @@ function meretLista() {
     ...LZ(1040, y, sorZ), ...LX(3560, y, [1430, 1830, 3830]), ...LZ(3950, y, [3020, 3430])],
   [...MODULOK.map(m => [[1830 - m.d / 2, y, m.z0 + m.w / 2], m.jel === 'S' ? 'Sarok' : m.jel]), [[2830, y, 3225], 'Ülőke'], [[2500, y, 4200], 'Előtér'], [[500, y, 3900], 'Közlekedő'], ...HELYISEG.falak.flatMap(f => f.nyilas.map(([a, b, , s]) => [f.tengely === 'x' ? [f.c - f.ki * 190, y, (a + b) / 2] : [(a + b) / 2, y, f.c - f.ki * 130], s]))]];
   if (all.nezet === 'elol' && all.sor === 'sor') return [[...LZ(1000, 2990, sorZ), ...LZ(1000, 3130, [1030, 3430]), ...LY(1000, 830, Y, [0, 0, 1]), ...LY(1000, 3560, [100, 1004, 1404, 1804, 2740], [0, 0, 1])], jel.map((n, i) => [[1000, 50, (sorZ[i] + sorZ[i + 1]) / 2], n === 'S' ? 'Sarok' : n])];
-  if (all.nezet === 'elol') return [[...LX(3600, -90, [1430, 1830, 2230, 2630, 3030, 3430, 3830, 4310], [0, 1, 0]), ...LX(3600, -230, [1830, 3830], [0, 1, 0]), ...LX(3600, 2920, [1830, 3830, 4310], [0, 1, 0]), ...LY(3980, 3600, [0, 450, 2340, 2740, 2840], [1, 0, 0]), ...LY(1330, 3600, [0, 100, 1004, 1404, 1804, 2740, 2840], [1, 0, 0])], []];
+  if (all.nezet === 'elol') return [[...LX(3600, -90, [1430, 1830, 2230, 2630, 3030, 3430, 3830, 4310], [0, 1, 0]), ...LX(3600, -230, [1830, 3830], [0, 1, 0]), ...LX(3600, 2920, [1830, 3830, 4310], [0, 1, 0]), ...LY(3980, 3600, [0, 450, M.felsoAlja(be), 2740, 2840], [1, 0, 0]), ...LY(1330, 3600, [0, 100, 1004, 1404, 1804, 2740, 2840], [1, 0, 0])], []];
   if (all.nezet === 'oldal' && all.sor === 'sor') return [[...LX(3700, 2920, [1140, 1430, 1830], [0, 1, 0]), ...LX(3700, 3050, [1140, 1830], [0, 1, 0]), ...LY(1040, 3700, Y, [1, 0, 0])], []];
-  if (all.nezet === 'oldal') return [[...LZ(4400, 560, [3020, 3430], [0, 1, 0]), ...LY(4400, 3560, [0, 450, 2340, 2740, 2840], [0, 0, 1])], []];
+  if (all.nezet === 'oldal') return [[...LZ(4400, 560, [3020, 3430], [0, 1, 0]), ...LY(4400, 3560, [0, 450, M.felsoAlja(be), 2740, 2840], [0, 0, 1])], []];
   if (all.nezet === 'seta') return [[], []];
   return [[...LZ(1100, 2600, [1030, 1830]), ...LZ(1100, 2600, [1830, 2230]), ...LZ(1400, 2600, [2230, 2630, 3030, 3430]), ...LX(3450, 480, [1830, 3830]), ...LX(3450, 480, [3830, 4310]), ...LY(3870, 3430, [0, 450], [1, 0, 0]), ...LY(1400, 3450, [100, 1004, 1404, 1804, 2740], [0, 0, 1])], []];
 }
@@ -289,16 +289,16 @@ function kulso() {                                                  // kívülr�
 /* ---------- panel ---------- */
 const td = (...c) => `<tr>${c.map((x, i) => i ? `<td>${x}</td>` : `<th>${x}</th>`).join('')}</tr>`, nevek = [...MODULOK.map(m => [m.jel, m.nev, m]), ['Ü', ULOKE.nev, ULOKE], ['P', POLCSOR.nev, POLCSOR]];
 const modMozgo = jel => D.mozgo.filter(m => kocsik[m.k].userData.k.modul === jel);
-$('#valaszto').innerHTML = nevek.map(([j, n]) => `<button data-n="${j}" aria-label="${n}">${j === 'S' ? 'Sarok' : j === 'Ü' ? 'Ülőke' : j === 'P' ? 'Polcsor' : j}</button>`).join('');
+$('#valaszto').innerHTML = nevek.map(([j, n]) => `<button data-n="${j}" aria-label="${n}">${j === 'S' ? 'Sarok' : j === 'Ü' ? 'Ülőke' : j === 'P' ? 'Felső' : j}</button>`).join('');
 $('#valaszto').onclick = e => { const n = e.target.dataset.n; if (!n) return; if (all.egyedul) egyedul(n, all.resz); else { all.val = all.val === n ? '' : n; allapot(); } adatlap(); };
 function adatlap() {
   const [j, n, m] = nevek.find(q => q[0] === all.val) || [];
   if (!j) { $('#adatlap').innerHTML = `<p>Válassz szekrényt fent, vagy koppints rá a modellben. Az ajtók, fiókok és tálcák koppintásra nyílnak.</p><table>${nevek.map(([, n, m]) => td(n, `${m.w} × ${m.d} mm`)).join('')}</table>`; return; }
   const U = j === 'Ü', L = D.al.filter(p => kocsik[p.k].userData.k.modul === j), mz = modMozgo(j), gy = mz.filter(q => U ? q.fajta === 'fiok' : q.fajta === 'ajto'), ny = gy.some(q => nyitott(q.id)), lf = mz.find(q => q.fajta === 'lift'), g = (r, s) => `<button data-resz="${r}" aria-pressed="${all.egyedul && all.resz === r}">${s}</button>`;
   $('#adatlap').innerHTML = `<h3>${n}</h3><p>${m.h ? `${m.w} × ${m.d} × ${m.h}` : `${m.w} × ${m.d} × 2740`} mm, szélesség × mélység × magasság</p>
-    ${gy.length ? '' : '<p>Elöl nyitott, falra rögzített polcsor a fogasok fölött.</p>'}<div class="gombok"${gy.length ? '' : ' hidden'}><button data-nyit="${ny ? 0 : 1}">${U ? ny ? 'Fiókok betolása' : 'Fiókok kihúzása' : ny ? 'Ajtók csukása' : 'Ajtók nyitása'}</button>${lf ? `<button data-lift="${nyitott(lf.id) ? 0 : 1}">${nyitott(lf.id) ? 'Ruhalift fel' : 'Ruhalift le'}</button>` : ''}</div>
+    <div class="gombok"><button data-nyit="${ny ? 0 : 1}">${U ? ny ? 'Fiókok betolása' : 'Fiókok kihúzása' : ny ? 'Ajtók csukása' : 'Ajtók nyitása'}</button>${lf ? `<button data-lift="${nyitott(lf.id) ? 0 : 1}">${nyitott(lf.id) ? 'Ruhalift fel' : 'Ruhalift le'}</button>` : ''}</div>
     <h2>Külön megjelenítés</h2><div class="gombok">${m.h ? g('mind', 'Csak ez') : g('mind', 'Egész') + g('also', 'Alsó korpusz') + g('felso', 'Felső korpusz')}${all.egyedul ? '<button data-resz="">Vissza a szobába</button>' : ''}</div>
-    ${gy.length ? `<h2>Kész frontok</h2><table>${M.frontlista(L).map(f => td(`${f.tipus}, ${f.db} db`, `${f.w} × ${f.h} mm`)).join('')}</table>` : ''}
+    <h2>Kész frontok</h2><table>${M.frontlista(L).map(f => td(`${f.tipus}, ${f.db} db`, `${f.w} × ${f.h} mm`)).join('')}</table>
     <h2>Alkatrészek</h2><table>${M.jegyzek(L).filter(p => !/Ajtólap|Fiókfront/.test(p.tipus)).reduce((T, p) => { const q = T.find(x => x.nev === p.nev && x.h === p.h && x.s === p.s && x.v === p.v); q ? q.db += p.db : T.push({ ...p }); return T; }, []).map(p => td(`${p.nev}, ${p.db} db`, `${p.h} × ${p.s} × ${p.v}`)).join('')}</table>`;
 }
 $('#adatlap').onclick = e => {
@@ -315,7 +315,7 @@ $('#nyitott').onclick = e => { if (e.target.dataset.v) { be.nyitott = e.target.d
 $('#k-feny').oninput = e => { all.feny = +e.target.value; allapot(); };
 $('#k-robb').oninput = e => { const s = +e.target.value; if (s && !['kivul', 'elol', 'oldal'].includes(all.nezet) || all.egyedul) nezet('kivul', { cel: [V(-3.9, 3.7, 7.6), V(1.75, 1.45, 2.7), 50] }); all.robb = s; robbant(); allapot(); };
 
-const SORSZIN = [['front', 'Frontok', G.front], ['korpusz', 'Korpuszok', G.korpusz], ['fa', 'Lamella és fedőlapok', G.fa]], szinek = { front: 'antracit', korpusz: 'tölgy', fa: 'natúr tölgy' };
+const SORSZIN = [['front', 'Frontok', G.front], ['korpusz', 'Korpuszok', G.korpusz], ['polc', 'Nyitott sarokpolc', G.polc], ['alj', 'Felső szekrény alja', G.alj], ['fa', 'Lamella, ülőke teteje, fiókok', G.fa]], szinek = { front: 'antracit', korpusz: 'fehér', polc: 'natúr tölgy', alj: 'natúr tölgy', fa: 'natúr tölgy' };
 const gombSor = (k, n, L) => Object.entries(L).map(([s, c]) => `<button data-c="${k}" data-s="${s}" style="background:${c}" aria-label="${n}: ${s}" title="${s}" aria-pressed="${szinek[k] === s}"></button>`).join('');
 const frontNev = () => { const q = nfSzin(szinek.front); return `${SZIN.front[szinek.front] || q ? szinek.front : 'egyedi szín'}${q ? ` (Nett Front, ${q.fajta.toLowerCase()})` : ''}`; };
 function nettfront() {

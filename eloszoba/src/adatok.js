@@ -30,12 +30,12 @@ export const HELYISEG = {
 };
 
 // A szekrénysor a beugróban: hátul x = 1830, a homloksík a közlekedő felé néz. z0: kezdet, w: szélesség, d: teljes mélység a fronttal együtt.
-// fakk: polcközök alulról fölfelé; pant: a zsanér oldala a közlekedőből nézve
+// fakk: polcközök alulról fölfelé; talca: cipőtálca minden polcközben, szám esetén csak az alsó ennyiben; pant: a zsanér oldala a közlekedőből nézve
 export const SOR = { hat: 1830, nez: 'közlekedő' };
 const ALSO = [314, 300, 300, 300], FELSO = [346, 300, 300, 300];
 export const MODULOK = [
   { jel: '1A', nev: 'Ruhaliftes szekrény', z0: 1030, w: 800, d: 690,
-    also: { oszto: true, fakk: ALSO, ajto: 'ket' }, felso: { lift: true, ajto: 'ket' } },
+    also: { oszto: true, fakk: ALSO, talca: 2, ajto: 'ket' }, felso: { lift: true, ajto: 'ket' } },
   { jel: '1B', nev: 'Akasztós szekrény', z0: 1830, w: 400, d: 690, latszoJobb: true,
     also: { rud: 1292, ajto: 'bal' }, felso: { fakk: FELSO, ajto: 'bal' } },
   { jel: '2A', nev: 'Cipős szekrény', z0: 2230, w: 400, d: 400,
@@ -43,7 +43,7 @@ export const MODULOK = [
   { jel: '2B', nev: 'Cipős szekrény', z0: 2630, w: 400, d: 400,
     also: { fakk: ALSO, talca: true, ajto: 'jobb' }, felso: { fakk: FELSO, ajto: 'jobb' } },
   { jel: 'S', nev: 'Sarokszekrény', z0: 3030, w: 400, d: 400, sarok: true, latszoJobb: true,
-    polc: { alja: 1004, teteje: 1404 }, kulcs: 1804, alsoPolc: [432, 750], felsoPolc: [2086, 2404], ajto: 'bal' },
+    polc: { alja: 1004, teteje: 1404 }, kulcs: 1804, alsoPolc: [432, 750], talca: true, felsoPolc: [2086, 2404], ajto: 'bal' },
 ];
 
 export const LIFT = { rud: 2624, forgas: 2250, hatul: 250, nyitHossz: 850, nyitSzog: 120 };   // EGYEZTETENDŐ, jelképes
@@ -54,8 +54,8 @@ export const ULOKE = {
   fiok: { sin: 13, mely: 350, mag: 160, alul: 20, ut: 320 },                                  // EGYEZTETENDŐ, jelképes
 };
 
-// Felső polcsor: a sarokszekrényből fordul be a fogasok fölé, teteje és homloksíkja egy vonalban a szekrényével
-export const POLCSOR = { jel: 'P', nev: 'Felső polcsor', x0: 1830, z0: 3020, w: 2000, d: 410, h: 400, y0: 2340, osztas: 400 };   // elöl nyitott, a magassága EGYEZTETENDŐ
+// Felső szekrénysor: a sarokszekrényből fordul be a fogasok fölé, teteje és homloksíkja egy vonalban a szekrényével
+export const POLCSOR = { jel: 'P', nev: 'Felső szekrénysor', x0: 1830, z0: 3020, w: 2000, d: 410, h: 400, y0: 2340, osztas: 400, pant: ['bal', 'jobb', 'bal', 'jobb', 'jobb'] };   // d: a 18 mm-es fronttal együtt; a magassága és a pántok oldala EGYEZTETENDŐ
 
 export const PANEL = {
   hatter: 9, vastag: 21, lamella: 27, koz: 13,     // EGYEZTETENDŐ
@@ -67,3 +67,4 @@ export const SZIN = {
   korpusz: { 'tölgy': '#c8a67b', antracit: '#4a4e52', 'világosszürke': '#c4c5c3', 'fehér': '#efeeea' },
   fa: { 'natúr tölgy': '#c6a275', 'világos tölgy': '#d9b88b', 'füstölt tölgy': '#8a6544', 'dió': '#6f4a30' },
 };
+SZIN.polc = SZIN.alj = { ...SZIN.fa, 'sonoma tölgy': '#d1c2b3' };   // a nyitott sarokpolc lapjai és a felső szekrénysor alja, a korpusztól függetlenül
