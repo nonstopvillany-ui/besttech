@@ -34,7 +34,7 @@ export function elol(e, zart) {
 }
 export function metszet(e) {                                          // függőleges metszet a polcos részen át, balról nézve
   const R = lap(), { M } = e, m = 62, A = e.adat, y = v => -v, x = 250; R.rect(-60, 0, 0, y(M.h), { f: FAL }); R.vonal(0, 0, A.z1 + 200, 0, { v: 6 }); R.vonal(0, y(M.h), A.z1 + 200, y(M.h), { v: 6 });
-  R.rect(0, 0, M.gep, y(1300), { f: GEP, d: '16 10' }); R.rect(0, y(1700), Math.min(480, M.gep), y(2600), { f: GEP, d: '16 10' }); R.tx(M.gep / 2, y(650), 'tartály helye', m * .85, { fel: 1 }); R.tx(M.gep / 2, y(2150), 'bojler helye', m * .85, { fel: 1 });
+  R.rect(0, 0, M.gep, y(1300), { f: GEP, d: '16 10' }); R.rect(0, y(1700), M.gep, y(2600), { f: GEP, d: '16 10' }); R.tx(M.gep / 2, y(650), 'tartály helye', m * .85, { fel: 1 }); R.tx(M.gep / 2, y(2150), 'bojler helye', m * .85, { fel: 1 });
   const C = { keret: FA, belso: '#f6f3ec', front: '#d9bd97', hat: '#c9c2b7', lamella: '#c9a57a', led: '#ffd98a', fem: '#77797b', filc: '#3a3a3b' }; for (const p of e.al) { if (p.k === 'T' && p.mozgo && p.anyag === 'front') { R.rect(p.a[2], y(p.a[1]), p.b[2], y(p.b[1]), { f: C.front }); continue; } if (p.a[0] > x || p.b[0] < x) { if (p.anyag !== 'lamella') continue; } if (p.anyag === 'lamella' && p.a[0] !== e.al.find(q => q.anyag === 'lamella').a[0]) continue; R.rect(p.a[2], y(p.a[1]), p.b[2], y(p.b[1]), { f: C[p.anyag] }); }
   R.lanc([0, M.gep], 90, false, m); R.lanc([A.uz, A.z1], 90, false, m); R.lanc([0, M.tolo, A.z1], 210, false, m); R.lanc([0, M.piros, A.ky, A.Y, M.h].map(y), A.z1 + 130, true, m); R.lanc([A.kz, A.z1], y(M.h) - 80, false, m, -1); return R.kesz('Függőleges metszet a polcos részen át', 50);
 }

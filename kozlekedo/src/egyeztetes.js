@@ -1,6 +1,6 @@
 // Gyártás előtt tisztázandó pontok: [cím, miért fontos, mi van most a tervben]
 export const PONTOK = e => [
-  ['A gépészet kiállása', 'A tartály, a bojler, a tágulási tartályok és a csövek legjobban kiálló pontja a hátsó faltól. A tolóajtó mögött el kell férniük.', `Legfeljebb ${e.adat.kz - 5} mm fér el. A 3D-képen ${e.M.gep} mm látszik, ez becslés.`],
+  ['A gépészet kiállása', 'A tartály, a bojler, a tágulási tartályok és a csövek legjobban kiálló pontja a hátsó faltól. A tolóajtó mögött el kell férniük.', `Legfeljebb ${e.adat.hz - 5} mm fér el, eddig ér a két oldalcsík és a felső szekrény alsó lapja. A terv ${e.M.gep} mm-rel számol.`],
   ['A 82,5 cm-es falszakasz vége', 'Kérdéses, hogy az ajtótok széléig vagy a falnyílásig értendő. Ezen múlik, hogy a tolóajtó elfér-e a tok előtt.', `A tolóajtó eleje ${e.M.tolo} mm-re van a hátsó faltól, a fürdőajtóig ${825 - e.M.tolo} mm marad.`],
   ['Járás a fürdőajtónál', 'A polcos rész és az alsó szekrény kifelé, a fürdőajtó elé nyúlik.', `A szekrény ${e.adat.kiall} mm-re nyúlik ki, mellette ${e.M.w - e.M.zold} mm széles hely marad.`],
   ['A felső szekrény és a fürdőajtó tokja', 'A felső szekrény a fürdőajtó fölött halad, a tok tetejének alatta kell maradnia.', `A tok teteje 2100 mm, feltételezett. A felső rész legalsó lapja ${e.adat.ky - 70} mm magasan van.`],
@@ -18,5 +18,5 @@ export const PONTOK = e => [
   ['A tölgy pontos színe', 'A bútorlap és a Borovi ajtó fóliája két gyártó terméke.', 'A képernyőn közelítő szín. Valódi mintát kell az ajtó mellé tenni.'],
   ['A polcok tartása', 'A polcok hátulról vannak a bútorlap hátfalra csavarozva. Oldallap nélkül a jobb végük szabadon áll, ezért csak könnyű dísztárgy való rájuk.', e.al.some(p => p.nev === 'Polcok jobb oldala') ? 'Van jobb oldallap.' : 'Nincs jobb oldallap. A Szekrény fülön gombbal visszatehető.'],
   ['A falak melletti ajtók nyitása', 'A bal falnál az alsó és a bal felső ajtó, a jobb falnál a jobb felső ajtó 90 fok fölött a falnak ütközne, a fogantyú már előbb.', 'A modellben kb. 86 fokig nyílnak. Nyitáshatároló kell, vagy nyomásra nyíló, fogantyú nélküli ajtó.'],
-  ['A LED bekötése', 'A tápegységhez áram és szerelhető hely kell, a kapcsolás módja nyitott.', 'Öt, meleg fehér LED-csík: a polcok és a felső lap alatt. A vezeték dugaszolható, hogy a szekrény kihúzható legyen.'],
+  ...!e.led.length ? [] : [['A LED bekötése', 'A tápegységhez áram és szerelhető hely kell, a kapcsolás módja nyitott.', `${e.led.length} meleg fehér LED-csík: a polcok és a felső lap alatt. A vezeték dugaszolható, hogy a szekrény kihúzható legyen.`]],
 ];
