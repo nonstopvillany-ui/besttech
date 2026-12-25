@@ -13,4 +13,4 @@ Beugróba, a gépészet elé épített szekrény 3D terve. Az `index.html` öná
 
 Módosítás után `npm install`, majd `npm run epites`. Az oldal a `../kozos`, a `../butortervezo/src` és a `../eloszoba/src` (Nett Front színek és marásminták) néhány közös fájlját használja, az építéshez azok is kellenek.
 
-A tolóajtó közvetlenül a fürdőajtó mellett fut (`tolo`), a polcos rész onnan kifelé épül (`mely`). A gépészet kiállása (`gep`) becslés. A beállítások a böngészőben maradnak meg, csak az eredetitől eltérő méretek mentődnek, így a `model.js` új alapméretei a régi beállítás mellett is érvényesek.
+A tolóajtó közvetlenül a fürdőajtó mellett fut (`tolo`), a polcos szekrény onnan kifelé épül (`mely`). Az egységek: felső szekrény, fogadó rész, tolóajtó, és az egyben kihúzható polcos szekrény. A gépészet kiállása (`gep`) becslés. A beállítások a böngészőben maradnak meg, csak az eredetitől eltérő méretek mentődnek, így a `model.js` új alapméretei a régi beállítás mellett is érvényesek.
