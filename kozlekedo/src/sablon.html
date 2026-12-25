@@ -30,6 +30,8 @@
       <h2>Nyitás</h2>
       <div id="nyitok"></div>
       <p class="kis">Az ajtókra a modellben is rákoppinthatsz.</p>
+      <h2>Polcos rész</h2>
+      <div class="lift"><span>Jobb oldallap</span><div class="szeg" id="oldal" role="group" aria-label="Jobb oldallap"><button data-o="0">Nincs</button><button data-o="1">Van</button></div></div>
       <h2>Méretek milliméterben</h2>
       <div id="gondok" role="alert"></div>
       <div class="mez" id="meretek"></div>
@@ -40,6 +42,8 @@
       <div id="rajzok"></div>
     </section>
     <section role="tabpanel" id="p2" aria-labelledby="f2" hidden>
+      <h2>Nett Front frontok</h2>
+      <div id="nettfront"></div>
       <h2>Színek</h2>
       <div id="szinek"></div>
       <p class="kis">A színek a képernyőn közelítések, rendelés előtt valódi mintát kell az ajtó mellé tenni.</p>
@@ -47,11 +51,13 @@
       <label class="nfm">Az alsó és a felső ajtókon<select id="k-fogo"></select></label>
       <h2>Világítás</h2>
       <label class="kap"><span>LED a polcok alatt</span><input type="checkbox" data-k="led"></label>
-      <label class="kap"><span>Mennyezeti lámpa</span><input type="checkbox" data-k="lampa"></label>
+      <label class="kap"><span>Mennyezeti lámpa világít</span><input type="checkbox" data-k="lampa"></label>
       <h2>Láthatóság</h2>
       <label class="kap"><span>Ajtók és frontok</span><input type="checkbox" data-k="front"></label>
       <label class="kap"><span>Gépészet</span><input type="checkbox" data-k="gepeszet"></label>
       <label class="kap"><span>Falak és ajtók</span><input type="checkbox" data-k="fal"></label>
+      <label class="kap"><span>Mennyezeti lámpa</span><input type="checkbox" data-k="lampatest"></label>
+      <label class="kap"><span>Lábazati takaróléc</span><input type="checkbox" data-k="labazat"></label>
       <label class="kap"><span>Dísztárgyak a polcokon</span><input type="checkbox" data-k="disz"></label>
       <label class="csu"><span>Szétszedett nézet <output id="robb-ki"></output></span><input type="range" id="k-robb" min="0" max="100" value="0"></label>
     </section>
@@ -63,7 +69,7 @@
       <p class="kis">Kérdezd meg a szabászatot, hogyan kérik a méretet.</p>
       <label class="nfm">Élzáró vastagsága<select id="k-elz"><option value="0.4">0,4 mm</option><option value="1">1 mm</option><option value="2">2 mm</option></select></label>
       <label class="nfm">A méretek<select id="k-szm"><option value="szabas">Élzáró nélkül (szabásméret)</option><option value="brutto">Élzáróval együtt (kész méret)</option></select></label>
-      <div class="gombok" id="szabas"><button data-sz="xlsx">Excel</button><button data-sz="csv">CSV</button></div><div id="szab-kesz" role="status"></div>
+      <div class="gombok" id="szabas"><button data-sz="xlsx">Excel</button><button data-sz="csv">CSV</button><button data-sz="front">Frontlista</button></div><div id="szab-kesz" role="status"></div>
       <h2>Lapok, kész méret</h2><div id="l-lap"></div>
       <h2>Vasalat és beszerzendő</h2><div id="l-vas"></div>
     </section>
