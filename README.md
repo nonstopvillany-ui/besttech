@@ -6,6 +6,7 @@ A kezdőoldal (`index.html`) a tervek menüje, minden terv külön mappában van
 |---|---|
 | `gardrob/` | Gardróbszoba és hálószoba 3D látványterve |
 | `eloszoba/` | Előszoba és közlekedő méretpontos 3D bútorterve |
+| `kozlekedo/` | Közlekedő szekrény: a beugró gépészete elé épített bútor 3D terve, gyártmányterv PDF, szabásjegyzék |
 | `villanyterv/` | Villanyterv-tervező: alaprajz, fali nézetek, 3D, megosztható link |
 | `butortervezo/` | Bútortervező: helyiség, nyílások, fények, bútor és belső felosztás lépésenként, gyártmányterv PDF, szabásjegyzék, megosztható link |
 | `kozos/` | több tervben használt kód: szabásjegyzék Excelben és CSV-ben, PDF-készítés |

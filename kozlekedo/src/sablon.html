@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<script>if (/^\/besttech\/kozlekedo\/(index\.html)?$/.test(location.pathname) && localStorage.getItem('belepve') !== 'e932ee487ec60644124ae736ddc51dc03748556a1e5e7036d5918520ce27d0d5' && !(JSON.parse(localStorage.getItem('vendeg') || '{}').t || []).includes('kozlekedo')) location.replace('../');</script>
+<title>Közlekedő szekrény</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <a id="fooldal" href="../" hidden>Főoldal</a><script>document.getElementById('fooldal').hidden = !/\/kozlekedo\//.test(location.pathname);</script>
+  <h1>Közlekedő szekrény</h1>
+  <nav id="nezetek" aria-label="Nézetek"><button data-nezet="persp">Közlekedő</button><button data-nezet="szembol">Szemből</button><button data-nezet="kozel">Közelről</button><button data-nezet="felul">Felülről</button></nav>
+</header>
+<main>
+  <section id="ter" aria-label="3D modell">
+    <canvas id="vaszon" tabindex="0" aria-label="A közlekedő szekrény forgatható 3D modellje"></canvas>
+    <p id="alkatresz" role="status" hidden></p>
+    <p id="betolt">A modell betöltése…</p>
+  </section>
+  <aside>
+    <div id="fulek" role="tablist">
+      <button role="tab" id="f1" aria-controls="p1" aria-selected="true">Szekrény</button>
+      <button role="tab" id="f2" aria-controls="p2" aria-selected="false">Megjelenítés</button>
+      <button role="tab" id="f3" aria-controls="p3" aria-selected="false">Gyártás</button>
+      <button role="tab" id="f4" aria-controls="p4" aria-selected="false">Egyeztetés</button>
+    </div>
+    <section role="tabpanel" id="p1" aria-labelledby="f1">
+      <h2>Nyitás</h2>
+      <div id="nyitok"></div>
+      <p class="kis">Az ajtókra a modellben is rákoppinthatsz.</p>
+      <h2>Méretek milliméterben</h2>
+      <div id="gondok" role="alert"></div>
+      <div class="mez" id="meretek"></div>
+      <div class="gombok"><button id="alapmeret">Eredeti méretek</button></div>
+      <table id="adatok"></table>
+      <h2>Rajzok</h2>
+      <div class="gombok" id="rajzval"><button data-r="zart">Elölnézet</button><button data-r="nyitott">Belső</button><button data-r="metszet">Metszet</button><button data-r="felul">Felülről</button><button data-r="alap">Alaprajz</button></div>
+      <div id="rajzok"></div>
+    </section>
+    <section role="tabpanel" id="p2" aria-labelledby="f2" hidden>
+      <h2>Színek</h2>
+      <div id="szinek"></div>
+      <p class="kis">A színek a képernyőn közelítések, rendelés előtt valódi mintát kell az ajtó mellé tenni.</p>
+      <h2>Fogantyú</h2>
+      <label class="nfm">Az alsó és a felső ajtókon<select id="k-fogo"></select></label>
+      <h2>Világítás</h2>
+      <label class="kap"><span>LED a polcok alatt</span><input type="checkbox" data-k="led"></label>
+      <label class="kap"><span>Mennyezeti lámpa</span><input type="checkbox" data-k="lampa"></label>
+      <h2>Láthatóság</h2>
+      <label class="kap"><span>Ajtók és frontok</span><input type="checkbox" data-k="front"></label>
+      <label class="kap"><span>Gépészet</span><input type="checkbox" data-k="gepeszet"></label>
+      <label class="kap"><span>Falak és ajtók</span><input type="checkbox" data-k="fal"></label>
+      <label class="kap"><span>Dísztárgyak a polcokon</span><input type="checkbox" data-k="disz"></label>
+      <label class="csu"><span>Szétszedett nézet <output id="robb-ki"></output></span><input type="range" id="k-robb" min="0" max="100" value="0"></label>
+    </section>
+    <section role="tabpanel" id="p3" aria-labelledby="f3" hidden>
+      <p class="kis">Előzetes terv. Rendelés előtt az Egyeztetés fül pontjait tisztázni kell.</p>
+      <h2>Gyártmányterv PDF-ben</h2>
+      <div class="gombok" id="pdfek"></div><div id="pdf-kesz" role="status"></div>
+      <h2>Szabásjegyzék a lapszabászatnak</h2>
+      <p class="kis">Kérdezd meg a szabászatot, hogyan kérik a méretet.</p>
+      <label class="nfm">Élzáró vastagsága<select id="k-elz"><option value="0.4">0,4 mm</option><option value="1">1 mm</option><option value="2">2 mm</option></select></label>
+      <label class="nfm">A méretek<select id="k-szm"><option value="szabas">Élzáró nélkül (szabásméret)</option><option value="brutto">Élzáróval együtt (kész méret)</option></select></label>
+      <div class="gombok" id="szabas"><button data-sz="xlsx">Excel</button><button data-sz="csv">CSV</button></div><div id="szab-kesz" role="status"></div>
+      <h2>Lapok, kész méret</h2><div id="l-lap"></div>
+      <h2>Vasalat és beszerzendő</h2><div id="l-vas"></div>
+    </section>
+    <section role="tabpanel" id="p4" aria-labelledby="f4" hidden><div id="egyeztetes"></div></section>
+  </aside>
+</main>
+<script>/*JS*/</script>
+</body>
+</html>

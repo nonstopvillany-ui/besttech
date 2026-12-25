@@ -1,0 +1,15 @@
+# Közlekedő szekrény
+
+Beugróba, a gépészet elé épített szekrény 3D terve. Az `index.html` önálló fájl.
+
+| Fájl | Tartalom |
+|---|---|
+| `src/model.js` | méretek (`ALAP`, `SZOBA`) és az összes lap, vasalat, mozgó rész |
+| `src/rajz.js` | alaprajz, elölnézet, metszetek SVG-ben |
+| `src/gyartas.js` | gyártmányterv PDF |
+| `src/egyeztetes.js` | gyártás előtt tisztázandó pontok |
+| `src/app.js` | 3D megjelenítés és kezelés (Three.js) |
+
+Módosítás után `npm install`, majd `npm run epites`. Az oldal a `../kozos`, a `../butortervezo/src` és a `../eloszoba/src` néhány közös fájlját használja, az építéshez azok is kellenek.
+
+A gépészet kiállása (`gep`) becslés. A beállítások a böngészőben maradnak meg, csak az eredetitől eltérő méretek mentődnek, így a `model.js` új alapméretei a régi beállítás mellett is érvényesek.
