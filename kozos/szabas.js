@@ -10,10 +10,10 @@ export function szabasCsv(L, el, brutto) {
   return new Blob(['\ufeff' + [OSZLOP.map(o => sima(o[0])), ...sorok(L, el, brutto)].map(s => s.map(c).join(';')).join('\r\n') + '\r\n'], { type: 'text/csv' });
 }
 const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
-function zip(F) {                                                   // tömörítés nélküli ZIP
+export function zip(F) {                                                   // tömörítés nélküli ZIP
   const E = new TextEncoder(), ki = [], kp = []; let hol = 0; const fej = (n, L) => { const d = new DataView(new ArrayBuffer(n)); let p = 0; for (const [m, v] of L) { m === 4 ? d.setUint32(p, v, true) : d.setUint16(p, v, true); p += m; } return new Uint8Array(d.buffer); };
   for (const [nev, s] of F) {
-    const n = E.encode(nev), b = E.encode(s); let c = ~0; for (const x of b) c = CRC[(c ^ x) & 255] ^ c >>> 8; c = ~c >>> 0;
+    const n = E.encode(nev), b = typeof s === 'string' ? E.encode(s) : s; let c = ~0; for (const x of b) c = CRC[(c ^ x) & 255] ^ c >>> 8; c = ~c >>> 0;
     const kozos = [[2, 20], [2, 0x800], [2, 0], [2, 0], [2, 0x5c21], [4, c], [4, b.length], [4, b.length], [2, n.length], [2, 0]];
     kp.push(fej(46, [[4, 0x02014b50], [2, 20], ...kozos, [2, 0], [2, 0], [2, 0], [4, 0], [4, hol]]), n); ki.push(fej(30, [[4, 0x04034b50], ...kozos]), n, b); hol += 30 + n.length + b.length;
   }

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<script>if (/^\/besttech\/raktar\/(index\.html)?$/.test(location.pathname) && localStorage.getItem('belepve') !== 'e932ee487ec60644124ae736ddc51dc03748556a1e5e7036d5918520ce27d0d5') location.replace('../');</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Raktár</title>
+<link rel="icon" type="image/png" href="../kepek/ikon.png">
+<link rel="apple-touch-icon" href="../kepek/ikon.png">
+<style>
+:root{color-scheme:light;--ink:#26231f;--halk:#6b655c;--vonal:#e4dfd7;--jel:#1f49d6}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:18px clamp(14px,4vw,32px) 110px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}
+h1{font-size:28px;font-weight:650;letter-spacing:-.02em;margin:0;flex:1}h2{font-size:22px;font-weight:650;margin:0 0 8px}
+a{color:var(--halk)}p{margin:0 0 10px}
+.gombok{display:flex;flex-wrap:wrap;gap:8px}
+button,input,textarea,select{font:inherit;color:inherit;border-radius:9px;min-height:46px;padding:0 14px}
+button{border:1px solid var(--vonal);background:#fff;cursor:pointer}button:hover{border-color:var(--ink)}button:disabled{opacity:.35;cursor:default}
+.fo{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}.veszely{color:#b3261e}
+input,textarea,select{width:100%;border:1px solid #8d867b;background:#fff}textarea{padding:10px 14px;min-height:76px;resize:vertical}
+:focus-visible{outline:3px solid var(--jel);outline-offset:2px}
+#kform{position:sticky;top:0;background:#fff;padding:8px 0;z-index:2}#kform div{position:relative}
+#kereso{font-size:21px;min-height:60px;padding-right:112px;-webkit-appearance:none;appearance:none}#kereso::-webkit-search-cancel-button{display:none}
+#torol{position:absolute;right:7px;top:7px;border:0;width:46px;padding:0;font-size:26px;color:var(--halk)}
+#allapot{color:var(--halk);min-height:1.5em;margin:4px 0 2px}
+ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:12px;border-top:1px solid var(--vonal);padding:6px 0}li.tobb{color:var(--halk);padding:16px 0}
+#kermik{position:absolute;right:7px;top:7px;border:0;width:46px;padding:11px}#kform:has(#kermik:not([hidden])) #torol{right:55px}svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}.el{color:#fff;background:#b3261e;border-color:#b3261e}
+#szuro{flex-wrap:nowrap;overflow-x:auto;padding:4px 3px 8px;margin:0 -3px}#szuro button{flex:none;border-radius:23px;min-height:42px;padding:0 16px}#szuro [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.foto{flex:none;width:68px;height:68px;border-radius:9px;background:#f3f0ea;color:#a39b8f;display:grid;place-items:center;overflow:hidden}.foto img{width:100%;height:100%;object-fit:cover;display:block}.adat{min-width:0;flex:1}
+.kepsor{display:flex;align-items:center;gap:12px}#kepgomb{width:112px;height:112px;padding:0;display:grid;place-content:center;justify-items:center;gap:4px;overflow:hidden;background:#f3f0ea;border-radius:12px;font-size:15px}#kepgomb img{width:112px;height:112px;object-fit:cover;display:block}
+#beszed{margin-bottom:16px}#beszed label{font-weight:600;display:block;margin-bottom:6px}#beszed .gombok{align-items:center;margin-top:8px}#beszed p{margin:0;color:var(--halk);flex:1}#kategoriak li{justify-content:space-between}details+details{margin-top:14px}
+.tetel{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;border:0;padding:8px 0;border-radius:6px;overflow-wrap:anywhere}.tetel b{display:block;font-weight:650}.tetel:hover b{text-decoration:underline}
+.hol{display:block;font-size:19px;color:var(--jel);font-weight:600}.hol i{font-style:normal;font-weight:400;color:var(--halk)}.hol em{font-style:normal;font-weight:400;font-size:16px;color:var(--halk)}.adat small{display:block;color:var(--halk);font-size:15px}
+.db{display:flex;align-items:center;gap:4px}.db button{width:46px;padding:0;font-size:22px}.db span{min-width:58px;text-align:center;font-weight:650;font-size:19px;line-height:1.1}.db span small{display:block;font-weight:400;font-size:13px;color:var(--halk)}
+#ures{border-top:1px solid var(--vonal);padding:28px 0}
+details{margin-top:34px;border-top:1px solid var(--vonal);padding-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}summary::before{content:'▸';width:22px}details[open] summary::before{content:'▾'}
+ol{padding-left:22px;margin:4px 0 14px}ol li{display:list-item;border:0;padding:3px 0}#gpt{white-space:pre-wrap;background:#f6f4f0;border-radius:9px;padding:16px;margin:12px 0;font:inherit;font-size:15px}
+.kis{color:var(--halk);font-size:15px;margin-top:20px}
+dialog{border:0;border-radius:14px;padding:22px;width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:inherit}dialog::backdrop{background:#0007}
+#urlap{display:grid;grid-template-columns:1fr 1fr;gap:12px}#urlap label{font-weight:600;font-size:15px}#urlap label :is(input,textarea,select){display:block;margin-top:4px;font-weight:400;font-size:17px}.szeles{grid-column:1/-1}#d-hiba{color:#b3261e;margin:0}#d-hiba:empty{display:none}
+.jobb{margin-left:auto}.figy{color:#b3261e}
+#uzenet{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:11px;padding:8px 10px 8px 18px;display:flex;align-items:center;gap:14px;min-height:54px;max-width:calc(100vw - 24px);width:max-content;z-index:5}#uzenet button{background:transparent;border-color:#fff8;color:#fff;min-height:40px}
+@media(max-width:560px){header h1{flex-basis:100%}.gombok.fent{display:grid;grid-template-columns:repeat(2,1fr);width:100%}.gombok.fent button{padding:0 6px}.db span{min-width:44px}.db button{width:44px}li{gap:6px}.foto{width:56px;height:56px}.hol{font-size:17px}}
+</style>
+</head>
+<body>
+<main>
+<a href="../">‹ Főoldal</a>
+<header><h1>Raktár</h1><div class="gombok fent"><button id="mond" class="fo">Elmondom</button><button id="uj">Új termék</button><button id="be">Importálás</button><button id="ki">Exportálás</button></div></header>
+<div id="kint">
+<form id="kform" role="search"><div><input id="kereso" type="search" placeholder="Mit keresel?" aria-label="Keresés a készletben" autocomplete="off" enterkeyhint="search"><button id="torol" type="button" aria-label="Keresés törlése" hidden>×</button><button id="kermik" type="button" aria-label="Keresés beszéddel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></form>
+<div id="szuro" class="gombok" role="group" aria-label="Kategória"></div>
+<p id="allapot" role="status"></p>
+<ul id="lista"></ul>
+</div>
+<div id="ures"><h2>Még üres a lista</h2><p>Mondd el, mi hol van, írd be, vagy tölts be egy Excelt. A mintával rögtön kipróbálhatod.</p><div class="gombok"><button id="mond2" class="fo">Elmondom</button><button id="uj2">Új termék</button><button id="be2">Excel betöltése</button><button id="minta">Három mintatermék</button></div></div>
+<details><summary>Hogyan mondjam?</summary><p>Például: „Süllyesztett LED panel, tíz darab, a padláson a bal oldali polcon, az ötödiken, világítás kategória.” Mentés előtt átnézheted és javíthatod.</p><p>Ha a böngésző nem ismeri fel a beszédet, a billentyűzet mikrofonjával diktálj a szövegmezőbe. A felismerést a telefon vagy a böngésző gyártója végzi, a hang hozzá kerül.</p></details>
+<details><summary>Kategóriák</summary><ul id="kategoriak"></ul></details>
+<details><summary>Feltöltés ChatGPT-vel, beszéddel</summary>
+<ol><li>Nyomd meg az Exportálás gombot.</li><li>A letöltött Excelt tedd be a ChatGPT-be, mellé az alábbi szöveget.</li><li>Mondd el, mi hol van.</li><li>A visszakapott Excelt itt töltsd be az Importálás gombbal.</li></ol>
+<button id="masol" class="fo">Szöveg másolása</button><pre id="gpt"></pre></details>
+<p class="kis">A lista és a képek csak ebben a böngészőben vannak meg. Biztonsági mentésnek és másik eszközre az Excelt használd.</p>
+</main>
+<input id="fajl" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+<dialog id="lap" aria-labelledby="d-cim"><h2 id="d-cim"></h2>
+<div id="beszed"><label for="hallott">Mondd el, mi ez, hány darab, és hol van</label><textarea id="hallott" placeholder="Süllyesztett LED panel, tíz darab, a padláson a bal oldali polcon, az ötödiken"></textarea><div class="gombok"><button type="button" id="mikrofon"></button><p id="b-allapot" role="status"></p></div></div>
+<form id="urlap" novalidate autocomplete="off">
+<div class="szeles kepsor"><button type="button" id="kepgomb" aria-label="Fénykép hozzáadása vagy cseréje"></button><button type="button" id="kepki">Kép törlése</button></div>
+<label class="szeles">Termék<input name="nev"></label>
+<label class="szeles">Kategória<select name="kat"></select></label><label class="szeles" id="ujkat" hidden>Az új kategória neve<input name="ujkat"></label>
+<label>Mennyiség<input name="db" inputmode="decimal"></label><label>Egység<input name="me" list="v-me"></label>
+<label class="szeles">Helyiség<input name="hely" list="v-hely" placeholder="például Padlás"></label>
+<label>Állvány<input name="allv" list="v-allv" placeholder="például Bal oldali polc"></label><label>Polc<input name="polc" placeholder="például 5"></label>
+<label class="szeles">Megjegyzés, más néven<textarea name="megj"></textarea></label>
+<p id="d-hiba" class="szeles" role="alert"></p>
+<div class="gombok szeles"><button class="fo">Mentés</button><button id="kov">Mentés, és jön a következő</button><button type="button" id="megse">Mégse</button><button type="button" id="kidob" class="veszely jobb">Törlés</button></div>
+</form></dialog>
+<dialog id="betolt" aria-labelledby="b-cim"><h2 id="b-cim">Excel betöltése</h2><div id="b-szoveg"></div><div class="gombok"><button id="csere" class="fo">Lista cseréje erre</button><button id="hozza">Hozzáadás a meglévőhöz</button><button id="b-megse">Mégse</button></div></dialog>
+<datalist id="v-hely"></datalist><datalist id="v-allv"></datalist><datalist id="v-me"></datalist>
+<input id="kepfajl" type="file" accept="image/*" hidden>
+<div id="uzenet" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
