@@ -937,13 +937,13 @@ vaszon.addEventListener('pointermove', e => {
 });
 vaszon.addEventListener('pointercancel', () => { le = null; });
 vaszon.addEventListener('pointerup', e => {
-  const l = le; le = null; if (!l || l.id !== e.pointerId || l.u > 6 || e.button) return;
+  const l = le; le = null; if (!l || l.id !== e.pointerId || l.u > (e.pointerType === 'touch' ? 14 : 6) || e.button) return;
   const r = vaszon.getBoundingClientRect();
   if (all.elem) { elemKoppint((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); return; }
   sug.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), kam);
   const cel = [...csop].filter(([k, g]) => g.visible).flatMap(([, g]) => g.children.filter(m => m.isMesh && m.visible && Object.values(ANYAG).includes(m.material))).concat(fiok.filter(f => csoport('c' + f.n).visible).flatMap(f => f.g.children.filter(m => m.userData.cab)));
-  const h = sug.intersectObjects(cel, true)[0], n = h?.object.userData.cab ?? null;
-  if (h?.object.userData.ajto) { ajtora(+!all.ajtoNyit); return; }
+  const h = sug.intersectObjects(cel, true).find(q => !q.object.isLine), n = h?.object.userData.cab ?? null;
+  if (h?.object.userData.ajto || h?.object.parent.userData.ajto) { ajtora(+!all.ajtoNyit); return; }
   if (h?.object.userData.fiok) { fiokra([h.object.userData.fiok]); if (all.val === n) return; }
   valaszt(n); if (n) ful($('#f1'));
 });
