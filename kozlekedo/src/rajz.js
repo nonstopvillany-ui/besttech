@@ -1,5 +1,6 @@
 // Méretezett vonalas rajzok SVG-ben: alaprajz, elölnézet, két metszet. Egység: milliméter.
 import { SZOBA } from './model.js';
+import { CSESZE, pantHely } from '../../kozos/pant.js';
 const KEK = '#1f49d6', INK = '#26231f', fx = v => Math.round(v * 10) / 10;
 function lap() {
   const S = []; let B = [1e9, 1e9, -1e9, -1e9]; const bel = (...p) => { for (let i = 0; i < p.length; i += 2) B = [Math.min(B[0], p[i]), Math.min(B[1], p[i + 1]), Math.max(B[2], p[i]), Math.max(B[3], p[i + 1])]; };
@@ -13,7 +14,7 @@ function lap() {
     kesz(cim, perem = 40) { const [a, b, c, d] = B, v = [a - perem, b - perem, c - a + 2 * perem, d - b + 2 * perem].map(fx); return { v, s: (x = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.join(' ')}" role="img" aria-label="${cim}" font-family="Avenir Next,Segoe UI,Arial,sans-serif" ${x}>${S.join('')}</svg>` }; } };
   return t;
 }
-const FA = '#e6d3b8', FAL = '#d9d6cf', GEP = '#dfe3e6';
+const PIROS = '#d11f1f', FA = '#e6d3b8', FAL = '#d9d6cf', GEP = '#dfe3e6';
 export function alaprajz(e) {
   const R = lap(), { M } = e, W = M.w, m = 90, F = 100, A = e.adat, f = (a, b, c, d) => R.rect(a, b, c, d, { f: FAL, v: 4 }); let z = 0;
   f(-F, -F, W + F, 0); f(-F, 0, 0, SZOBA.bal); for (const [a, h] of SZOBA.ajtok) { f(W, z, W + F, a); z = a + h; } f(W, z, W + F, SZOBA.jobb); const [ba, bh] = SZOBA.balAjto; f(-ba, SZOBA.bal - F, -F, SZOBA.bal); f(-SZOBA.balVeg, SZOBA.bal - F, -ba - bh, SZOBA.bal);
@@ -27,7 +28,8 @@ export function elol(e, zart) {
   R.rect(0, 0, M.w, y(M.h), { v: 6, f: '#fff' });
   if (!zart) R.rect(A.tarto[1], 0, A.belso[1], y(A.ky), { f: GEP }); for (const p of e.al.filter(p => zart || p.anyag !== 'front' && !p.mozgo).sort((a, b) => a.b[2] - b.b[2] || rend.indexOf(a.k) - rend.indexOf(b.k))) R.rect(p.a[0], y(p.a[1]), p.b[0], y(p.b[1]), { f: C[p.anyag], v: p.anyag === 'lamella' ? 1 : 3 });
   if (!zart) R.tx((A.tarto[1] + A.belso[1]) / 2, y(1000), 'gépészet', m, { fel: 1 });
-  if (zart) for (const q of e.mozgo.filter(q => q.t === 'ajto')) { const p = e.al.find(p => p.mozgo === q.id && p.anyag === 'front'), [x, u] = q.jel < 0 ? [p.b[0], p.a[0]] : [p.a[0], p.b[0]], k = (p.a[1] + p.b[1]) / 2; R.ut(`M${x} ${y(p.a[1])}L${u} ${y(k)}L${x} ${y(p.b[1])}`, { s: '#8a6a45', d: '18 12', v: 3 }); } if (zart) { const c = (A.tarto[1] + A.belso[1]) / 2, k = y(1300); R.ut(`M${c + 130} ${k}H${c - 130}M${c - 90} ${k - 32}L${c - 130} ${k}L${c - 90} ${k + 32}`, { s: '#8a6a45', v: 5 }); }
+  if (zart) for (const q of e.mozgo.filter(q => q.t === 'ajto')) { const p = e.al.find(p => p.mozgo === q.id && p.anyag === 'front'), [x, u] = q.jel < 0 ? [p.b[0], p.a[0]] : [p.a[0], p.b[0]], k = (p.a[1] + p.b[1]) / 2; R.ut(`M${x} ${y(p.a[1])}L${u} ${y(k)}L${x} ${y(p.b[1])}`, { s: '#8a6a45', d: '18 12', v: 3 }); for (const h of pantHely(p.b[1] - p.a[1])) R.kor(u + (q.jel < 0 ? 1 : -1) * CSESZE.el, y(p.b[1] - h), CSESZE.d / 2, { v: 3 }); } if (zart) { const c = (A.tarto[1] + A.belso[1]) / 2, k = y(1300); R.ut(`M${c + 130} ${k}H${c - 130}M${c - 90} ${k - 32}L${c - 130} ${k}L${c - 90} ${k + 32}`, { s: '#8a6a45', v: 5 }); }
+  for (const p of e.al.filter(p => p.kivag)) { const { a, b } = p.kivag; R.rect(a[0], y(a[1]), b[0], y(b[1]), { f: PIROS, s: PIROS, v: 5 }); R.tx((p.a[0] + a[0]) / 2, y((p.a[1] + p.b[1]) / 2), `tok miatt kivágni: ${b[0] - a[0]} × ${b[1] - a[1]}`, 36, { c: PIROS, w: 700 }); }
   const L = zart ? [0, M.lab, M.piros, A.ky, A.Y, M.h] : [0, M.lab, M.piros, ...e.sor.flatMap(([, t], i) => i < M.polc ? [t, t + 36] : [t]), M.felso, A.Y, M.h]; R.lanc((zart ? L : [M.piros, ...e.sor.map(s => s[1] + 36)]).map(y), -90, true, m, -1); if (!zart) R.lanc([0, M.piros].map(y), -90, true, m, -1); if (zart) { R.lanc([0, M.piros].map(y), -230, true, m, -1); R.lanc([0, M.h].map(y), M.w + 90, true, m); R.lanc([0, M.zold, M.w], 90, false, m); R.lanc([0, M.w], 200, false, m); const c = (A.keret[0] + A.keret[1]) / 2; R.lanc([A.keret[0], c, A.keret[1]], y(M.h) - 80, false, m, -1); }
   else { R.lanc([0, A.belso[0], A.jx], 90, false, m); R.lanc([A.tarto[1], A.belso[1]], 90, false, m); R.lanc([A.ky, A.Y].map(y), M.w + 90, true, m); }
   return R.kesz(zart ? 'Elölnézet csukott ajtókkal' : 'Elölnézet frontok nélkül', 50);

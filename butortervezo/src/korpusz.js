@@ -1,7 +1,7 @@
 // Egy bútor lapjai a befoglaló méretből és a belső felosztásból. Helyi tengelyek: x balról jobbra, y fel, z a faltól előre. p.a, p.b: a lap két sarka (kész méret, mm); p.el: élzárt élek [tengely, irány]; p.r: a szálirány tengelye.
 import { FOGOK, SZIN, vanFront } from './terv.js';
+import { pantDb } from '../../kozos/pant.js';
 export const LAP = 18, HATLAP = 4, SINEK = [250, 300, 350, 400, 450, 500, 550, 600];
-export const pantDb = h => h <= 900 ? 2 : h <= 1600 ? 3 : h <= 2100 ? 4 : 5;
 export const szinKulcs = (t, b, p) => p.anyag === 'front' ? b.front || t.alap.front : b.korpusz || t.alap.korpusz;
 export const NEVEK = { ures: 'üres', polc: 'polcok', fiok: 'fiókok', rud: 'ruharúd' };
 
