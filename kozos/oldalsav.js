@@ -38,10 +38,12 @@ export function oldalsav() {
     if (be) { elotte = [main.classList.contains('savzart'), fej.classList.contains('fejzart')]; allit(true); fejAllit(true); } else { allit(elotte[0]); fejAllit(elotte[1]); elotte = null; }
     teljes.innerHTML = be ? KICSI : NAGY; teljes.title = be ? 'Kilépés a teljes képernyőből' : 'Teljes képernyő'; teljes.setAttribute('aria-label', teljes.title);
   };
+  // iPaden és iPhone-on a lefelé húzás kilép a rendszer teljes képernyőjéből, ezért a modell forgatása közben kiugrana: ott csak a két sáv tűnik el
+  const alma = /iPad|iPhone|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1;
   const most = () => d.fullscreenElement || d.webkitFullscreenElement;
   teljes.onclick = () => {
     if (elotte) { if (most()) (d.exitFullscreen || d.webkitExitFullscreen).call(d); valt(false); return; }
-    valt(true); try { (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {}); } catch { /* ahol nincs, ott a két sáv elrejtése marad */ }
+    valt(true); if (alma) return; try { (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {}); } catch { /* ahol nincs, ott a két sáv elrejtése marad */ }
   };
   for (const n of ['fullscreenchange', 'webkitfullscreenchange']) d.addEventListener(n, () => { if (!most()) valt(false); });
   hely.id = 'fejgombok'; hely.append(fel, teljes); main.querySelector('#ter').append(hely); fej.append(le);
