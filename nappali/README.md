@@ -9,6 +9,7 @@ Sarokban álló polc: két oldal, 5 cm vastag fa polclapok, 30 × 30 mm-es zárt
 | `src/lapok.js` | a két PDF közös oldalai: keretek furatrajza, vágólista, polclapok, panelek |
 | `src/gyartas.js`, `src/szereles.js` | gyártmányterv és szerelési útmutató PDF |
 | `src/egyeztetes.js` | gyártás előtt tisztázandó pontok |
+| `src/terheles.js` | becsült terhelhetőség és borulás: polclapok, karok, összekötő csavarok, falhoz rögzítés nélkül |
 | `src/szoba.js` | a nappali sarka: falak, tető, függöny, növények, kanapék (csak látvány) |
 | `src/app.js` | 3D megjelenítés és kezelés (Three.js) |
 

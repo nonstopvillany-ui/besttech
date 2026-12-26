@@ -11,7 +11,7 @@ import { oldalsav } from '../../kozos/oldalsav.js';
 import { fenykep } from '../../kozlekedo/src/feny.js';
 import { ALAP, MEZO, CSOPORT, OLDAL, epit, fa, fem, vag, szalak, pallok, vasalat, vilag } from './model.js';
 import { szembe, felulrol, oldalrol } from './rajz.js';
-import { PONTOK } from './egyeztetes.js';
+import { PONTOK } from './egyeztetes.js'; import { terheles } from './terheles.js';
 import { terPdf } from './gyartas.js';
 import { szereles } from './szereles.js';
 import { szoba, tetoFeny, doboz, forgo, noveny, mecses, illat, nyolcas, gomb, bronzvaza, lo, futo, LEP, TAL } from './szoba.js';
@@ -101,7 +101,9 @@ let rajzV = 'ketto'; const RAJZ = { ketto: () => szembe(terv), B: () => szembe(t
 function rajzKi() { $$('#rajzval button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === rajzV)); $('#rajzok').innerHTML = RAJZ[rajzV]().s(); } $('#rajzval').onclick = e => { if (e.target.dataset.r) { rajzV = e.target.dataset.r; rajzKi(); } };
 function listak() {
   const M = terv.M, tabla = L => `<table class="lista"><thead><tr><th>Jel</th><th>Darab</th><th>Méret és db</th></tr></thead>${L.map(l => `<tr><td class="lap-jel">${l.jel}</td><td>${html(l.nev)}<br><small class="kis">${html(l.hol)}${l.fas ? '' : ` · ${html(l.megj)}`}</small></td><td>${sz(l.h)}${l.fas ? ` × ${sz(l.s)} × ${sz(l.v)}` : ' mm'}<br>${l.db} db</td></tr>`).join('')}</table>`, fm = fa(terv).reduce((s, l) => s + l.h * l.db, 0) / 1000;
-  $('#gondok').innerHTML = terv.gond.map(s => `<p>${html(s)}</p>`).join('');
+  const th = terheles(terv), gyenge = th.ajanl < 30 ? [`Ezekkel a méretekkel a polc gyenge: folyóméterenként csak ${th.ajanl} kg-ot bír. Ami korlátozza: ${th.miatt}.`] : [];
+  $('#terheles').innerHTML = ['B', 'J'].map(k => `<tr><th>${OLDAL[k]}</th><td></td></tr>` + th.polcok.filter(p => p.k === k).map(p => `<tr><th>${p.n}. polclap</th><td>${p.kg} kg</td></tr>`).join('')).join('');
+  $('#gondok').innerHTML = [...terv.gond, ...gyenge].map(s => `<p>${html(s)}</p>`).join('');
   $('#adatok').innerHTML = [['Teljes magasság', `${sz(terv.teto)} mm`], ['Hely a polc fölött a faszegélyig', `${sz(M.h - terv.teto)} mm`], ['Hely a polc és a függöny között', `${sz(M.ablak - terv.veg.B)} mm`], ['A jobb falon eddig ér', `${sz(terv.veg.J)} mm`], ['Zártszelvény', `${sz(vag(terv).fm)} m`], ['Palló', `${sz(fm)} m`], ['Súlya kb.', `${Math.round((terv.suly.fa + terv.suly.fem) / 10) * 10} kg`]].map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('');
   $('#l-lap').innerHTML = `<p class="kis">${M.pv} × ${sz(M.mely / 2)} mm-es fapalló, polclaponként két szál összeragasztva. 4 m-es szálból ${pallok(terv).length} db kell.</p>` + tabla(fa(terv)); $('#l-fem').innerHTML = `<p class="kis">${M.sz} × ${M.sz} × ${sz(M.fv)} mm-es zártszelvény, ${sz(vag(terv).fm)} m. 6 m-es szálból ${szalak(terv).length} db kell, a kiosztás a PDF-ben van.</p>` + tabla(fem(terv));
   $('#l-vas').innerHTML = `<table class="lista"><thead><tr><th>Db</th><th>Megnevezés</th></tr></thead>${vasalat(terv).map(([n, d, r]) => `<tr><td class="lap-jel">${d}</td><td style="text-align:left;white-space:normal">${html(n)}<br><small class="kis">${html(r)}</small></td></tr>`).join('')}</table>`;
