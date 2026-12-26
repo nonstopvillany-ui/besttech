@@ -10,7 +10,7 @@ A kezdőoldal (`index.html`) a tervek menüje, minden terv külön mappában van
 | `villanyterv/` | Villanyterv-tervező: alaprajz, fali nézetek, 3D, megosztható link |
 | `butortervezo/` | Bútortervező: helyiség, nyílások, fények, bútor és belső felosztás lépésenként, gyártmányterv PDF, szabásjegyzék, megosztható link |
 | `raktar/` | Otthoni raktár: készletlista képpel, kategóriával, kereséssel és beszéddel, Excel ki- és beolvasás. Az adatok csak a böngészőben vannak |
-| `kozos/` | több tervben használt kód: szabásjegyzék Excelben és CSV-ben, PDF-készítés |
+| `kozos/` | több tervben használt kód: szabásjegyzék Excelben és CSV-ben, PDF-készítés, pánthelyek, furatok és csavarok számítása (`kotes.js`), nyomtatható szerelési útmutató (`szereles.js`), a lapszabászati PDF frissítőgombja (`valtozas.js`) |
 | `kepek/` | a menü képei és az ikon |
 
 A kezdőoldal és a tervek egyszerű jelszót kérnek (`KULCS` az `index.html`-ben és a tervek `src/sablon.html` fájljában). Ez csak a véletlen látogatókat tartja távol, a tároló tartalma nyilvános.

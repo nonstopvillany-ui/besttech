@@ -1,5 +1,6 @@
 // A V13 terv szerkezeti modellje: minden lap külön alkatrész. Kizárólag az adatok.js méreteiből épül.
 import { A, SOR, MODULOK, LIFT, TALCA, ULOKE, POLCSOR, PANEL, HELYISEG, FOGOK } from './adatok.js';
+import { pantKoz, pantHely } from '../../kozos/pant.js';
 export * from './adatok.js';
 // Ahol a korpusz oldala kívülről látszik, ott dupla: belül a korpusz csavarozott oldallapja, kívül a színes takarólap. A takaró belülről kap rövid csavart, így kívül nincs csavarfej.
 // A vastagsága a belső szélességből megy le, a külső méret és a front nem változik: az ajtó a takaró külsejéig fut.
@@ -149,6 +150,12 @@ export function epit(be = {}) {
     if (fg.h) P('Vasalat', 'Fogantyú', uk, uk + fg.sz, R.y0 + 40, R.y0 + 40 + fh(0), zf, zf + fg.ki, 'fogo', { mozgo: id });
   });
 
+  // pántok az ajtók tetejétől: kikerülik a polcokat és ahol lehet, a fiókokat; az egyforma ajtók lehetőleg egyforma furatot kapnak
+  const cs = new Map(); for (const m of mozgo) if (m.fajta === 'ajto') {
+    const p = al.find(q => q.mozgo === m.id && q.tipus === 'Ajtólap'), t = p.b[1], h = t - p.a[1], sav = L => L.filter(q => q.b[1] > p.a[1] && q.a[1] < t).map(q => [t - q.b[1], t - q.a[1]]), sajat = al.filter(q => q.k === m.k), kk = h, v = { p, h, tilt: sav(sajat.filter(q => ['Polc', 'Fenéklap', 'Tetőlap', 'Fedőlap'].includes(q.tipus))), lagy: sav(sajat.filter(q => q.tipus === 'Fióktest')) };
+    if (cs.has(kk)) cs.get(kk).push(v); else cs.set(kk, [v]);
+  }
+  for (const L of cs.values()) { const koz = pantKoz(L); for (const v of L) { const egyedi = koz || pantKoz([v]); v.p.pantok = egyedi || pantKoz([v], false) || pantHely(v.h); v.p.pantSzuk = !egyedi; } }
   elzar(al); return { al, mozgo, korpusz };
 }
 

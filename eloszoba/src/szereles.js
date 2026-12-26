@@ -1,0 +1,68 @@
+// Az előszobabútor szerelési útmutatójának adatai: korpuszok, fiókok, ajtók, helyszíni sorrend. A furatokat és a rajzokat a kozos/szereles.js számolja.
+import * as M from './model.js';
+import { korpuszLepesek } from '../../kozos/kotes.js';
+import { szerelesPdf } from '../../kozos/szereles.js';
+const { MODULOK, SOR, ULOKE, POLCSOR, A } = M, V = A.lap;
+// a világ koordinátáiból a bútoré, szemből nézve: x balról jobbra, y fel, z hátulról előre
+const nezet = k => { const m = MODULOK.find(q => k.startsWith(q.jel + '-')), x0 = m ? 0 : POLCSOR.x0, z0 = k === 'P' ? POLCSOR.z0 : ULOKE.z0; return m ? p => [p[2] - m.z0, p[1], SOR.hat - p[0]] : p => [p[0] - x0, p[1], p[2] - z0]; };
+const helyi = p => { const f = nezet(p.k), a = f(p.a), b = f(p.b); return { a: a.map((v, i) => M.ker(Math.min(v, b[i]))), b: a.map((v, i) => M.ker(Math.max(v, b[i]))) }; };
+const LEC = /takaróléc/, SAROK = /^Sarokpolc/, vas = { lab: 'lab', fem: 'sin', rud: 'egyeb', fogo: 'egyeb' };
+const lapja = (p, i, jel) => ({ id: i, jel: vas[p.anyag] ? '' : jel(p), nev: p.nev, ...helyi(p), p, meret: M.meret(p).join(' × ').replace(/\./g, ','), fajta: vas[p.anyag] || (p.anyag === 'hat' ? 'hat' : 'lap'), polc: p.tipus === 'Polc', ra: p.nev === M.TAKARO || p.tipus === 'Burkolólap' || p.tipus === 'Fiókfront', lapos: p.nev === 'Sarokpolc alja', kesobb: LEC.test(p.nev) || SAROK.test(p.nev) || p.tipus === 'Takarólap' });
+const kotes = (P, Q) => {
+  if (LEC.test(P.nev) || P.p?.tipus === 'Takarólap' || Q.p?.tipus === 'Takarólap') return false;
+  if (LEC.test(Q.nev)) return P.p.tipus === 'Tetőlap' ? { tip: 'facsavar' } : false;             // a felső takaróléc belülről, a tetőlapon át
+  if (P.nev === 'Sarokpolc alja') return SAROK.test(Q.nev) ? {} : false;                         // a nyitott polcban ne legyen csavarfej: alulról fogja az oldalát
+  if (Q.nev === 'Sarokpolc alja' && !SAROK.test(P.nev)) return P.nev === 'Alsó szekrény tetőlapja' ? {} : false;
+  if (P.nev === 'Sarokpolc fedőlapja') return SAROK.test(Q.nev) ? {} : false; if (SAROK.test(Q.nev) !== SAROK.test(P.nev) && Q.nev !== 'Sarokpolc alja') return false; return {};
+};
+const ajtoU = (D, k) => D.mozgo.filter(m => m.fajta === 'ajto' && m.k === k).map(m => { const p = D.al.find(q => q.mozgo === m.id && q.tipus === 'Ajtólap'), h = helyi(p); return { m, p, ...h, bal: m.jel < 0 }; });
+// az elem fúrópontjai: láb, pánttalp, ruhafogasrúd, lift, fióksín vonala, az ülőke fedőlapjának csavarjai
+function pontok(D, e, u) {
+  const P = u.pontok = [], L = u.lapok, all = L.filter(l => l.fajta === 'lap' && !l.kesobb && l.b[0] - l.a[0] < V + 1), cd = Math.max(...all.map(l => l.b[2])), f = nezet(e.k);
+  for (const l of L) if (l.fajta === 'lab') P.push({ p: [(l.a[0] + l.b[0]) / 2, A.lab, (l.a[2] + l.b[2]) / 2], n: [1, -1], tip: 'lab' });
+  const lapok = (x, bal, y) => all.filter(l => !l.ra && (bal ? l.b[0] >= x - 1 : l.a[0] <= x + 1) && l.a[1] <= y && l.b[1] >= y).sort((p, q) => bal ? p.b[0] - q.b[0] : q.a[0] - p.a[0])[0];
+  for (const a of ajtoU(D, e.k)) for (const h of a.p.pantok) { const y = a.b[1] - h, l = lapok(a.bal ? a.a[0] : a.b[0], a.bal, y); if (l) P.push({ p: [a.bal ? l.b[0] : l.a[0], y, cd - 37], n: [0, a.bal ? 1 : -1], tip: 'pant', lap: l.id }); }
+  const ketto = (t, p) => { const m = p.p, b = all.filter(l => !l.ra && l.a[1] <= m[1] && l.b[1] >= m[1]); P.push({ p: [b[0].b[0], m[1], m[2]], n: [0, 1], tip: t }, { p: [b.at(-1).a[0], m[1], m[2]], n: [0, -1], tip: t }); };
+  all.sort((p, q) => p.a[0] - q.a[0]); for (const l of L) if (l.p?.anyag === 'rud') ketto('rud', { p: [0, (l.a[1] + l.b[1]) / 2, (l.a[2] + l.b[2]) / 2] });
+  for (const m of D.mozgo) if (m.fajta === 'lift' && m.k === e.k) ketto('lift', { p: f([m.x, m.y, m.z[0]]) });
+  for (const p of D.al) if (p.sin && p.k === e.k) { const s = helyi(p), y = (s.a[1] + s.b[1]) / 2; for (const l of all) for (const j of [1, -1]) { const x = j > 0 ? l.b[0] : l.a[0], t = j > 0 ? s.a[0] - x : x - s.b[0]; if (!l.ra && t >= 0 && t < 3 && l.a[1] < y && l.b[1] > y) P.push({ p: [x, y, s.b[2]], p2: [x, y, s.a[2]], n: [0, j], tip: 'sinvonal' }); } }
+  for (const l of L) if (l.p?.tipus === 'Kötőlap') for (const x of [l.a[0] + 60, l.b[0] - 60]) P.push({ p: [x, l.a[1], (l.a[2] + l.b[2]) / 2], n: [1, -1], tip: 'rovid', d: 4.5 });
+}
+export function egysegek(D, jel, csak = '') {
+  const ki = []; for (const j of [...MODULOK.map(m => m.jel), 'Ü', 'P']) {
+    if (csak && csak !== j) continue; for (const e of M.elemek(D, j)) {
+      if (e.k === 'Ü-tető') continue; const fi = e.fajta === 'fiok', u = { nev: fi ? `${e.nev}${j === 'Ü' ? '' : `, ${j}`}` : e.nev, db: e.db, lapok: e.al.filter(p => p.nev !== 'Fogantyú').map((p, i) => lapja(p, i, jel)), kotes, pontok: [], vas: [], jegyzet: [], fi, j, e };
+      if (fi) { const b = r => u.lapok.filter(l => r.test(l.nev)), sin = u.lapok.filter(l => l.fajta === 'sin'), front = b(/^Fiókfront/), ele = b(/eleje$/); u.lepesek = [{ cim: 'Alja és hátulja', uj: [...b(/alja$/), ...b(/hátulja$/)], az: 212, szoveg: ['A hátulja az alja mögé kerül, az alsó élük egy síkban van.'] }, { cim: 'Két oldal', uj: b(/oldala$/), szoveg: ['Ellenőrizd az átlókat, mielőtt meghúzod a csavarokat.'] }, { cim: 'Eleje', uj: ele, szoveg: front.length ? ['A csavarfejeket a fiókfront takarja.'] : ['A csavarfejekre takarósapka kerül.'] }, { cim: 'Sín az oldalakra', uj: sin, szoveg: ['A sín belső elemét a megvett sín furatai szerint csavarozd fel.', `A sín középvonala a fiókoldal aljától ${M.ker((sin[0].a[1] + sin[0].b[1]) / 2 - b(/oldala$/)[0].a[1])} mm.`] }, ...(front.length ? [{ cim: 'Fiókfront', uj: front, szoveg: ['A helyszínen, a betolt fiókra állítsd be úgy, hogy körben 2 mm hézag maradjon a névleges osztáshoz képest. Belülről 4 × 30 mm-es csavar fogja.', 'A fogantyú furatait a megvett típus furattávja szerint jelöld.'] }] : [])]; u.vas.push(['Fióksín', '1 pár', 'a megvett típus szerint, oldalanként 13 mm hellyel']); }
+      else {
+        pontok(D, e, u); u.lepesek = korpuszLepesek(u); const L = u.lapok, S = L.filter(l => SAROK.test(l.nev)), hat = L.filter(l => l.p.tipus === 'Takarólap'), lab = L.filter(l => l.fajta === 'lab'), rud = L.filter(l => l.p.anyag === 'rud'), also = L.filter(l => l.nev.startsWith('Lábazati')), fel = L.filter(l => l.nev.startsWith('Felső takaróléc'));
+        if (rud.length) u.lepesek.push({ cim: 'Ruhafogasrúd', uj: rud, alul: 1, szoveg: ['A rúdtartók közepe a rajzon bejelölt helyre kerül.'] }); const sin = D.al.filter(p => p.sin && p.k === e.k).map(p => ({ ...helyi(p), nev: 'Sín', fajta: 'sin' })); if (sin.length) u.lepesek.push({ cim: 'Fióksínek a korpuszba', uj: [], mutat: sin, szoveg: ['A sín közepe a kék szaggatott vonalra kerül, az elejét a rajz mutatja. A furatokat a megvett sín adatlapja adja meg.'] });
+        if (S.length) u.lepesek.push({ cim: 'Sarokpolc', uj: S, szoveg: ['Külön rakd össze: az aljából alulról, a fedőlapból felülről fogd az oldallapját, így a nyitott polcban nem látszik csavarfej.', 'Utána ültesd az alsó szekrényre, és a szekrény tetőlapján át, alulról rövid csavarral rögzítsd.', 'A fedőlap szabad sarkát támaszd alá, amíg a felső korpusz nincs a helyén.'] });
+        if (lab.length) u.lepesek.push({ cim: 'Lábak', uj: lab, alul: 1, szoveg: ['A korpuszt a hátára fektetve csavarozd fel a négy lábat.'] });
+        const v = [...also, ...fel, ...hat]; if (v.length) u.lepesek.push({ cim: 'Csak a helyszínen kerül fel', uj: v, szoveg: [also.length && 'A lábazat klipsszel pattan a lábakra, így levehető marad.', fel.length && 'A felső takarólécet a mennyezethez igazítsd és vágd, majd belülről, a tetőlapon át csavarozd.', hat.length && 'Az ülőke felőli takarólapot belülről, a hátlapon át 4 × 20 mm-es csavar fogja.'].filter(Boolean) });
+        u.jegyzet.push(...[L.some(l => l.polc) && 'A polcok itt fixen, csavarral vannak rögzítve. Ha állítható polcot szeretnél, a polcoknál polctartót tegyél, de legalább a középső maradjon fix.', L.some(l => l.fajta === 'hat') && 'A 4 mm-es hátlap a korpusz hátuljára kerül, szögelve vagy csavarral.', ajtoU(D, e.k).length && 'A pánttalp helye normál, ráütődő kivetőpánthoz való. Fúrás előtt vesd össze a megvett pánt adatlapjával.', ajtoU(D, e.k).some(a => a.p.pantSzuk) && 'A sűrű fiókok mellett egy pánt fiók magasságába esik. Itt a fióknak a nyitott ajtó pántja mellett kell elférnie: olyan pántot válassz, amely nyitva nem lóg a nyílásba, és próbáld ki fúrás előtt.'].filter(Boolean));
+        if (lab.length) u.vas.push(['Állítható láb, 100 mm', 4, 'alulról, a mellékelt csavarral']);
+      } ki.push(u);
+    } }
+  // az egyforma fiókok a szekrénytől függetlenül egyszer szerepelnek
+  const m = new Map(), E = ki.filter(u => { if (!u.fi) return true; const k = u.lapok.map(l => [l.jel, l.nev, l.meret].join()).join('|'), q = m.get(k); if (!q) { m.set(k, u); return true; } q.db += u.db; const [n, j] = u.nev.split(', '); q.nev = q.nev.startsWith(n) ? `${q.nev}${j ? ` és ${j}` : ''}` : `${q.nev}; ${u.nev}`; return false; });
+  const sor = ['2A', '2B', '1B', '1A', 'S', 'Ü', 'P']; return E.sort((a, b) => a.fi - b.fi || sor.indexOf(a.j) - sor.indexOf(b.j));
+}
+export const ajtok = (D, csak = '') => D.mozgo.filter(m => m.fajta === 'ajto' && (!csak || m.k === csak || m.k.startsWith(csak + '-'))).map(m => { const h = ajtoU(D, m.k).find(q => q.m === m); return { jel: m.k.replace('-alsó', ' alsó').replace('-felső', ' felső').replace(/^P$/, 'Felső sor'), sz: h.b[0] - h.a[0], mag: h.b[1] - h.a[1], pant: h.bal ? 'bal' : 'jobb', hely: h.p.pantok }; });
+function helyszin(D) {
+  const cs = p => p.anyag === 'fogo' ? '' : p.tipus === 'Ajtólap' || p.tipus === 'Fiókfront' ? 'front' : p.mozgo || p.sin ? 'fiok' : LEC.test(p.nev) || p.tipus === 'Takarólap' ? 'lec' : p.k.replace(/^Ü\d$/, 'Ü'), S = k => MODULOK.map(m => `${m.jel}-${k}`);
+  return { lapok: D.al.map(p => ({ a: p.a, b: p.b, cs: cs(p) })).filter(p => p.cs), az: -38, leiras: 'A rajz a közlekedő és a bejárat közötti sarokból, felülről nézi a bútort, a falak nélkül. A most kerülő rész sárga.', lepesek: [
+    { cim: 'Kitűzés', szoveg: [`Mérd le a beugrót és az előteret, és vesd össze a tervvel. A belmagasság a tervben ${A.belmagassag} mm.`, `Keresd meg a padló legmagasabb pontját, és húzz vízszintes jelet ${A.lab} mm magasan: ez a korpuszok alja.`, 'Jelöld a padlón a szekrények elejét: az 1A és az 1B 690 mm, a többi 400 mm mély, a fronttal együtt.', 'Keresd meg a falban futó vezetékeket, mielőtt fúrsz.', 'A lamellás falpanel hátlapja az ülőke és a felső sor előtt kerül a falra.'] },
+    { cim: 'Alsó korpuszok a beugróban', cs: S('alsó').slice(0, 4), szoveg: ['Az 1A szekrénnyel kezdd a beugró végénél, utána 1B, 2A, 2B.', 'Mindegyiket állítsd vízszintbe, a szomszédokat 4-4 összekötő csavarral húzd össze.'] },
+    { cim: 'Sarokszekrény alsó része', cs: ['S-alsó'], szoveg: ['A 2B szekrényhez csavarozd. A nyitott sarokpolc már rajta van.', 'Vigyázz a látszó lapokra, tegyél alá takarót.'] },
+    { cim: 'Felső korpuszok', cs: S('felső').slice(0, 4), szoveg: ['Két ember emelje fel. Korpuszonként 4 összekötő csavar fogja az alsóhoz, 4-4 a szomszédjához.', 'Minden felső korpuszt legalább 2 ponton a falhoz is rögzíts, a fal anyagához való tiplivel. Rögzítés nélkül a szekrény eldőlhet.'] },
+    { cim: 'Sarokszekrény felső része', cs: ['S-felső'], szoveg: ['Alatta nyitott a polc, ezért ne csak ráültesd: a 2B felső korpuszához 4 csavarral és a falhoz is rögzítsd.', 'A tartását szerelés előtt az asztalos hagyja jóvá, mert a sarkon nincs oszlop.'] },
+    { cim: 'Fiókos ülőke', cs: ['Ü'], szoveg: ['Az öt korpuszt a falnál sorold össze, vízszintbe állítva, 2-2 összekötő csavarral.', 'Az elejük egy vonalban legyen, ezt hosszú egyenes léccel ellenőrizd.'] },
+    { cim: 'Ülőke fedőlapja', cs: ['Ü-tető'], szoveg: ['Két 18 mm-es lap összeragasztva, 36 mm. Ragasztás után, élzárva tedd fel.', 'Alulról, a kötőlapok furatain át 4 × 30 mm-es csavarral fogd meg, korpuszonként 4 csavarral.'] },
+    { cim: 'Felső szekrénysor', cs: ['P'], az: -20, szoveg: ['Nem áll lábon, a teljes súlyát a fal tartja. A csavart a fal anyagához és a terheléshez válaszd, a felső élhez közel, a függőleges lapok mellett.', 'Szerelés közben alulról támaszd meg. A bal végét a sarokszekrényhez is csavarozd.'] },
+    { cim: 'Takarólécek és lábazat', cs: ['lec'], szoveg: ['A felső takarólécet a mennyezet vonalához vágd.', 'A lábazat klipsszel pattan a lábakra.'] },
+    { cim: 'Tálcák és fiókok', cs: ['fiok'], szoveg: ['Told be mindet, és nézd meg, hogy akadálytalanul jár-e.'] },
+    { cim: 'Ajtók és fiókfrontok', cs: ['front'], szoveg: ['Pattintsd fel az ajtókat a pánttalpakra. Előbb a magasságot, aztán az oldalirányt, végül a mélységet állítsd.', 'Körben 2 mm hézag kell a névleges osztáshoz képest, két front között összesen 4 mm.', 'A fogantyúkat sablonnal fúrd, a megvett típus furattávja szerint.'] },
+    { cim: 'Befejezés', szoveg: ['Szereld be a ruhaliftet a saját útmutatója szerint.', 'A világítást villanyszerelő kösse be, áramtalanított hálózaton.', 'Tedd fel a takarósapkákat, és húzd után az összekötő csavarokat.', 'Nyiss ki minden ajtót és fiókot egyszerre, és nézd meg, hogy semmi nem ér össze.'] }] };
+}
+export const szereles = ({ D, jel, cim, csak = '', kep, halad }) => szerelesPdf({ cim: csak ? `Előszoba, ${cim}` : 'Előszobabútor', kep, halad, egysegek: egysegek(D, jel, csak), ajtok: ajtok(D, csak), helyszin: csak ? null : helyszin(D),
+  leiras: ['A csavarozás módja és a furatok helye javaslat. A tervben eddig nem volt eldöntve, ezért fúrás előtt nézesd át az asztalossal.', 'A korpuszokat fekve, egyesével építsd össze, és csak a végén állítsd fel.', ...(csak ? [] : ['Kezdd a 2A szekrény alsó korpuszával: kicsi és egyszerű.'])], eszkoz: ['Ø35 mm-es pántfúró, létra, két ember a felső korpuszokhoz'] });

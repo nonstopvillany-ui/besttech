@@ -5,6 +5,8 @@ import * as M from './model.js';
 import feny from './feny.json';
 import * as G from './gyartas.js';
 import { szabasCsv, szabasXlsx } from '../../kozos/szabas.js';
+import { szereles } from './szereles.js';
+import { valtozas } from '../../kozos/valtozas.js';
 import { ELLENTMONDAS, HIANY } from './egyeztetes.js';
 import { oldalsav } from '../../kozos/oldalsav.js';
 oldalsav();
@@ -478,10 +480,11 @@ function liftAllas(l, t) {
 Object.values(lift).forEach(l => liftAllas(l, 0));
 
 /* ---------- gyártási beállítások és fiókok ---------- */
-const gyart = { el: G.ALAP.el, fiok: structuredClone(G.ALAP.fiok), fogo: 'nincs', szin: { korpusz: 'fehér', fiok: 'korpusz', fogo: 'fekete' } };
+const FIOKV = 2;                                                     // a fiókkiosztás változata: a korábbi mentésben még a 2. szekrényben voltak a fiókok, azt az új alapkiosztás váltja
+const gyart = { fv: FIOKV, el: G.ALAP.el, fiok: structuredClone(G.ALAP.fiok), fogo: 'nincs', szin: { korpusz: 'fehér', fiok: 'korpusz', fogo: 'fekete' } };
 try {
   const m = mentett.gyart; if ([.4, 1, 2].includes(m?.el)) gyart.el = m.el;
-  if (m?.fiok) { gyart.fiok = {}; for (const c of M.SZEKRENYEK) if (Array.isArray(m.fiok[c.n])) gyart.fiok[c.n] = Array.from({ length: G.rekesz(c) }, (_, i) => m.fiok[c.n][i] ? 1 : 0); }
+  if (m?.fiok && m.fv === FIOKV) { gyart.fiok = {}; for (const c of M.SZEKRENYEK) if (Array.isArray(m.fiok[c.n])) gyart.fiok[c.n] = Array.from({ length: G.rekesz(c) }, (_, i) => m.fiok[c.n][i] ? 1 : 0); }
   if (Object.hasOwn(G.FOGOK, m?.fogo ?? '')) gyart.fogo = m.fogo;
   for (const k in gyart.szin) { const v = m?.szin?.[k]; if (typeof v === 'string' && (/^#[0-9a-f]{6}$/i.test(v) || Object.hasOwn(G.SZIN[k], v) || k === 'fiok' && v === 'korpusz')) gyart.szin[k] = v; }
 } catch { /* hibás mentésnél az alapérték marad */ }
@@ -790,8 +793,8 @@ $('#valaszto').innerHTML = M.SZEKRENYEK.map(c => `<button data-n="${c.n}" aria-p
 const helyek = { 1: 'A fürdő felőli fal mellett', 2: 'Az alsó fal bal sarkában', 3: 'Az alsó fal mentén', 4: 'Az alsó fal mentén', 5: 'Az alsó fal mentén, az átjáró mellett', 6: 'A hálószoba felőli sorban, az átjárónál', 7: 'A hálószoba felőli sorban', 8: 'A hálószoba felőli sorban', 9: 'A hálószoba felőli sor falsarkánál' };
 const lapjegyzek = n => G.lapok(gyart).filter(l => l.cab === n).map(l => `<tr><th>${l.db} db ${l.nev.toLowerCase().replace('hdf', 'HDF')}</th><td>${G.sz(l.h)} × ${G.sz(l.s)}</td></tr>`).join('');
 function kilincsSor() {
-  const k = G.kilincsUt(gyart), K = M.KILINCS, hely = [[k.folul, 'fölötte'], [k.alul, 'alatta']].filter(([v]) => isFinite(v)).map(([v, h]) => `${h} ${v} mm`).join(', ');
-  return `<p><b>Fürdőajtó kilincse</b> (${K.y / 10} cm magasan, ${K.ki / 10} cm-re áll ki): ${k.utkozik.length ? `<b style="color:#c01818">útban van, alulról a ${k.utkozik.join('. és a ')}. fióknak.</b>` : hely ? `a fiókok között elfér, a hely ${hely}, ${K.v} mm vastag karral számolva.` : 'nincs a fiókok útjában.'}</p><div class="gombok"><button data-m="kilincs">Kilincs és fiókok közelről</button></div>`;
+  const vanFiok = G.vanFiok(gyart, M.SZEKRENYEK[1]), k = G.kilincsUt(gyart), K = M.KILINCS, hely = [[k.folul, 'fölötte'], [k.alul, 'alatta']].filter(([v]) => isFinite(v)).map(([v, h]) => `${h} ${v} mm`).join(', ');
+  return `<p><b>Fürdőajtó kilincse</b> (${K.y / 10} cm magasan, ${K.ki / 10} cm-re áll ki): ${!vanFiok ? 'itt csak polcok vannak, ezért nincs mivel ütköznie.' : k.utkozik.length ? `<b style="color:#c01818">útban van, alulról a ${k.utkozik.join('. és a ')}. fióknak.</b>` : hely ? `a fiókok között elfér, a hely ${hely}, ${K.v} mm vastag karral számolva.` : 'nincs a fiókok útjában.'}</p>${vanFiok ? '<div class="gombok"><button data-m="kilincs">Kilincs és fiókok közelről</button></div>' : ''}`;
 }
 function adatlap() {
   $$('#valaszto button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === all.val));
@@ -804,7 +807,7 @@ function adatlap() {
   $('#adatlap').innerHTML = `<h3>${c.n}. szekrény</h3><p>${helyek[c.n]}</p>
   <div class="gombok"><button data-m="elol">Elölnézet</button><button data-m="kozel">Közelítés</button><button data-m="egyedul" aria-pressed="${all.egyedul}">Csak ez látszik</button>${c.lift ? `<button data-m="lift">${all.lift[c.n] ? 'Lift zárása' : 'Lift nyitása'}</button>` : ''}${sajat.length ? `<button data-m="fiok">${sajat.some(f => f.cel) ? 'Fiókok betolása' : 'Fiókok kihúzása'}</button>` : ''}</div>
   <h2>Gyártási nézet, szétszedve</h2><div class="gombok">${G.elemek(gyart, c.n).map(E => `<button data-elem="${E.kod}">${E.nev}${E.db > 1 ? `, ${E.db} db` : ''}</button>`).join('')}</div>
-  <h2>Gyártmányterv PDF-ben</h2><div class="gombok"><button data-gyt="" class="fo">Teljes szekrény</button><button data-gyt="also">Alsó korpusz</button><button data-gyt="felso">Felső korpusz</button>${sajat.length ? '<button data-gyt="fiok">Fiókok</button>' : ''}</div><div id="adat-kesz" role="status"></div>
+  <h2>Gyártmányterv PDF-ben</h2><div class="gombok"><button data-gyt="" class="fo">Teljes szekrény</button><button data-gyt="also">Alsó korpusz</button><button data-gyt="felso">Felső korpusz</button>${sajat.length ? '<button data-gyt="fiok">Fiókok</button>' : ''}</div><div class="gombok"><button data-szer="1">Szerelési útmutató PDF-ben</button></div><div id="adat-kesz" role="status"></div>
   <h2>Fiókok az alsó részben</h2><p class="kis">Koppints arra a rekeszre, ahová fiókot szeretnél.</p><div id="rekeszek" style="grid-template-columns:repeat(${osz},1fr)">${rek}</div>${c.n === 2 ? kilincsSor() : ''}
   <h2>Méretek</h2>
   <table>${s('Szélesség', szam(c.w) + ' mm')}${s('Korpuszmélység', c.d + ' mm')}${s('Legfelső tetőlap mélysége', c.teto + ' mm', 'uj')}${s('Magasság a tetőlapig', '2740 mm')}
@@ -826,11 +829,12 @@ const pont = ([a, b, c]) => `<li><b>${a}</b>${b} <span style="color:#1f49d6">A m
 $('#egyeztetes').innerHTML = `<p>Ezeket gyártás előtt tisztázni kell. A rajzok többi méretlánca hibátlanul összeadódik.</p><h2>Ellentmondások a rajzokon</h2><ol>${ELLENTMONDAS.map(pont).join('')}</ol><h2>Hiányzó adatok</h2><ol>${HIANY.map(pont).join('')}</ol>`;
 
 /* ---------- gyártás ---------- */
+let frissKi = null;                                                      // a lapszabászati frissítőgomb újrarajzolása
 function gyartas() {
   const L = G.lapok(gyart), o = G.osszeg(L), s = (a, b) => `<tr><th>${a}</th><td>${b}</td></tr>`;
   $$('[data-gy]').forEach(b => b.setAttribute('aria-pressed', String(gyart[b.dataset.gy]) === b.dataset.v));
   $('#gy-ossz').innerHTML = G.anyagok(o).map(([a, b]) => s(a, b)).join('') + s('Élzáró, 10% ráhagyással', Math.ceil(o.el * 1.1) + ' m') + s('Levágandó darab', o.db + ' db');
-  $('#gy-vas').innerHTML = G.vasalat({ ...gyart, tipus }).map(([a, b]) => s(htmlJel(a), b)).join('');
+  $('#gy-vas').innerHTML = G.vasalat({ ...gyart, tipus }).map(([a, b]) => s(htmlJel(a), b)).join(''); frissKi?.();
 }
 $('#gy-be').onclick = e => { const { gy, v } = e.target.dataset; if (!gy) return; gyart[gy] = +v; ment(); $('#gy-kesz').replaceChildren(); gyartas(); adatlap(); };
 function kiad(f, hova) {                                              // a kész fájl letöltése vagy továbbküldése
@@ -847,15 +851,25 @@ async function gyartPdf(hova, n = 0, resz = '') {
   catch (x) { console.error(x); hova.textContent = 'A PDF nem készült el. Próbáld újra.'; }
   gyartFut = false; kepTar.clear();
 }
+async function szerPdf(hova, n = 0) {                                  // szerelési útmutató: minden szekrény vagy egy
+  if (gyartFut) return; gyartFut = true; hova.textContent = 'Az útmutató készül…'; await new Promise(r => setTimeout(r, 30)); kepTar.clear();
+  try { const [[url]] = n ? KEP.szekreny(n, 960, 1300) : KEP.szoba(960, 1300), kep = await new Promise((j, x) => { const i = new Image(); i.onload = () => j(i); i.onerror = x; i.src = url; });
+    kiad(new File([await szereles({ be: { ...gyart, tipus: { ...tipus } }, n, kep, halad: (i, db) => { hova.textContent = `Az útmutató készül… ${i} / ${db}`; } })], `Szerelési útmutató, ${n ? `gardrób ${n}. szekrény` : 'gardrób'}.pdf`, { type: 'application/pdf' }), hova); }
+  catch (x) { console.error(x); hova.textContent = 'Az útmutató nem készült el. Próbáld újra.'; }
+  gyartFut = false; kepTar.clear();
+}
+$('#gy-szer').onclick = () => szerPdf($('#szer-kesz'));
 $('#fiok-allas').onclick = e => e.target.dataset.v && fiokra(fiok, +e.target.dataset.v);
 $('#gy-front').onclick = () => gyartPdf($('#gy-kesz'), 'front');
 $('#gy-hatfal').onclick = () => gyartPdf($('#gy-kesz'), 'hatfal');
 $('#gy-pdf').onclick = () => gyartPdf($('#gy-kesz'));
 let szm = 'szabas'; try { if (localStorage.getItem('szabas-meret') === 'brutto') szm = 'brutto'; } catch { /* marad a szabásméret */ }
 $('#k-szm').value = szm; $('#k-szm').onchange = e => { szm = e.target.value; $('#gy-kesz').replaceChildren(); try { localStorage.setItem('szabas-meret', szm); } catch { /* privát ablakban csak a bezárásig marad */ } };
-const szabLista = () => G.lapok(gyart).map(l => ({ ...l, anyag: l.anyag.replace(/ \d+$/, ''), fas: G.fas(gyart, l.nev === 'Fiók eleje' ? 'fiok' : 'korpusz') && l.v >= M.V }));
+const szabLista = (be = gyart) => G.lapok(be).map(l => ({ ...l, anyag: l.anyag.replace(/ \d+$/, ''), fas: G.fas(gyart, l.nev === 'Fiók eleje' ? 'fiok' : 'korpusz') && l.v >= M.V }));
 $('#gy-csv').onclick = () => kiad(new File([szabasCsv(szabLista(), gyart.el, szm === 'brutto')], 'Gardrób szabásjegyzék.csv', { type: 'text/csv' }), $('#gy-kesz'));
 $('#gy-xlsx').onclick = () => { const b = szabasXlsx(szabLista(), gyart.el, 'Gardróbszoba, szabásjegyzék', szm === 'brutto'); kiad(new File([b], 'Gardrób szabásjegyzék.xlsx', { type: b.type }), $('#gy-kesz')); };
+// az első frissítésnél a fiókok áthelyezése előtti kiosztás az alap, mert a korábban kiadott PDF-ek azzal készültek
+frissKi = valtozas({ hely: '#gy-frissit', kulcs: vendeg ? 'gardrob-szabas-vendeg' : 'gardrob-szabas', cim: 'Gardróbszoba', lista: () => szabLista(), el: () => gyart.el, alap: () => ({ nev: 'a korábbi terv, a 2. szekrényben 8 fiókkal', L: szabLista({ ...gyart, fiok: { 2: Array(8).fill(1) } }) }), kesz: (b, nev) => kiad(new File([b], nev, { type: b.type }), $('#gy-kesz')) });
 /* ---------- színek, fogantyú, kézzel írt vasalattípusok ---------- */
 const SORSZIN = [['korpusz', 'Korpusz és hátfal'], ['fiok', 'Fiókelőlapok'], ['fogo', 'Fogantyú']];
 function szinPanel() {
@@ -899,6 +913,7 @@ $('#adatlap').onclick = e => {
     const L = gyart.fiok[c.n] ||= Array(G.rekesz(c)).fill(0); L[r] = L[r] ? 0 : 1; ment(); $('#adat-kesz').replaceChildren(); $('#gy-kesz').replaceChildren(); fiokEpit(c); adatlap(); allapot(); gyartas(); $(`[data-r="${r}"]`)?.focus(); return;
   }
   if (elemKattint(e)) return;
+  if (e.target.dataset.szer) { const d = $('#adat-kesz'); d.dataset.n = c.n; szerPdf(d, c.n); return; }
   if (e.target.dataset.gyt !== undefined) { const d = $('#adat-kesz'); d.dataset.n = c.n; gyartPdf(d, c.n, e.target.dataset.gyt); return; }
   if (!m) return;
   if (m === 'elol') nezet('elol', { cab: c.n });

@@ -29,3 +29,9 @@ A színek, a fogantyú, a fiókok és a kapcsolók `gardrob-beallitas` néven a 
 ## Szabásjegyzék a lapszabászatnak
 
 A közös kód a `../kozos/szabas.js`. Excel (.xlsx, két lap: Szabásjegyzék és Összesítő) és CSV (UTF-8, pontosvessző, tizedespont, ékezet nélküli fejléc). Soronként egy lap, élenként az élzáró vastagságával; a szabásméret és a kész méret külön oszlopban is benne van. Választható, hogy a Hossz és a Szélesség élzáró nélkül vagy élzáróval együtt értendő, mert a szabászatok nem egyformán kérik.
+
+## Szerelési útmutató és lapszabászati frissítés
+
+A `src/szereles.js` a tervből egységeket ad (lapok, furatpontok, lépések), a rajzot és a PDF-et a `../kozos/szereles.js` készíti. A furatok helyét és a csavarok számát a `../kozos/kotes.js` számolja a lapok érintkezéséből, és jelzi, ha két furat egymásra esne. Új terv ugyanezt az egységformát adja át.
+
+A „Lapszabászati PDF frissítése” gomb (`../kozos/valtozas.js`) a böngészőben jegyzi meg az utolsó frissítés idejét és laplistáját, és a következő PDF elejére kiírja a különbséget. Az idő ezért eszközönként külön él.

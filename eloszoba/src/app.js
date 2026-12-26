@@ -5,6 +5,8 @@ import * as M from './model.js';
 import { faKep, padloKep, vel } from './anyagok.js';
 import { bikaGeo, ernyotarto } from './dekor.js';
 import { gyartmanyterv } from './gyartas.js';
+import { szereles } from './szereles.js';
+import { valtozas } from '../../kozos/valtozas.js';
 import { szabasCsv, szabasXlsx } from '../../kozos/szabas.js';
 import { martGeo } from './mart.js';
 import { NF_SZIN, NF_MINTA, nfSzin, nfGond } from './nettfront.js';
@@ -372,7 +374,9 @@ function szinez() {
 $('#szinek').onclick = e => { const d = e.target.dataset; if (d.s) { szinek[d.c] = d.s; szinez(); $(`#szinek [data-c="${d.c}"][data-s="${d.s}"]`).focus(); } };
 $('#szinek').onchange = e => { if (e.target.type === 'color') { szinek[e.target.dataset.c] = e.target.value; szinez(); } };
 
+let frissKi = null;                                                      // a lapszabászati frissítőgomb újrarajzolása
 function lista() {
+  frissKi?.();
   const t = (f, S) => `<table class="lista"><thead><tr>${f.map(x => `<th>${x}</th>`).join('')}</tr></thead>${S.map(s => `<tr>${s.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`, F = M.frontlista(D.al), L = M.laplista(D.al);
   $('#l-front').innerHTML = t(['Front', 'Osztás', 'db', 'Kész méret'], F.map(f => [f.tipus, `${f.ow} × ${f.oh}`, f.db, `${f.w} × ${f.h}`])) + `<p class="kis">Szélesség × magasság, ${NF_MINTA[minta].va} mm vastag. Marásminta: ${minta}, ${NF_MINTA[minta].n.toLowerCase()}. Szín: ${frontNev()}.</p>`;
   $('#l-lap').innerHTML = [...new Set(L.map(l => l.anyag))].map(a => { const Q = L.filter(l => l.anyag === a); return `<p class="kis">${a}: ${M.terulet(Q).toLocaleString('hu-HU', { maximumFractionDigits: 1 })} m²</p>` + t(['Méret', 'db', 'Élzárás'], Q.map(l => [`${l.h} × ${l.s}`, l.db, l.el])); }).join('') + `<p class="kis">Élzáró összesen, frontok nélkül: ${M.elMeter(D.al.filter(p => !p.osztas)).toLocaleString('hu-HU', { maximumFractionDigits: 0 })} m, ráhagyás nélkül.</p>` + '<p class="kis">A 36 mm-es fedőlapok két 18 mm-es rétegként szerepelnek. A 2000 mm-es lapot egy darabból kell szabni. A lamellás falpanel nincs a listában.</p>';
@@ -387,7 +391,7 @@ $('#p3 .gombok').onclick = e => {
 };
 // szabásjegyzék: a modell kész méreteiből az élzáró levonva; a 36 mm-es lap két rétegként
 let elz = 1; try { const v = +localStorage.getItem('eloszoba-elzaro'); if ([.4, 1, 2].includes(v)) elz = v; } catch { /* marad az 1 mm */ }
-$('#k-elz').value = String(elz); $('#k-elz').onchange = e => { elz = +e.target.value; $('#szab-kesz').replaceChildren(); try { localStorage.setItem('eloszoba-elzaro', elz); } catch { /* privát ablakban csak a bezárásig marad */ } };
+$('#k-elz').value = String(elz); $('#k-elz').onchange = e => { elz = +e.target.value; frissKi?.(); $('#szab-kesz').replaceChildren(); try { localStorage.setItem('eloszoba-elzaro', elz); } catch { /* privát ablakban csak a bezárásig marad */ } };
 let szm = 'szabas'; try { if (localStorage.getItem('szabas-meret') === 'brutto') szm = 'brutto'; } catch { /* marad a szabásméret */ }
 $('#k-szm').value = szm; $('#k-szm').onchange = e => { szm = e.target.value; $('#szab-kesz').replaceChildren(); try { localStorage.setItem('szabas-meret', szm); } catch { /* privát ablakban csak a bezárásig marad */ } };
 function szabLista() {
@@ -395,7 +399,7 @@ function szabLista() {
     if (p.osztas || ['lab', 'fogo', 'fem', 'rud'].includes(p.anyag)) continue;
     const d = p.a.map((v, i) => p.b[i] - v), T = d.indexOf(Math.min(...d)), [A1, C] = [0, 1, 2].filter(i => i !== T).sort((a, b) => d[b] - d[a]), elH = (p.el || []).filter(q => q[0] === C).length, elS = (p.el || []).filter(q => q[0] === A1).length, hat = p.anyag === 'hat', r = p.reteg || 1;
     const l = { nev: p.nev, anyag: hat ? `MDF hátlap, ${szinNev(p)}` : `Bútorlap, ${szinNev(p)}`, v: hat ? A.hatlap : A.lap, h: d[A1] - elS * elz, s: d[C] - elH * elz, elH, elS, fas: !hat && G[p.anyag].map === faKep, megj: r > 1 ? 'két réteg összeragasztva, 36 mm: az élzáró ragasztás után kerül rá' : '' }, k = JSON.stringify(l), q = m.get(k), hol = kocsik[p.k].userData.k.nev;
-    if (q) { q.db += r; q.H.add(hol); } else m.set(k, { ...l, db: r, H: new Set([hol]) });
+    if (q) { q.db += r; q.H.add(hol); q.P.push(p); } else m.set(k, { ...l, db: r, H: new Set([hol]), P: [p] });
   }
   return [...m.values()].sort((a, b) => a.anyag.localeCompare(b.anyag, 'hu') || b.h - a.h || b.s - a.s).map((l, i) => ({ ...l, jel: `E-${String(i + 1).padStart(2, '0')}`, hol: [...l.H].join(', ') }));
 }
@@ -448,6 +452,16 @@ async function terv(E, cim, osszesit, csakFront) {
   } catch (x) { console.error(x); const p = document.createElement('p'); p.textContent = 'A gyártmányterv nem készült el. Próbáld újra, vagy készítsd el szekrényenként.'; ki = [p]; }
   rajz.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); rajz.setSize(vaszon.parentElement.clientWidth, vaszon.parentElement.clientHeight, false); pdfKeszul = false; b.hidden = true; allapot(); $(csakFront === 'lista' ? '#kesz' : '#terv-kesz')?.replaceChildren(...ki);
 }
+// szerelési útmutató: a lapok a szabásjegyzék jeleit viselik, a frontok F jelet
+async function szerPdf(j, hova) {
+  if (pdfKeszul) return; pdfKeszul = true; const b = $('#betolt'); b.hidden = false; b.textContent = 'Az útmutató készül…'; let ki;
+  try { await new Promise(r => setTimeout(r, 40)); const J = new Map(szabLista().flatMap(l => l.P.map(p => [p, l.jel]))), nev = j ? nevek.find(q => q[0] === j)[1] + (j.length === 2 ? ` ${j}` : '') : '';
+    const f = await szereles({ D, jel: p => J.get(p) || (p.osztas ? 'F' : ''), csak: j, cim: nev, kep: szekrenyKep(j, 'mind', 960, 1300)[0], halad: (i, n) => { b.textContent = `Az útmutató készül… ${i} / ${n}`; } }); ki = letoltok(new File([f], `Szerelési útmutató, előszoba${j ? `, ${nev}` : ''}.pdf`, { type: 'application/pdf' })); }
+  catch (x) { console.error(x); const p = document.createElement('p'); p.textContent = 'Az útmutató nem készült el. Próbáld újra.'; ki = [p]; }
+  rajz.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); rajz.setSize(vaszon.parentElement.clientWidth, vaszon.parentElement.clientHeight, false); pdfKeszul = false; b.hidden = true; allapot(); $(hova)?.replaceChildren(...ki);
+}
+$('#szerek').innerHTML = `<button class="fo" data-j="">Teljes útmutató</button>${nevek.map(([j, n]) => `<button data-j="${j}">${n}${j.length === 2 ? ` ${j}` : ''}</button>`).join('')}`;
+$('#szerek').onclick = e => { const j = e.target.dataset.j; if (j !== undefined) szerPdf(j, '#szer-kesz'); };
 const tervGomb = (s, front) => `<div class="gombok"><button data-terv="1" class="fo">${s}</button>${front ? '<button data-terv="front">Csak a frontok, PDF</button>' : ''}</div><div id="terv-kesz" role="status"></div>${tipusLap()}`;
 $('#p3 .gombok').insertAdjacentHTML('afterbegin', '<button data-terv="front">Frontok gyártmányterve, PDF</button>');
 function tervKattint() {
@@ -461,6 +475,8 @@ function tervKattint() {
 // a vendég a neki küldött linkben kapott beállítással indul; amit ő ment, külön kulcsra kerül
 let kapott = null; try { kapott = JSON.parse(localStorage.getItem('vendeg'))?.b?.eloszoba ?? null; } catch { /* nincs vendégadat */ }
 const MENTKULCS = kapott ? 'eloszoba-beallitas-vendeg' : 'eloszoba-beallitas', MENTK = ['front', 'fal', 'mennyezet', 'el', 'fogo', 'panel', 'led', 'dekor', 'feny'];
+// a frontok a szabásjegyzékben nincsenek benne, de ha változnak, azt is jelezni kell
+const frontSor = () => M.frontlista(D.al).map(f => ({ jel: 'F', nev: f.tipus, anyag: `Front, ${frontNev()}`, v: NF_MINTA[minta].va, h: Math.max(f.h, f.w), s: Math.min(f.h, f.w), db: f.db, elH: 0, elS: 0, hol: 'Frontok', megj: 'kész méret, külön rendelendő' }));
 const beall = () => JSON.stringify({ minta, szinek, be, all: Object.fromEntries(MENTK.map(k => [k, all[k]])) });
 let GYARI = beall(), mentve = GYARI, mentHiba = '';
 function beallit(s) {                                               // csak az ismert és érvényes értékeket veszi át
@@ -521,5 +537,7 @@ function kor(most) {
   }
   requestAnimationFrame(kor);
 }
-epites(); szinez(); adatlap(); kp.aspect = vaszon.clientWidth / vaszon.clientHeight || 1; nezet('persp'); $('#betolt').hidden = true; requestAnimationFrame(kor);
+epites(); szinez(); adatlap();
+frissKi = valtozas({ hely: '#gy-frissit', kulcs: kapott ? 'eloszoba-szabas-vendeg' : 'eloszoba-szabas', cim: 'Előszobabútor', lista: () => [...szabLista(), ...frontSor()], el: () => elz, kesz: (b, nev) => $('#szab-kesz').replaceChildren(...letoltok(new File([b], nev, { type: b.type }))) });       // csak a felépített terv után: a lista abból készül
+kp.aspect = vaszon.clientWidth / vaszon.clientHeight || 1; nezet('persp'); $('#betolt').hidden = true; requestAnimationFrame(kor);
 window.__e = { all, allas, get D() { return D; }, kp, ko, vez, koppint, nezet, rajz, bejarat };

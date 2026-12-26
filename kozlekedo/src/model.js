@@ -2,6 +2,8 @@
 // Tengelyek: x balról jobbra a beugró bal falától, y a padlótól, z a hátsó faltól a közlekedő felé.
 import { meret } from '../../butortervezo/src/korpusz.js';
 import { pantDb } from '../../kozos/pant.js';
+import { csavarok } from '../../kozos/kotes.js';
+import { egysegek } from './kotes.js';
 export const V = 18, HAT = 4, RES = 2;                                       // bútorlap, hátlap, hézag a front körül
 export const ALAP = { w: 1070, h: 2800, tolo: 820, mely: 300, gep: 715, zold: 500, piros: 700, lab: 100, felso: 2200, fent: 100, fal: 5, polc: 4, el: 1 };
 export const MEZO = [                                                        // [kulcs, felirat, legkisebb, legnagyobb]
@@ -22,13 +24,13 @@ export function epit(m = ALAP, fogo = 'rud160', oldal = false, lab = true, vanLe
   const Y = M.teto = M.h - M.fent, ky = M.felso - V, FT = M.h - 5, tx1 = M.zold, tx0 = tx1 - V, um = ky - 4, korbe = [[0, 1], [0, -1], [1, 1], [1, -1]];   // um: a polcos szekrény teteje, 4 mm hézag a betoláshoz
   // Felső szekrény: ez kerül fel először, a mennyezethez és a két falhoz. Az alja dupla lap, a front ráér.
   uj('F', 'Alsó szerelőlap', [x0, ky, hz], [x1, M.felso, zb], 'keret', [[2, 1]], 0); uj('F', 'Felső takaróléc', [x0, Y, zb], [x1, FT, zb + V], 'keret', [[1, -1]], 0);
-  vas.push(['F', 'Rögzítő csavar és tipli', 8, 'a tetőlapon át a mennyezetbe, a mennyezet anyagához választva; ez viseli a tolóajtót is'], ['F', 'Rögzítő csavar és tipli', 6, 'az oldallapokon át a két falba'], ['F', 'Facsavar', 12, 'a két alsó lap összefogatására']);
+  vas.push(['F', 'Rögzítő csavar és tipli', 8, 'a tetőlapon át a mennyezetbe, a mennyezet anyagához választva; ez viseli a tolóajtót is'], ['F', 'Rögzítő csavar és tipli', 6, 'az oldallapokon át a két falba']);
   // Fogadó rész: két 10 cm-es oldalcsík, síntakaró, és a lap, amelyhez a polcos szekrény tolódik
   uj('K', 'Bal oldalcsík', [x0, 0, hz], [bx0, ky, cz], 'keret', [[2, -1]], 1); uj('K', 'Jobb oldalcsík', [bx1, 0, hz], [x1, ky, M.tolo], 'keret', [[2, 1], [2, -1]], 1);
   // a fürdőajtó tokja ennyire áll ki a jobb falból, a léc jobb alsó sarkát 5 mm ráhagyással ki kell fűrészelni
   const kt = Math.min(ky, SZOBA.ajtoMag + 5), kivag = kt > ky - 70 && { a: [M.w - SZOBA.tokKi - 5, ky - 70], b: [x1, kt] };
   uj('K', 'Csatlakozólap', [x0, 0, cz], [tx1, ky, uz], 'keret', [[0, 1]], 1); uj('K', 'Síntakaró léc', [tx1, ky - 70, cz], [x1, ky, uz], 'keret', [[1, -1]], 0, kivag ? { kivag } : {});
-  vas.push(['K', 'Falrögzítő csavar tiplivel', 8, 'a két oldalcsíkhoz'], ['K', 'Facsavar', 6, 'a csatlakozólaphoz, a bal oldalcsík élébe'], ['K', 'Facsavar', 7, 'felülről, a felső szekrény dupla alján át a csatlakozólap és a síntakaró élébe'], ['K', 'Lapos sarokvas', 2, 'a csatlakozólap aljához a padlóra, a polcos szekrény lábazata mögé']);
+  vas.push(['K', 'Falrögzítő csavar tiplivel', 8, 'a két oldalcsíkhoz'], ['K', 'Lapos sarokvas', 2, 'a csatlakozólap aljához a padlóra, a polcos szekrény lábazata mögé']);
   // ajtó: a front a kereten belül, síkban vele
   const ajto = (k, id, nev, a0, a1, b0, b1, pant) => {
     const X0 = a0 + RES, X1 = a1 - RES, Y0 = b0 + RES, Y1 = b1 - RES; uj(k, nev, [X0, Y0, z1 - V], [X1, Y1, z1], 'front', korbe, 1, { mozgo: id, pant });
@@ -49,7 +51,7 @@ export function epit(m = ALAP, fogo = 'rud160', oldal = false, lab = true, vanLe
   if (oldal) uj('P', 'Polcok jobb oldala', [tx0, M.piros, lz], [tx1, um, z1], 'keret', [[2, 1], [1, 1]], 1);
   uj('P', 'Fenéklap', [bx0, M.lab, lz], [ix, M.lab + V, zb], 'keret', [[2, 1]], 0); { const y = Math.round((M.lab + V + py - V) / 2); uj('P', 'Polc', [bx0 + 1, y, lz], [ix - 1, y + V, zb - 10], 'keret', [[2, 1]], 0); vas.push(['P', 'Polctartó', 4, 'polconként 4 db']); }
   if (lab) uj('P', 'Lábazat', [bx0, 0, z1 - 40 - V], [ix, M.lab - 2, z1 - 40], 'keret', [], 0); uj('P', 'Fedőlap', [bx0, py, lz], [tx1, M.piros, z1], 'keret', [[2, 1], [0, 1]], 0, { reteg: 2 });
-  vas.push(['P', 'Állítható bútorláb', 4, `${M.lab} mm magas`], ['P', 'Konfirmát', 16, 'a bal oldal, a hátfal, a fenék és a belső jobb oldal összeépítéséhez; egyik feje sem látszik'], ['P', 'Rövid facsavar, 4 × 30 mm', 6, 'belülről, a belső jobb oldalon át a külső takarólapba; hosszabb kívül átjönne'], ['P', 'Facsavar, 4 × 30 mm', 8, 'a fedőlap alsó lapja felülről a korpuszra, majd a felső lap alulról az alsóhoz; így fent sem látszik'], ...(oldal ? [['P', 'Facsavar', 8, 'a polcok jobb oldalához: hátulról a hátfalon át és alulról a fedőlapon át']] : []), ['P', 'Oldható összehúzó csavar', 4, 'a csatlakozólaphoz fogja a szekrényt, oldva az egész kihúzható']); ajto('P', 'also', 'Alsó ajtó', bx0, tx1 + RES, M.lab, py, 'bal');
+  vas.push(['P', 'Állítható bútorláb', 4, `${M.lab} mm magas`], ['P', 'Oldható összehúzó csavar', 4, 'a csatlakozólaphoz fogja a szekrényt, oldva az egész kihúzható']); ajto('P', 'also', 'Alsó ajtó', bx0, tx1 + RES, M.lab, py, 'bal');
   const sz = jx - bx0, n = Math.floor((sz + LAMELLA.koz) / (LAMELLA.sz + LAMELLA.koz)), koz = (sz - n * LAMELLA.sz) / (n - 1), lam = [];
   for (let i = 0; i < n; i++) { const x = bx0 + i * (LAMELLA.sz + koz); lam.push([x, x + LAMELLA.sz]); }
   const ps = (um - M.piros - (M.polc + 1) * 2 * V) / (M.polc + 1), led = [], sor = [];
@@ -60,7 +62,7 @@ export function epit(m = ALAP, fogo = 'rud160', oldal = false, lab = true, vanLe
     if (vanLed) uj('P', 'LED-profil', [bx0 + 20, t - .6, z1 - 66], [jx - 20, t, z1 - 48], 'led', [], 0);        // a polc alsó síkjába süllyesztve
   }
   if (vanLed) vas.push(['P', 'LED-szalag süllyesztett alumínium profilban', led.length, `${sz - 40} mm, meleg fehér (3000 K), 18 × 8 mm-es horonyba`], ['P', 'LED-tápegység', 1, '24 V, szerelhető helyen, dugaszolható vezetékkel']);
-  vas.push(['P', 'Lamellás akusztikus falpanel', M.polc + 1, `${sz} × ${Math.round(ps)} mm-es darab a polcok közé, kb. ${n} lamella, fekete filc hátlappal, ${LAMELLA.v} mm vastag`], ['P', 'Facsavar', (M.polc + 1) * 5, 'polconként 5 db, hátulról a hátfalon át a polcba']);
+  vas.push(['P', 'Lamellás akusztikus falpanel', M.polc + 1, `${sz} × ${Math.round(ps)} mm-es darab a polcok közé, kb. ${n} lamella, fekete filc hátlappal, ${LAMELLA.v} mm vastag`]);
   // Tolóajtó: a polcos rész mögé csúszik
   const a0 = tx1 - 20, a1 = bx1 - 3, ut = Math.min(a0 - bx0 - 5, a1 - tx1 - 92); /* nyitva is kilóg 92 mm, ott a fogantyú */ uj('T', 'Tolóajtó', [a0, 8, tz], [a1, ky - 34, tz + V], 'front', korbe, 1, { mozgo: 'tolo' }); mozgo.push({ id: 'tolo', k: 'T', t: 'tolo', nev: 'Tolóajtó', ut: -ut });
   uj('T', 'Futósín', [bx0, ky - 29.5, tz + V - 41.5], [bx1, ky, tz + V - 12], 'fem', [], 0); uj('T', 'Süllyesztett fogantyú', [a1 - 66, 990, tz + V], [a1 - 26, 1110, tz + V + 1.5], 'fem', [], 1, { mozgo: 'tolo' });
@@ -68,7 +70,11 @@ export function epit(m = ALAP, fogo = 'rud160', oldal = false, lab = true, vanLe
   const nyilas = bx1 - tx1, szabad = Math.min(nyilas, a0 + ut - bx0 >= 0 ? bx1 - (a1 - ut) : 0), mely = z1 - uz;
   if (ky < SZOBA.ajtoMag + 5) gond.push(`A felső szekrény beleér a fürdőajtó tokjába: az alja legalább ${SZOBA.ajtoMag + 5 + V} mm magasan legyen.`);
   if (M.gep > hz - 5) gond.push(`A gépészet beleér a szerelőcsíkok és a szerelőlap helyébe: legfeljebb ${hz - 5} mm-re állhat ki a hátsó faltól.`); if (M.w - tx1 < 500) gond.push('A polcos rész mellett 500 mm-nél kevesebb hely marad a fürdőajtóhoz.'); if (z1 > SZOBA.lampa[1] - 100 && Y > M.h - 100) gond.push('A felső szekrény eléri a mennyezeti lámpát.'); else if (z1 > SZOBA.lampa[1] - 100) gond.push('A felső szekrény a mennyezeti lámpa alá ér.'); if (ps < 150) gond.push(`A polcok között csak ${Math.round(ps)} mm marad.`); if (M.piros + 700 > ky) gond.push('Kevés hely marad a polcos résznek.');
-  return { al, mozgo, vas, gond, M, led, sor, adat: { keret: [x0, x1], belso: [bx0, bx1], tarto: [tx0, tx1], jx, hz, kz, tz, cz, uz, z1, ky, um, Y, ps: Math.round(ps), mely, nyilas, kiall: z1 - M.tolo, szabad: Math.round(szabad), n, koz: Math.round(koz * 10) / 10 } };
+  const adat = { keret: [x0, x1], belso: [bx0, bx1], tarto: [tx0, tx1], jx, hz, kz, tz, cz, uz, z1, ky, um, Y, ps: Math.round(ps), mely, nyilas, kiall: z1 - M.tolo, szabad: Math.round(szabad), n, koz: Math.round(koz * 10) / 10 };
+  // a kötőcsavarok darabszáma a szerelési útmutató furataiból, így a két PDF mindig egyezik
+  const CS = { konfirmat: 'Konfirmát, 7 × 50 mm', facsavar: 'Facsavar, 5 × 60 mm', rovid: 'Facsavar, 4 × 30 mm' }, HV = { Fkonfirmat: 'a felső szekrény összeépítéséhez, a hátlappal együtt', Frovid: 'belülről a fenéklapon át az alsó szerelőlapba', Kfacsavar: 'a csatlakozólaphoz a bal oldalcsík élébe 6, felülről a felső szekrény dupla alján át 7', Pkonfirmat: 'a bal oldal, a hátfal, a fenék, a belső jobb oldal és a polcok összeépítéséhez; egyik feje sem látszik', Pfacsavar: 'hátulról a hátfalon át, polconként 5' + (oldal ? ', és a polcok jobb oldalához' : ''), Provid: 'belülről a külső takarólapba és alulról a fedőlap felső rétegébe; hosszabb kívül átjönne' };
+  for (const [k, u] of Object.entries(egysegek({ al, adat, M }))) for (const [t, n] of Object.entries(csavarok(u))) if (CS[t]) vas.push([k, CS[t], n, HV[k + t] || '']);
+  return { al, mozgo, vas, gond, M, led, sor, adat };
 }
 export const LAPOK = new Set(['keret', 'belso', 'front', 'hat']);
 const ker = v => Math.round(v * 10) / 10;

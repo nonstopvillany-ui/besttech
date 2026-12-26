@@ -6,7 +6,7 @@ export const HATLAP_KI = 5;                                         // a 3 mm-es
 export const TABLA = [2800, 2070];                                  // bútorlaptábla
 // el: a látható élek élzárója; fiok: szekrényenként, hogy az alsó korpusz melyik rekeszében van fiók (alulról, soronként balról)
 export const rekesz = c => (c.lift ? 2 : 1) * ALSO_FAKK.length;
-export const ALAP = { el: 1, fiok: { 2: Array(8).fill(1) } };
+export const ALAP = { el: 1, fiok: { 6: Array(4).fill(1), 7: Array(4).fill(1) } };
 // Választható színek és fogantyúk. A fa: igaz színekre erezet kerül. A 'korpusz' érték: ugyanaz, mint a korpusz.
 export const SZIN = {
   korpusz: { 'fehér': '#f3f3f2', 'világosszürke': '#c4c5c3', homok: '#cbbba3', antracit: '#4a4e52', 'világos tölgy': '#d9b88b', 'natúr tölgy': '#c6a275', 'füstölt tölgy': '#8a6544', 'dió': '#6f4a30' },
