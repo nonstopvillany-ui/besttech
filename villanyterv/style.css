@@ -157,3 +157,5 @@ select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px s
  #papir{display:block}#papir>svg{display:block;width:296mm;height:209mm;break-after:page}#papir>svg:last-child{break-after:auto}
  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+.ev{fill:none;stroke:#1d1b19;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}.ev.vek{stroke-width:4}.ev.szagg{stroke-dasharray:16 14}.ev.gyujto{stroke-width:14}.evd{fill:#fff;stroke:#1d1b19;stroke-width:6}.evh{fill:none;pointer-events:all}.evk{cursor:pointer}.evk.ki .evh{fill:#e8eefc;stroke:#1f49d6;stroke-width:6}
+svg .et{font-size:36px;font-weight:500;fill:#26231f;text-anchor:start!important}svg .et.fo{font-size:42px;font-weight:700}svg .et.kis{font-size:30px}svg .et.kozep{font-size:32px;font-weight:700;text-anchor:middle!important}svg .et.veg{font-size:40px;text-anchor:end!important}svg .et.veg.kis{font-size:34px;fill:#5a554d}svg .et.halk3{fill:#8b857b;font-weight:400}svg .et.piros{font-size:32px;fill:#b3261e;font-weight:600}
