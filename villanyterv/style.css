@@ -67,7 +67,7 @@ thead th{font-weight:650}
 .szoba.tiszta path{fill:#fff;stroke:#26231f;stroke-width:14;stroke-dasharray:none;stroke-opacity:1}
 .szoba.ki path{fill:#1f49d61c;stroke:#1f49d6;stroke-opacity:1;stroke-width:22}
 .sznev{font-size:170px;font-weight:650;fill:#6b655c}
-.tomor{fill:#bfb8ad}.falvonal{fill:none;stroke:#bfb8ad;stroke-width:200;stroke-linecap:square}
+.falki{fill:none;stroke:#c0271c;stroke-width:90;stroke-linecap:round;pointer-events:none}.tomor{fill:#bfb8ad}.falvonal{fill:none;stroke:#bfb8ad;stroke-width:200;stroke-linecap:square}
 .nyil rect{fill:#fff;stroke:#26231f;stroke-width:12}.nyil.ablak rect{fill:#d9ebf5}.nyil path{stroke:#26231f;stroke-width:12}
 .nyil.ki rect,.fnyil.ki rect{stroke:#1f49d6;stroke-width:26}
 .vazlat{fill:#1f49d61c;stroke:#1f49d6;stroke-width:20}.sp{fill:#1f49d6}.sp.elso{fill:#c0271c}
