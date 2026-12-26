@@ -2,7 +2,7 @@
 import { SZOBA } from './model.js';
 import { CSESZE, pantHely } from '../../kozos/pant.js';
 const KEK = '#1f49d6', INK = '#26231f', fx = v => Math.round(v * 10) / 10;
-function lap() {
+export function lap() {
   const S = []; let B = [1e9, 1e9, -1e9, -1e9]; const bel = (...p) => { for (let i = 0; i < p.length; i += 2) B = [Math.min(B[0], p[i]), Math.min(B[1], p[i + 1]), Math.max(B[2], p[i]), Math.max(B[3], p[i + 1])]; };
   const t = { B: () => B, rect(a, b, c, d, o = {}) { bel(a, b, c, d); S.push(`<rect x="${fx(Math.min(a, c))}" y="${fx(Math.min(b, d))}" width="${fx(Math.abs(c - a))}" height="${fx(Math.abs(d - b))}" fill="${o.f || 'none'}" stroke="${o.s || INK}" stroke-width="${o.v || 3}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`); },
     vonal(a, b, c, d, o = {}) { bel(a, b, c, d); S.push(`<path d="M${fx(a)} ${fx(b)}L${fx(c)} ${fx(d)}" stroke="${o.s || INK}" stroke-width="${o.v || 3}" fill="none"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`); },

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<script>if (/^\/besttech\/nappali\/(index\.html)?$/.test(location.pathname) && localStorage.getItem('belepve') !== 'e932ee487ec60644124ae736ddc51dc03748556a1e5e7036d5918520ce27d0d5' && !(JSON.parse(localStorage.getItem('vendeg') || '{}').t || []).includes('nappali')) location.replace('../');</script>
+<title>Nappali polc</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <a id="fooldal" href="../" hidden>Főoldal</a><script>document.getElementById('fooldal').hidden = !/\/nappali\//.test(location.pathname);</script>
+  <h1>Nappali polc</h1>
+  <nav id="nezetek" aria-label="Nézetek"><button data-nezet="persp">Nappali</button><button data-nezet="bal">Bal oldal</button><button data-nezet="jobb">Jobb oldal</button><button data-nezet="kozel">Közelről</button><button data-nezet="felul">Felülről</button></nav>
+</header>
+<main>
+  <section id="ter" aria-label="3D modell">
+    <canvas id="vaszon" tabindex="0" aria-label="A nappali polc forgatható 3D modellje"></canvas>
+    <p id="alkatresz" role="status" hidden></p>
+    <p id="betolt">A modell betöltése…</p>
+  </section>
+  <aside>
+    <div id="fulek" role="tablist">
+      <button role="tab" id="f1" aria-controls="p1" aria-selected="true">Polc</button>
+      <button role="tab" id="f2" aria-controls="p2" aria-selected="false">Megjelenítés</button>
+      <button role="tab" id="f3" aria-controls="p3" aria-selected="false">Gyártás</button>
+      <button role="tab" id="f4" aria-controls="p4" aria-selected="false">Egyeztetés</button>
+    </div>
+    <section role="tabpanel" id="p1" aria-labelledby="f1">
+      <h2>Melyik oldal megy a sarokba</h2>
+      <div class="lift"><span>A sarokig ér</span><div class="szeg" id="sarok" role="group" aria-label="Melyik oldal ér a sarokig"><button data-s="bal">Bal</button><button data-s="jobb">Jobb</button></div></div>
+      <p class="kis">A másik oldal ennek az elejéhez csatlakozik, mert a polcok más magasságban vannak.</p>
+      <h2>Méretek milliméterben</h2>
+      <div id="gondok" role="alert"></div>
+      <div id="meretek"></div>
+      <div class="gombok"><button id="alapmeret">Eredeti méretek</button></div>
+      <table id="adatok"></table>
+      <h2>Rajzok</h2>
+      <div class="gombok" id="rajzval"><button data-r="ketto">Kiterítve</button><button data-r="B">Bal oldal</button><button data-r="J">Jobb oldal</button><button data-r="felul">Felülről</button><button data-r="oldalt">Oldalról</button></div>
+      <div id="rajzok"></div>
+      <p class="kis">Fekete körben a polclap, fehér körben a keret száma, a műszaki rajz szerint.</p>
+    </section>
+    <section role="tabpanel" id="p2" aria-labelledby="f2" hidden>
+      <h2>Színek</h2>
+      <div id="szinek"></div>
+      <p class="kis">A színek a képernyőn közelítések, rendelés előtt valódi mintát kell nézni.</p>
+      <h2>Világítás</h2>
+      <label class="kap"><span>LED-szalag a polcokba marva</span><input type="checkbox" data-k="ledvan"></label>
+      <label class="kap"><span>LED világít</span><input type="checkbox" data-k="led"></label>
+      <label class="kap"><span>Esti hangulat</span><input type="checkbox" data-k="este"></label>
+      <h2>Láthatóság</h2>
+      <label class="kap"><span>Lamellás panelek</span><input type="checkbox" data-k="panel"></label>
+      <label class="kap"><span>Dísztárgyak a polcokon</span><input type="checkbox" data-k="disz"></label>
+      <label class="kap"><span>Kanapék</span><input type="checkbox" data-k="kanape"></label>
+      <label class="kap"><span>Növények az ablaknál</span><input type="checkbox" data-k="noveny"></label>
+      <label class="kap"><span>Falak és mennyezet</span><input type="checkbox" data-k="fal"></label>
+      <label class="csu"><span>Szétszedett nézet <output id="robb-ki"></output></span><input type="range" id="k-robb" min="0" max="100" value="0"></label>
+    </section>
+    <section role="tabpanel" id="p3" aria-labelledby="f3" hidden>
+      <p class="kis">Előzetes terv. Rendelés előtt az Egyeztetés fül pontjait tisztázni kell.</p>
+      <h2>Gyártmányterv PDF-ben</h2>
+      <div class="gombok" id="pdfek"></div><div id="pdf-kesz" role="status"></div>
+      <h2>Szerelési útmutató</h2>
+      <p class="kis">Nyomtatható PDF: vágás, hegesztés, furatok, polclapok, majd lépésenként az összerakás és a falhoz rögzítés.</p>
+      <div class="gombok" id="szerek"></div><div id="szer-kesz" role="status"></div>
+      <h2>Szabásjegyzék</h2>
+      <p class="kis">A pallók és a zártszelvény darabjai, kész, külső méretekkel.</p>
+      <div class="gombok" id="szabas"><button data-sz="xlsx">Excel</button><button data-sz="csv">CSV</button></div><div id="gy-frissit"></div><div id="szab-kesz" role="status"></div>
+      <h2>Pallók</h2><div id="l-lap"></div>
+      <h2>Zártszelvény</h2><div id="l-fem"></div>
+      <h2>Csavarok és beszerzendő</h2><div id="l-vas"></div>
+    </section>
+    <section role="tabpanel" id="p4" aria-labelledby="f4" hidden><div id="egyeztetes"></div></section>
+  </aside>
+</main>
+<script>/*JS*/</script>
+</body>
+</html>

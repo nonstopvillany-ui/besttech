@@ -2,10 +2,10 @@
 // Ebből jönnek a lágy árnyékok, a sarkok természetes sötétedése és a sima élek.
 import * as THREE from 'three';
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
-export function fenykep(rajz, szinter, allas) {                                // allas(): { elo: [a mozgás közbeni fények], lampa: Vector3 | null, ledek: [{ x0, x1, y, z }] }
+export function fenykep(rajz, szinter, allas, { kozep = [.5, 1.4, 1.1], terj = 1.9, nyit = [0, 0, 1], ereje = 1 } = {}) {   // kozep: ide néz a környezeti fény, terj: az árnyék fél szélessége, nyit: a szoba nyitott oldala; // allas(): { elo: [a mozgás közbeni fények], lampa: Vector3 | null, ledek: [{ x0, x1, y, z }] }
   const cel = (m = 0) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: m }), egy = cel(), gyujto = cel(), elokep = cel(4), meret = new THREE.Vector2();
   const spot = (c, r) => { const l = new THREE.SpotLight(c, 0, 0, 1.36, .5, 2); l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.camera.near = r; l.shadow.bias = -.0006; l.shadow.normalBias = .004; return l; };
-  const eg = new THREE.DirectionalLight('#fff', 0), lampa = spot('#fff1df', .05), led = spot('#ffd2a0', .003); eg.castShadow = true; eg.shadow.mapSize.set(2048, 2048); Object.assign(eg.shadow.camera, { left: -1.9, right: 1.9, top: 1.9, bottom: -1.9, near: .1, far: 9 }); eg.shadow.bias = -.0005; eg.shadow.normalBias = .006; led.angle = 1.42; led.penumbra = .3;
+  const eg = new THREE.DirectionalLight('#fff', 0), lampa = spot('#fff1df', .05), led = spot('#ffd2a0', .003); eg.castShadow = true; eg.shadow.mapSize.set(2048, 2048); Object.assign(eg.shadow.camera, { left: -terj, right: terj, top: terj, bottom: -terj, near: .1, far: 9 }); eg.shadow.bias = -.0005; eg.shadow.normalBias = .006; led.angle = 1.42; led.penumbra = .3;
   const F = [eg, lampa, led]; for (const l of F) { l.visible = false; szinter.add(l, l.target); }
   const lapKam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), lapSz = new THREE.Scene(); quad.frustumCulled = false; lapSz.add(quad);
   const vs = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }';
@@ -16,10 +16,10 @@ export function fenykep(rajz, szinter, allas) {                                /
   function minta(kam, sor, N, A) {
     const i = sor * 37 % N;                                                     // a gömböt már az első néhány minta is bejárja; N nem osztható 37-tel
     // környezeti fény: egyenletes irányokból, a nyitott közlekedő felől erősebben, a padló felől melegebben
-    const h = 1 - 2 * (i + .5) / N, a = i * 2.399963, s = Math.sqrt(1 - h * h); v.set(Math.cos(a) * s, h, Math.sin(a) * s); eg.target.position.set(.5, 1.4, 1.1); eg.position.copy(v).multiplyScalar(4.5).add(eg.target.position); eg.color.set(h < -.1 ? '#d9c4b0' : '#fffdfa'); eg.intensity = (h < -.1 ? 3.4 : 6.2) * (1 + .55 * v.z);
+    const h = 1 - 2 * (i + .5) / N, a = i * 2.399963, s = Math.sqrt(1 - h * h); v.set(Math.cos(a) * s, h, Math.sin(a) * s); eg.target.position.set(...kozep); eg.position.copy(v).multiplyScalar(4.5).add(eg.target.position); eg.color.set(h < -.1 ? '#d9c4b0' : '#fffdfa'); eg.intensity = (h < -.1 ? 3.4 : 6.2) * (1 + .55 * (v.x * nyit[0] + v.y * nyit[1] + v.z * nyit[2])) * ereje * (A.ereje ?? 1);
     lampa.intensity = 0; led.intensity = 0; const j = halton(sor + 1, 3), q = halton(sor + 1, 2);
     if (A.lampa) { const r = Math.sqrt(q) * .13, f = j * 6.283; lampa.position.copy(A.lampa); lampa.position.x += Math.cos(f) * r; lampa.position.z += Math.sin(f) * r; lampa.target.position.copy(lampa.position).setY(0); lampa.intensity = 3.4; }
-    if (A.ledek.length) { const L = A.ledek[sor % A.ledek.length]; led.position.set(L.x0 + (L.x1 - L.x0) * halton(Math.floor(sor / A.ledek.length) + 1, 2), L.y - .006, L.z); led.target.position.copy(led.position).setY(0); led.intensity = .3 * A.ledek.length; }
+    if (A.ledek.length) { const L = A.ledek[sor % A.ledek.length]; const t = halton(Math.floor(sor / A.ledek.length) + 1, 2); led.position.set(L.x0 + (L.x1 - L.x0) * t, L.y - .006, L.z + ((L.z1 ?? L.z) - L.z) * t); led.target.position.copy(led.position).setY(0); led.intensity = .3 * A.ledek.length; }
     rajz.getDrawingBufferSize(meret); kam.setViewOffset(meret.x, meret.y, q - .5, j - .5, meret.x, meret.y); rajz.setRenderTarget(egy); rajz.render(szinter, kam); kam.clearViewOffset();
     const ac = rajz.autoClear; rajz.autoClear = false; if (!sor) { rajz.setRenderTarget(gyujto); rajz.setClearColor(0, 0); rajz.clear(); } lap(hozzaad, gyujto); rajz.autoClear = ac;
   }

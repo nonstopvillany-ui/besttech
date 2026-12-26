@@ -80,6 +80,10 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;accent-color:v
       <img src="kepek/kozlekedo.jpg" width="1140" height="680" alt="Tölgy színű beépített szekrény világított polcokkal és tolóajtóval">
       <span><h2>Közlekedő szekrény</h2><p>A gépészet elé épített szekrény 3D-ben, világított polcokkal, tolóajtóval és gyártmánytervvel</p></span>
     </a></li>
+    <li data-terv="nappali"><a href="nappali/">
+      <img src="kepek/nappali.jpg" width="1140" height="680" alt="Sarokpolc a nappaliban, sötét fa polclapok fekete fémkereteken, világított lamellás hátfalakkal">
+      <span><h2>Nappali polc</h2><p>Sarokpolc fapallóból és fémkeretekből 3D-ben, vágólistával, keretrajzokkal és gyártmánytervvel</p></span>
+    </a></li>
     <li data-terv="villanyterv" data-sajat><a href="villanyterv/"><img src="kepek/villanyterv.jpg" width="1140" height="680" alt=""><span><h2>Villanyterv</h2><p>Kapcsolók, dugaljak, dobozok és lámpák az alaprajzon, beméretezett fali nézettel és 3D-ben.</p></span></a>
       <div class="atad"><button id="prog" type="button">Programkód letöltése</button> <span id="progver"></span>
         <p id="proghir" role="status">A másik Claude Code-nak, az app.besttech.hu-hoz.</p>
@@ -174,8 +178,8 @@ const ujJelszo = () => { $('vjelszo').value = 'terv-' + String(1000 + crypto.get
 const el = (n, o = {}, ...gy) => { const x = Object.assign(document.createElement(n), o); x.append(...gy); return x; };
 for (const k of kartyak) if (!('sajat' in k.dataset)) $('melyik').append(el('label', {}, el('input', { type: 'checkbox', value: k.dataset.terv }), cim(k.dataset.terv)));
 // az ezen az eszközön elmentett színek, fogantyú és fiókok is a linkbe kerülnek (az előszobánál gombbal, a többinél magától mentődik)
-const VISZ = ['eloszoba', 'gardrob', 'kozlekedo'], NEV = { eloszoba: 'Az előszoba', gardrob: 'A gardrób', kozlekedo: 'A közlekedő szekrény' }, elment = k => olvas(k + '-beallitas', null), vitt = () => VISZ.filter(k => $('melyik').querySelector(`[value=${k}]`)?.checked);
-const viszi = () => { const L = vitt(); $('viszi').hidden = !L.length; $('viszi').textContent = L.map(k => elment(k) ? `${NEV[k]} azokkal a színekkel és fogantyúval megy el, ${k === 'eloszoba' ? 'amelyeket ezen az eszközön megtartottál' : 'amelyek ezen az eszközön be vannak állítva'}.` : k === 'eloszoba' ? 'Az előszoba most az eredeti beállítással megy el. Ha a saját színeidet küldenéd, előbb ott nyomd meg a Beállítások megtartása gombot.' : `${NEV[k]} most az eredeti beállítással megy el.`).join(' ') + ' Ha később módosítasz, készíts új linket.'; };
+const VISZ = ['eloszoba', 'gardrob', 'kozlekedo', 'nappali'], NEV = { eloszoba: 'Az előszoba', gardrob: 'A gardrób', kozlekedo: 'A közlekedő szekrény', nappali: 'A nappali polc' }, elment = k => olvas(k + '-beallitas', null), vitt = () => VISZ.filter(k => $('melyik').querySelector(`[value=${k}]`)?.checked);
+const viszi = () => { const L = vitt(); $('viszi').hidden = !L.length; $('viszi').textContent = L.map(k => elment(k) ? `${NEV[k]} azokkal a színekkel és beállításokkal megy el, ${k === 'eloszoba' ? 'amelyeket ezen az eszközön megtartottál' : 'amelyek ezen az eszközön be vannak állítva'}.` : k === 'eloszoba' ? 'Az előszoba most az eredeti beállítással megy el. Ha a saját színeidet küldenéd, előbb ott nyomd meg a Beállítások megtartása gombot.' : `${NEV[k]} most az eredeti beállítással megy el.`).join(' ') + ' Ha később módosítasz, készíts új linket.'; };
 $('melyik').onchange = viszi;
 const uzenet = m => `Látványterv: ${m.link}\nJelszó: ${m.j}`;
 const lista = () => {
