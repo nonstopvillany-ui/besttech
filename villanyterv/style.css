@@ -36,6 +36,7 @@ header{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1p
 #sugo{position:absolute;left:10px;top:10px;background:#fffffff0;color:var(--ink);border:1px solid var(--vonal);border-radius:7px;padding:5px 11px;font-size:15px;pointer-events:none;max-width:calc(100% - 20px)}
 #sugo:empty{display:none}
 #nagyit{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+#rajzsav{position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:calc(100% - 210px)}#rajzsav[hidden]{display:none}#rajzsav strong{background:#fffffff0;border-radius:8px;padding:6px 10px}#rajzsav [aria-pressed=true]:not(.szeg *){background:var(--jel-h);border-color:var(--jel);color:var(--jel)}.takaro{fill:#fff;fill-rule:evenodd;pointer-events:none}
 #nagyit button{min-width:44px;font-weight:600}
 #panel{overflow-y:auto;border-left:1px solid var(--vonal);padding:16px;display:flex;flex-direction:column;gap:14px}
 #panel>*{flex-shrink:0}
@@ -59,7 +60,7 @@ thead th{font-weight:650}
 #gelem .m,#papir .m{font-size:150px;font-weight:650;fill:#0c3bd0;paint-order:stroke;stroke:#fff;stroke-width:40px;stroke-linejoin:round}
 #gelem .m[text-anchor=start],#papir .m[text-anchor=start],.mag[text-anchor=start]{text-anchor:start!important}
 #gelem .m[text-anchor=end],#papir .m[text-anchor=end],.mag[text-anchor=end]{text-anchor:end!important}
-.kotv{fill:none;stroke:#0c3bd0;stroke-width:16}.kotv.ez{stroke:#d9730d;stroke-width:28}
+#gkot,#gmeret{pointer-events:none}.kotv{fill:none;stroke:#0c3bd0;stroke-width:16}.kotv.ez{stroke:#d9730d;stroke-width:28}
 .friss{background:#f7f4ef;border-radius:10px;padding:12px}.friss legend{float:left;width:100%}
 .ujl{display:grid;gap:6px}.ujl button{justify-content:flex-start}.ujl button[aria-pressed=true]{background:var(--jel-h);border-color:var(--jel);color:var(--jel);font-weight:600}.kap input{flex:none}.elem.kot .fog{fill:#d9730d33;stroke:#d9730d;stroke-width:14}
 .kotg{text-align:left;justify-content:flex-start!important;padding-block:8px!important;line-height:1.25}
@@ -84,6 +85,8 @@ thead th{font-weight:650}
 
 .csomod .csofog{pointer-events:stroke}.csomod .cso{cursor:pointer}.cso.ki .csov{stroke:#d9730d;stroke-opacity:1}
 .fe rect,.fe circle{fill:#fff;stroke:#0c3bd0;stroke-width:5}.fe .keret{stroke-width:7}.fe path{fill:none;stroke:#0c3bd0;stroke-width:4}.fe path.v{stroke-width:9;stroke-linecap:round}.fe .kij{fill:#d5e4d0;stroke-width:3}
+.fe .dobf circle{fill:#fff;stroke:#0c3bd0;stroke-width:5}.fe .dobf .dfog{fill:transparent;stroke:none}.fe .dobf .b{stroke-width:2}.fe .dobf.mely circle{fill:#0c3bd0}.fe .dobf text{fill:#fff;font-weight:700}.fe .dobf.ez circle{stroke:#d9730d;stroke-width:10}.fe .dobf.ez .b{stroke-width:2}
+.dobozok{display:grid;gap:8px}.dobsor{display:grid;grid-template-columns:1fr;gap:4px;padding:6px 8px;border-radius:9px;border:1px solid var(--vonal)}.dobsor>button{text-align:left;justify-content:flex-start}.dobsor.ez{border-color:#d9730d;box-shadow:0 0 0 1px #d9730d}
 .fe .fog{fill:transparent;stroke:none}
 .fe .nyil2,.fe .er{fill:#0c3bd0;stroke:none}
 .apro{fill:#0c3bd0;font-weight:650}
@@ -143,7 +146,7 @@ select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px s
  #eszkozok{flex-direction:row;overflow:auto hidden;border-right:0;border-bottom:1px solid var(--vonal);align-items:center}
  #eszkozok button{white-space:nowrap}#eszkozok h3{margin:0 4px 0 14px;white-space:nowrap}
  .terkep{max-height:90px}
- #nagyit{display:none}
+ #nagyit{display:none}#rajzsav{max-width:calc(100% - 20px)}
 }
 @media print{
  @page{size:A4 landscape;margin:0}
