@@ -6,6 +6,8 @@ export const SZOBA = { x: 5150, z: 3000, y: 2840, gardrob: 2068 };
 export const BUTOR_Y = 2740;               // bútormagasság (alaprajz)
 export const ATJARO = { z0: 1820, z1: 2600, y: 2100, x0: 2050, x1: 2068 };
 export const FURDO = { z0: 1070, z1: 2030, y: 2100 };     // magasság feltételezett
+// A fürdőajtó kilincse: magassága és kiállása a helyszínen mért, a kar vastagsága, hossza és távolsága az ajtótok szélétől feltételezett. Az u a fürdőajtó alsó fal felőli szélétől számít.
+export const KILINCS = { y: 1070, ki: 90, v: 20, u0: 80, u1: 205 };
 export const BEJARAT = { x0: 4120, x1: 5080, y: 2100 };   // magasság feltételezett
 export const ABLAK = { x0: 710, x1: 1590, y: 2400 };         // 880 × 2400 mm, padlóig ér; a két szekrény közti 1000 mm közepén (helye feltételezett)
 export const ERKELY = { z0: 320, z1: 2120, y: 2400 };        // 1800 × 2400 mm kétszárnyú erkélyajtó; helye a fotóból mérve

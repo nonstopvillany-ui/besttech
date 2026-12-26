@@ -1,7 +1,7 @@
 // Gyártmányterv: a modell lapjaiból szabásjegyzék, élzárás, vasalat és műhelyrajz. Minden méret mm.
 import * as M from './model.js';
 
-const { V, HDF, SZEKRENYEK, ALSO_FAKK, FELSO_FAKK, LIFT, hatlap } = M;
+const { V, HDF, SZEKRENYEK, ALSO_FAKK, FELSO_FAKK, LIFT, KILINCS, FURDO, hatlap } = M;
 export const HATLAP_KI = 5;                                         // a 3 mm-es hátlap ennyivel kisebb a korpusz szélességénél és magasságánál
 export const TABLA = [2800, 2070];                                  // bútorlaptábla
 // el: a látható élek élzárója; fiok: szekrényenként, hogy az alsó korpusz melyik rekeszében van fiók (alulról, soronként balról)
@@ -31,6 +31,12 @@ export const sz = v => (Math.round(v * 10) / 10).toLocaleString('hu-HU', { maxim
 // Fölötte 50 mm nyúlórés. Kétoldali golyós teleszkópsín, oldalanként 12,7 mm hellyel.
 export const FIOK = { res: 50, hezag: 3, sinHely: 13, sinY: 60, alj: 20, mag: 200 };
 export const sinHossz = c => c.d >= 600 ? 550 : 350;
+// A fürdőajtó kilincse a 2. szekrény kihúzott fiókjainak útjában: melyik sor ütközik (alulról 1-től), illetve mekkora a függőleges hely fölötte és alatta
+export function kilincsUt(be) {
+  const c = SZEKRENYEK[1], K = KILINCS, y0 = K.y - K.v / 2, y1 = K.y + K.v / 2, z0 = FURDO.z1 - K.u1, z1 = FURDO.z1 - K.u0;
+  const L = fiokok(c, be).filter(f => c.kezd + f.elo.u0 < K.ki && c.hat - c.d - (f.doboz.hossz - 30) < z1 && c.hat - c.d > z0);
+  return { utkozik: L.filter(f => f.elo.y0 < y1 && f.elo.y1 > y0).map(f => f.sor + 1), folul: Math.min(...L.filter(f => f.elo.y0 >= y1).map(f => f.elo.y0 - y1)), alul: Math.min(...L.filter(f => f.elo.y1 <= y0).map(f => y0 - f.elo.y1)) };
+}
 export function fiokok(c, be) {
   const L = [], w = c.w, sin = sinHossz(c), osz = c.lift ? 2 : 1, nyil = (w - (osz + 1) * V) / osz; let y = 100 + V;
   ALSO_FAKK.forEach((f, sor) => {
