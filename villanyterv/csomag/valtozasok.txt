@@ -1,0 +1,10 @@
+# Változatok
+
+Minden kiadott módosítás új számot kap. A kint lévő változat száma a főoldalon a Villanyterv kártyája alatt és a villanytervező kezdőlapjának alján látszik.
+
+- **1.19**: programkód letöltése a főoldalról, verziószám, ellenőrző az azonossághoz.
+- **1.18**: egyvonalas rajz, tűzhely L1, L2, L3, saját fogyasztók, vezeték törlése egy koppintással.
+- **1.17**: szabadon húzható készülékek a táblában, fésűssín, betáplálás, nulla- és földsín, saját vezetékek.
+- **1.16**: vonalzó, saját méretvonalak, méret ellenőrzése, csövezés nézőmódban.
+- **1.15**: fal kijelölése az alaprajzon.
+- **1.14**: Kicsi, Közepes, Nagy jelek, szoba kiemelése, rétegek, lámpakiosztás, doboznézet, mélyített doboz.

@@ -13,7 +13,8 @@ const cm = mm => String(Math.round(mm / 5) / 2).replace('.', ','), szam = s => p
 
 /* ---------- tárolás ---------- */
 const db = new Promise((ok, no) => { const r = indexedDB.open('villanyterv', 1); r.onupgradeneeded = () => r.result.createObjectStore('terv', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); db.catch(() => {});
-const tar = async (mod, f) => { const t = (await db).transaction('terv', mod), q = f(t.objectStore('terv')); return new Promise((ok, no) => { t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); };
+// Csatlakozó: ha a gazdaprogram ad window.TERV_TAR = { put, get, getAll, delete } objektumot (Promise-szal térnek vissza), minden terv oda mentődik a böngésző helyett.
+const tar = async (mod, f) => { if (window.TERV_TAR) return f(window.TERV_TAR); const t = (await db).transaction('terv', mod), q = f(t.objectStore('terv')); return new Promise((ok, no) => { t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); };
 
 /* ---------- állapot ---------- */
 let korbe = false, ter3 = null, kot = null, cs = null, T = null, K = GYARI, nezo = false, mod = 'alap', eszkoz = null, ki = null, af = null, nez = null, elozmeny = [], utolso = '', kepUrl = null, hatterBe = true, vonalak = true, pontok = [], ido, idoT;

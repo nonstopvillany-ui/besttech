@@ -1,0 +1,12 @@
+{
+  "name": "villanytervezo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "epites": "esbuild src/harom.js --bundle --format=esm --minify --outfile=harom.min.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "three": "0.180.0"
+  }
+}

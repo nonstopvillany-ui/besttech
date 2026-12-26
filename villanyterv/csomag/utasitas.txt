@@ -1,0 +1,80 @@
+# Villanytervező az ERP-be: utasítás a Claude Code-nak
+
+Változat: {VERZIO}
+
+**A cél: az ERP-ben (app.besttech.hu) pontosan ugyanez a program fusson, mint az önálló weboldalon.** A program kész. A te dolgod csak a bemásolás és a mentés bekötése.
+
+## Négy szabály
+
+1. **A `modulok/villanytervezo/` mappát változtatás nélkül másold be.** Ne írd újra, ne ültesd át más keretrendszerre, ne tervezd át a kinézetét, és ne válogass belőle.
+2. **Egyetlen fájlt írhatsz át benne: `erp-beallitas.js`.** Ha máshol is módosítani kellene, állj meg, és kérdezd meg a felhasználót.
+3. **Ha az ERP-ben már van átírt villanytervező, ne azt javítsd tovább.** Tedd mellé ezt a változatot, és ha a felhasználó jóváhagyta, erre mutasson a menüpont. A régi képernyőt és a mentett terveket a felhasználó jóváhagyása előtt ne töröld.
+4. **Akkor kész, ha az ellenőrző azt írja: EGYEZIK.**
+
+## Ha egy korábbi csomag már bent van: csak csere
+
+1. Tedd be az új `modulok/villanytervezo/` mappát az új verziószámú útvonalra, és másold bele a mostani, kitöltött `erp-beallitas.js`-t.
+2. A menüpont mutasson az új útvonalra. A mentéshez nem kell nyúlni.
+3. Futtasd az `ellenorzes.mjs`-t. Ha EGYEZIK, kész. Az újdonságok a `VALTOZASOK.md`-ben vannak.
+
+Programozni ilyenkor nem kell. Ha a csere valamiért nem elég, állj meg, és szólj a felhasználónak.
+
+## Első beépítés
+
+1. Próbáld ki önmagában: `node minta-szerver.mjs`, majd `http://localhost:8000/modulok/villanytervezo/`. Node.js 20.11 vagy újabb kell, telepíteni semmit nem kell. Nyisd meg benne a `probaterv.json`-t. Így kell kinéznie az ERP-ben is, a képek a `kepek/` mappában vannak.
+2. Másold a mappát az ERP-be statikus fájlként, bejelentkezéshez kötött útvonalra. Az útvonalban legyen benne a változat száma (például `/villanytervezo/{VERZIO}/`), így a böngésző nem kever régi és új fájlt.
+3. Önálló, teljes oldalként vagy azonos eredetű, teljes méretű iframe-ben nyíljon meg. Az ERP saját stíluslapja ne kerüljön rá.
+4. Töltsd ki az `erp-beallitas.js`-t: a mentés címe és a Főoldal gomb célja.
+5. Kösd be a mentést (lent).
+6. Futtasd az ellenőrzőt a bemásolt mappára, majd az élő tesztcímre is:
+
+   ```bash
+   node ellenorzes.mjs /az/erp/mappaja/villanytervezo
+   ```
+
+   ```bash
+   SUTI="munkamenet=..." node ellenorzes.mjs https://a-tesztrendszer-cime/villanytervezo/{VERZIO}/
+   ```
+
+7. Készíts képernyőképeket a `probaterv.json`-nal ugyanazokról a nézetekről, és hasonlítsd össze a `kepek/` mappával.
+8. Előbb a tesztrendszerre tedd fel. Az élesre csak a felhasználó külön kérésére menjen.
+
+
+## A mentés bekötése
+
+Üres `terv-api` mellett a program a böngészőbe ment. Kitöltve az `erp-tarolo.js` ezeket kéri, működő példa a `minta-szerver.mjs`:
+
+| Kérés | Mit vár |
+|---|---|
+| `GET {api}` | JSON-tömb a cég összes tervével, teljes tartalommal, kép nélkül |
+| `GET {api}/{id}` | egy terv JSON-ja, vagy 404 |
+| `PUT {api}/{id}` | létrehozás vagy felülírás, a törzs a terv JSON-ja; bármilyen 2xx válasz |
+| `DELETE {api}/{id}` | a terv és a képe törlése |
+| `GET {api}/{id}/kep` | az alaprajz képe nyers bájtként |
+| `PUT {api}/{id}/kep` | a kép mentése; a terv `PUT`-ja előtt érkezik, új tervnél a sor még nem létezik |
+
+- **A terv JSON-ját változatlanul tárold és add vissza, az ismeretlen mezőket is.** Mezőnkénti szűrésnél elvesznek a méretvonalak, a mélyített dobozok, a fésűssínek és a vezetékek.
+- Adatbázisban elég egy tábla: cég, azonosító, terv (JSON), kép, módosítás ideje és felhasználója; a kulcs a cég és az azonosító együtt.
+- A cégazonosítót és a jogosultságot a bejelentkezésből vedd, soha ne a beküldött tervből.
+- A mentés szerkesztés közben sűrűn fut (kb. 0,4 másodperc késleltetéssel). A kép kérésméret-korlátja legalább 40 MB legyen.
+- CSRF-védelemnél a tokent az `erp-beallitas.js` adja meg, az összekötő `X-CSRF-Token` fejlécként küldi.
+- Ha a mostani ERP-változat más formában tárolta a terveket, készíts átalakítót másolaton, és mutasd meg a felhasználónak, mielőtt az élő adathoz nyúlsz.
+
+**Technikai feltételek:** HTTPS; `.mjs` fájl `text/javascript` típussal; a tartalombiztonsági szabályban `blob:` és `data:` kép, valamint worker a saját eredetről.
+
+**Kérdezd meg a felhasználót:** a kollégának küldött link (`#k=…`) jelszóval titkosítva magában viszi a tervet, és bejelentkezés nélkül nyílik. Ha az ERP-ben az oldal bejelentkezéshez kötött, külsősnél nem fog megnyílni. Kell-e hozzá külön, csak megtekintő útvonal?
+
+## Mit kell látnod a próbatervvel
+
+1. A kezdőlap alján: „Verzió: {VERZIO}”.
+2. Alaprajz: a bal alsó sávon Kicsi, Közepes, Nagy, „Mi látszódjon?” és „Részlet kijelölése”; bal oldalt „Vonalzó, méret”.
+3. „Csak lámpakiosztás, méretekkel”: 3 lámpa a falaktól mért távolságokkal.
+4. Falak nézet: egy kijelölt keretnél „Doboznézet, csövezés”; dobozonként Normál vagy Mélyített.
+5. Elosztó: hat biztosíték, jobbra Fi-relé, alattuk 3 fázisú fésűssín, fent betáplálás, alul nulla- és földsín. A készülékek húzhatók, két csavarra koppintva vezeték kerül közéjük, a vezetékre koppintva törölhető.
+6. Elosztó, „Egyvonalas”: a betáplálás, a Fi-relé és a hat áramkör rajza.
+7. Nézőmód, Falak: „Szerelvények / Csövezés, dobozok” választó.
+8. Kilépés, belépés másik gépen: a terv minden részlete megvan, a fésűssín és a mélyített doboz is.
+9. Másik cég és jogosultság nélküli felhasználó közvetlen címmel sem látja a tervet.
+10. Az ERP meglévő tesztjei átmennek.
+
+A végén írd le a felhasználónak magyarul, mi készült el, mit írt ki az ellenőrző, mit próbáltál ki, és mi maradt hátra.

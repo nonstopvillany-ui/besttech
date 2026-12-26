@@ -29,6 +29,8 @@ NODE_PATH=../gardrob/node_modules ../gardrob/node_modules/.bin/esbuild src/harom
 
 Az elosztótábla készülékei a `villanyterv/tabla.js`-ben vannak, az egyvonalas rajz az `egyvonal.js`-ben készül belőle.
 
+A főoldalon a Villanyterv kártyája alatti „Programkód letöltése” gomb a kint lévő fájlokból állítja össze az ERP-be való csomagot (`villanyterv/programcsomag.js`, a hozzávalók a `villanyterv/csomag/` mappában). Minden kiadott módosításnál emeld a „Verzió:” számot a `villanyterv/index.html`-ben, írj egy sort a `csomag/valtozasok.txt`-be, új fájlnál pedig egészítsd ki a `csomag/lista.json`-t. Ügyfél terve a csomagba sem kerülhet.
+
 A tervek a böngészőben maradnak. A kollégának küldött link (`#k=…`) a tervet a megadott jelszóval titkosítva tartalmazza, az eredeti alaprajz képe nélkül, és csak megnézhető. Ügyfél terve ne kerüljön ebbe a nyilvános tárolóba.
 
 A tervek a „21 Villanyterv” nevű Drive-mappákba is menthetők (`villanyterv/drive.js`). A Drive gomb egy Apps Script kódot ad, amelyet a felhasználó a saját Google-fiókjában tesz közzé webalkalmazásként. A cím és a véletlen kulcs csak a böngészőben van, ebbe a tárolóba nem kerülhet.

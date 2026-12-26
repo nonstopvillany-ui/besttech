@@ -24,6 +24,10 @@ ul{list-style:none;margin:0;padding:0}
 #kartyak a:hover{border-color:var(--ink)}
 #kartyak img{display:block;width:100%;height:auto;aspect-ratio:114/68;object-fit:cover}
 #kartyak span{display:block;padding:16px 20px 20px}
+#kartyak .atad{padding:12px 4px 0}
+#kartyak .atad span{display:inline;padding:0 0 0 8px;color:var(--halk)}
+.atad p{margin-top:8px;font-size:15px}
+.atad textarea{display:block;width:100%;margin:10px 0;padding:10px 12px;border:1px solid #8d867b;border-radius:9px;font:15px/1.45 inherit;font-family:inherit;color:inherit;resize:vertical}
 label,legend{display:block;font-weight:600;margin-bottom:6px;padding:0}
 input,button{font:inherit;min-height:48px;border-radius:9px;padding:0 14px}
 input:not([type=checkbox]){display:block;width:100%;border:1px solid #8d867b;background:#fff;color:inherit}
@@ -31,7 +35,7 @@ button{border:1px solid var(--vonal);background:#fff;color:var(--ink);cursor:poi
 button:hover{border-color:var(--ink)}
 button.fo{border-color:var(--ink);background:var(--ink);color:#fff;font-weight:600}
 button:disabled{opacity:.6}
-a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--jel);outline-offset:2px}
+a:focus-visible,input:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--jel);outline-offset:2px}
 .hiba{color:#b3261e;min-height:1.5em;margin-top:8px}
 #belep{max-width:360px;margin:clamp(24px,12vh,120px) auto 0}
 #belep h1{margin-bottom:24px}
@@ -76,7 +80,10 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;accent-color:v
       <img src="kepek/kozlekedo.jpg" width="1140" height="680" alt="Tölgy színű beépített szekrény világított polcokkal és tolóajtóval">
       <span><h2>Közlekedő szekrény</h2><p>A gépészet elé épített szekrény 3D-ben, világított polcokkal, tolóajtóval és gyártmánytervvel</p></span>
     </a></li>
-    <li data-terv="villanyterv" data-sajat><a href="villanyterv/"><img src="kepek/villanyterv.jpg" width="1140" height="680" alt=""><span><h2>Villanyterv</h2><p>Kapcsolók, dugaljak, dobozok és lámpák az alaprajzon, beméretezett fali nézettel és 3D-ben.</p></span></a></li>
+    <li data-terv="villanyterv" data-sajat><a href="villanyterv/"><img src="kepek/villanyterv.jpg" width="1140" height="680" alt=""><span><h2>Villanyterv</h2><p>Kapcsolók, dugaljak, dobozok és lámpák az alaprajzon, beméretezett fali nézettel és 3D-ben.</p></span></a>
+      <div class="atad"><button id="prog" type="button">Programkód letöltése</button> <span id="progver"></span>
+        <p id="proghir" role="status">A másik Claude Code-nak, az app.besttech.hu-hoz.</p>
+        <div id="progmas" hidden><textarea id="progszov" rows="6" readonly aria-label="Üzenet a másik Claude Code-nak"></textarea><button id="progmasol" type="button">Üzenet másolása</button></div></div></li>
     <li data-terv="raktar" data-sajat><a href="raktar/"><img src="kepek/raktar.jpg" width="1140" height="680" alt=""><span><h2>Raktár</h2><p>Mi hol van otthon: mondd be, fotózd le, keress rá, Excel ki- és beolvasással</p></span></a></li>
     <li data-terv="butortervezo" data-sajat><a href="butortervezo/"><img src="kepek/butortervezo.jpg" width="1140" height="680" alt=""><span><h2>Bútortervező</h2><p>Tervezz helyiséget és bútort lépésről lépésre, gyártmánytervvel és szabásjegyzékkel</p></span></a></li>
   </ul>
@@ -126,7 +133,7 @@ const mutat = (mit, fokusz) => {
   for (const n of ['belep', 'menu', 'beall']) $(n).hidden = n !== mit;
   $('be').hidden = !gazda();
   for (const k of kartyak) k.hidden = !gazda() && ('sajat' in k.dataset || !v?.t.includes(k.dataset.terv));
-  if (mit === 'menu') sajatTervek();
+  if (mit === 'menu') { sajatTervek(); if (gazda()) program().then(m => m.verzio()).then(v => { $('progver').textContent = `Verzió: ${v}`; }).catch(() => {}); }
   if (mit === 'belep') $('jelszo').focus(); else if (fokusz) $(fokusz).focus();
   scrollTo(0, 0);
 };
@@ -135,6 +142,17 @@ const sajatTervek = () => {
   document.querySelectorAll('[data-kirakott]').forEach(x => x.remove()); if (!gazda()) return; const L = olvas('butor-tervek', {})?.lista;
   for (const x of Array.isArray(L) ? L : []) { if (!x?.kirakva || !/^[\w-]+$/.test(x.id)) continue; const k = document.createElement('li'), a = document.createElement('a'), s = document.createElement('span'), c = document.createElement('h2'), p = document.createElement('p'); k.dataset.kirakott = ''; a.href = 'butortervezo/#p=' + x.id; if (/^data:image\/jpeg;base64,/.test(x.kep || '')) { const i = document.createElement('img'); i.src = x.kep; i.alt = ''; a.append(i); } c.textContent = x.nev; p.textContent = 'Saját terv a bútortervezőből'; s.append(c, p); a.append(s); k.append(a); $('kartyak').append(k); }
 };
+// a villanytervező teljes programja egy fájlban, az ERP-n dolgozó Claude Code-nak
+const program = () => import('./villanyterv/programcsomag.js');
+$('prog').onclick = async () => {
+  const g = $('prog'), h = $('proghir'); g.disabled = true; h.textContent = 'Összeállítom…';
+  try {
+    const m = await program(), c = await m.csomag(), a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(c.blob), download: c.nev }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    $('progver').textContent = `Verzió: ${c.v}`; $('progszov').value = m.uzenet(c.nev); $('progmas').hidden = false; $('progmasol').textContent = 'Üzenet másolása'; h.textContent = `Letöltve: ${c.nev}. Add oda a másik Claude Code-nak, és másold mellé ezt az üzenetet:`;
+  } catch (x) { console.error(x); h.textContent = 'Nem sikerült összeállítani. Frissítsd az oldalt, és próbáld újra.'; }
+  g.disabled = false;
+};
+$('progmasol').onclick = async () => { try { await navigator.clipboard.writeText($('progszov').value); $('progmasol').textContent = 'Kimásolva'; } catch { $('progszov').focus(); $('progszov').select(); } };
 const indul = () => {                       // vendéglinkkel nyitva mindig a vendég belépése jön
   const m = location.hash.startsWith('#m=') && dekodol(location.hash.slice(3));
   if (location.hash.startsWith('#m=')) history.replaceState(null, '', location.pathname);
