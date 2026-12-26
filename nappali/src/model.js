@@ -9,7 +9,7 @@ export const MEZO = [                                                       // [
 export const CSOPORT = ['Fő méretek', 'Keretek magassága', 'Belső keretek helye az oldal bal szélétől (a rajzon becsült)'];
 export const LAMELLA = { sz: 28, koz: 12, v: 21, filc: 9 }, SZAL = 6000, VAGAS = 3;
 export const FUR = { fent: [60, 60], lent: [110, 110] };                   // csavarfuratok a keret felső és alsó szárában, a hátsó és az elülső végtől; eltolva, mert egy polcba két keret is fogódzhat
-export function epit(m = ALAP, sarok = 'bal', vanPanel = true, vanLed = true) {   // sarok: melyik oldal megy be a sarokba, a másik annak az elejéhez ér
+export function epit(m = ALAP, sarok = 'bal', vanPanel = true, vanLed = true, ledMind = false) {   // sarok: melyik oldal megy be a sarokba, a másik annak az elejéhez ér
   const M = { ...ALAP, ...m }, polc = [], keret = [], panel = [], led = [], gond = [], T = M.pv, S = M.sz;
   const P = (n, k, x0, x1, y0) => { polc.push({ n, k, x0, x1, y0, y1: y0 + T }); return y0 + T; }, K = (n, k, x, y0, h, lab) => keret.push({ n, k, x, y0, y1: y0 + h, h, lab: !!lab });
   const b = M.bw, j = M.jw, bv = b - S, jv = j - S; let y;
@@ -29,7 +29,9 @@ export function epit(m = ALAP, sarok = 'bal', vanPanel = true, vanLed = true) { 
   for (const k of keret) { k.alatt = polc.find(er(k, p => p.y1 - k.y0))?.n || 0; k.felett = polc.find(er(k, p => p.y0 - k.y1))?.n || 0; k.fal = !k.lab && k.h >= 250 && k.y1 > 1300; }
   // lamellás hátlap a látványterv négy rekeszében
   const R = [[1, 'B', M.x8 + S, bv, y14, y3, 3], [2, 'B', S, M.x17, y19, y9, 9], [3, 'J', M.j11 + S, jv, j11, j4, 4], [4, 'J', S, M.j22, y19, y9, 8]];
-  for (const [n, k, x0, x1, y0, y1, p] of R) if (x1 - x0 > 120 && y1 - y0 > 120) { if (vanPanel) panel.push({ n, k, x0, x1, y0, y1 }); if (vanLed) led.push({ n, k, x0: x0 + 20, x1: x1 - 20, y: y1, z: 90, polc: p }); }
+  for (const [n, k, x0, x1, y0, y1, p] of R) if (x1 - x0 > 120 && y1 - y0 > 120) { if (vanPanel) panel.push({ n, k, x0, x1, y0, y1 }); if (vanLed && !ledMind) led.push({ n, k, x0: x0 + 20, x1: x1 - 20, y: y1, z: 90, polc: p }); }
+  // vagy minden polclap alatt végig, az alsók kivételével; a horony a csavarok (60 és 110 mm) között fut
+  if (vanLed && ledMind) for (const p of polc) if (p.y0 > M.lab) led.push({ n: p.n, k: p.k, x0: p.x0 + S + 20, x1: p.x1 - S - 20, y: p.y0, z: 90, polc: p.n });
   // alkatrészek a 3D-hez és a rajzokhoz
   const al = [], uj = (k, nev, a, b, anyag, r, o) => al.push({ k, nev, a, b, anyag, r, ...o });
   for (const p of polc) for (const [i, c] of [[0, 0], [1, M.mely / 2]]) uj(p.k, `${p.n}. polclap`, [p.x0, p.y0, c], [p.x1, p.y1, c + M.mely / 2], 'fa', 0, { polc: p.n, i });
@@ -62,7 +64,7 @@ export function fem(e) { return vag(e).D.map((d, i) => ({ jel: `Z${i + 1}`, nev:
 export function vasalat(e) {
   const teli = e.keret.filter(k => !k.lab).length, lab = e.keret.length - teli, fal = e.keret.filter(k => k.fal).length, ledH = e.led.reduce((s, l) => s + l.x1 - l.x0, 0), kapcs = osszekotes(e);
   return [['Facsavar, 6 × 70 mm, laposfejű', teli * 4 + lab * 2, 'a keretek alsó és felső szárán át a polclapokba'], ['Alátét, M6', teli * 4 + lab * 2, 'a facsavarok feje alá'], ['Falrögzítő csavar tiplivel, 8 × 100 mm', fal, 'a hátsó függőleges száron át; a tiplit a fal anyagához kell választani'], ...(kapcs.vas ? [['Lapos összekötő vas, kb. 100 × 40 mm', kapcs.vas * 2, `a sarokban az egy magasságban lévő polclapok alá, helyenként 2 db`], ['Facsavar, 5 × 40 mm', kapcs.vas * 8, 'az összekötő vasakhoz']] : []),
-    ['Műanyag záródugó, 30 × 30 mm', lab * 2, 'a lábak alsó, nyitott végébe, filccel a padlóhoz'], ...e.panel.map(p => [`Lamellás akusztikus falpanel, ${p.n}.`, 1, `${p.x1 - p.x0} × ${p.y1 - p.y0} mm, ${OLDAL[p.k].toLowerCase()}, ${LAMELLA.v} mm vastag`]), ...(e.led.length ? [...e.led.map(l => [`LED-szalag süllyesztett profilban, ${l.n}.`, 1, `${l.x1 - l.x0} mm, meleg fehér (3000 K), a(z) ${l.polc}. polclap aljába marva, 18 × 8 mm`]), ['LED-tápegység, 24 V', 1, `legalább ${Math.ceil(ledH / 1000 * 10 * 1.3 / 10) * 10} W, 10 W/m-es szalaghoz, összesen ${(ledH / 1000).toFixed(2).replace('.', ',')} m`]] : [])];
+    ['Műanyag záródugó, 30 × 30 mm', lab * 2, 'a lábak alsó, nyitott végébe, filccel a padlóhoz'], ...e.panel.map(p => [`Lamellás akusztikus falpanel, ${p.n}.`, 1, `${p.x1 - p.x0} × ${p.y1 - p.y0} mm, ${OLDAL[p.k].toLowerCase()}, ${LAMELLA.v} mm vastag`]), ...(e.led.length ? [...e.led.map((l, i) => [`LED-szalag süllyesztett profilban, ${i + 1}.`, 1, `${l.x1 - l.x0} mm, meleg fehér (3000 K), a(z) ${l.polc}. polclap aljába marva, 18 × 8 mm`]), ['LED-tápegység, 24 V', 1, `legalább ${Math.ceil(ledH / 1000 * 10 * 1.3 / 10) * 10} W, 10 W/m-es szalaghoz, összesen ${(ledH / 1000).toFixed(2).replace('.', ',')} m`]] : [])];
 }
 // egy magasságban végződő polclapok a két oldalon, ezeket a sarokban össze kell fogni
 export function osszekotes(e) { const B = e.polc.filter(p => p.k === 'B' && p.x1 > e.M.bw - 1), J = e.polc.filter(p => p.k === 'J' && p.x0 < 1), par = B.flatMap(b => J.filter(j => Math.abs(j.y0 - b.y0) < .5).map(j => [b.n, j.n])); return { par, vas: par.length }; }
