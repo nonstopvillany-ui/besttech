@@ -6,6 +6,8 @@ import feny from './feny.json';
 import * as G from './gyartas.js';
 import { szabasCsv, szabasXlsx } from '../../kozos/szabas.js';
 import { ELLENTMONDAS, HIANY } from './egyeztetes.js';
+import { oldalsav } from '../../kozos/oldalsav.js';
+oldalsav();
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const mm = 0.001, v3 = p => new THREE.Vector3(p[0] * mm, p[1] * mm, p[2] * mm);

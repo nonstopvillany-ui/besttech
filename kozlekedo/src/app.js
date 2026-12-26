@@ -14,6 +14,8 @@ import { NF_SZIN, NF_MINTA, nfSzin, nfGond } from '../../eloszoba/src/nettfront.
 import { martGeo } from '../../eloszoba/src/mart.js';
 import { fenykep } from './feny.js';
 import { terPdf, elek } from './gyartas.js';
+import { oldalsav } from '../../kozos/oldalsav.js';
+oldalsav();
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], mm = .001, E = v => v * mm, html = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const SZIN = { borovi: ['Natúr tölgy', '#b4926f', 1], vilagos: ['Világos tölgy', ALAPSZIN.tolgy[1], 1], sotettolgy: ALAPSZIN.sotettolgy, feher: ALAPSZIN.feher, tortfeher: ALAPSZIN.tortfeher, homok: ALAPSZIN.homok, antracit: ALAPSZIN.antracit };
 const RESZ = { front: 'Ajtók', keret: 'Polcos szekrény és oldalcsíkok', lamella: 'Lamellák', belso: 'Felső szekrény belseje' };

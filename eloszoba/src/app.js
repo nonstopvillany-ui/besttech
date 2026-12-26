@@ -9,6 +9,8 @@ import { szabasCsv, szabasXlsx } from '../../kozos/szabas.js';
 import { martGeo } from './mart.js';
 import { NF_SZIN, NF_MINTA, nfSzin, nfGond } from './nettfront.js';
 import { DONTES, MERES, VASALAT } from './egyeztetes.js';
+import { oldalsav } from '../../kozos/oldalsav.js';
+oldalsav();
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], { A, HELYISEG, ULOKE, POLCSOR, PANEL, SOR, MODULOK, LIFT, SZIN } = M;
 const mm = .001, v3 = p => new THREE.Vector3(p[0] * mm, p[1] * mm, p[2] * mm), lassu = matchMedia('(prefers-reduced-motion:reduce)').matches;
