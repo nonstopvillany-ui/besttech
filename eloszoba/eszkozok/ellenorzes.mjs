@@ -17,6 +17,10 @@ all('a felső takaróléc a mennyezetig ér', al.filter(p => p.tipus === 'Takar�
 for (const k of korpusz) { const L = al.filter(p => p.k === k.id && p.nev !== 'Fogantyú' && !/^Takaró/.test(p.tipus)); all(`${k.nev} befoglaló`, [0, 1, 2].every(i => Math.min(...L.map(p => p.a[i])) >= k.a[i] - e && Math.max(...L.map(p => p.b[i])) <= k.b[i] + e)); }
 const fr = M.frontlista(al); console.log(fr.map(f => `${f.db}× ${f.tipus} ${f.w}×${f.h}`).join(', '));
 for (const k in NF_MINTA) all(`Nett Front ${k} mérethatár`, !nfGond(k, fr).some(g => /mérethatár/.test(g)));
+// dupla oldal: a takarólap a szekrény külső síkján van, mögötte teljes felületen korpuszlap, és a fronttól oldalt csak a 2 mm-es hézag választja el
+{ const T = al.filter(p => p.nev === M.TAKARO); egy('külső takarólapok száma', T.length, 6);
+  for (const t of T) { const i = /^[ÜP]/.test(t.k) ? 0 : 2, o = al.find(p => p.k === t.k && p.nev === 'Jobb oldallap'), f = al.filter(p => p.k === t.k && p.osztas).reduce((x, p) => Math.max(x, p.b[i]), 0), k = korpusz.find(q => q.id === t.k); all(`${t.k} dupla oldal`, Math.abs(o.b[i] - t.a[i]) < e && Math.abs(t.b[i] - k.b[i]) < e && Math.abs(k.b[i] - f - 2) < e && o.anyag === 'korpusz'); }
+  for (const m of mozgo.filter(m => m.fajta === 'ajto')) { const p = al.find(p => p.mozgo === m.id), i = /^[ÜP]/.test(p.k) ? 0 : 2; if (T.some(t => t.k === p.k && Math.abs(t.b[i] - p.b[i]) < 5)) all(`${m.id} pántja nem a dupla oldalon van`, m.jel < 0); } }
 // a szomszédos frontok hézaga
 const F = al.filter(p => p.osztas); for (const a of F) for (const b of F) for (const i of [0, 1, 2]) { const d = b.a[i] - a.b[i], o = [0, 1, 2].filter(q => q !== i); if (d >= -e && d < 30 && o.every(q => Math.min(a.b[q], b.b[q]) - Math.max(a.a[q], b.a[q]) > 1) && Math.abs(d - 4) > e) all(`fuga ${a.id} ${b.id}`, false, d); }
 // átfedés: nyugalmi helyzet

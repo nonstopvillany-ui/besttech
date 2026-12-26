@@ -55,7 +55,7 @@ export const ULOKE = {
 };
 
 // Felső szekrénysor: a sarokszekrényből fordul be a fogasok fölé, teteje és homloksíkja egy vonalban a szekrényével
-export const POLCSOR = { jel: 'P', nev: 'Felső szekrénysor', x0: 1830, z0: 3020, w: 2000, d: 410, h: 400, y0: 2340, osztas: 400, pant: ['bal', 'jobb', 'bal', 'jobb', 'jobb'] };   // d: a 18 mm-es fronttal együtt; a magassága és a pántok oldala EGYEZTETENDŐ
+export const POLCSOR = { jel: 'P', nev: 'Felső szekrénysor', x0: 1830, z0: 3020, w: 2000, d: 410, h: 400, y0: 2340, osztas: 400, pant: ['bal', 'jobb', 'bal', 'jobb', 'bal'] };   // d: a 18 mm-es fronttal együtt; a magassága és a pántok oldala EGYEZTETENDŐ; az utolsó pántja az osztólapon van, mert a dupla jobb oldalról a pánt nem érné át a takarólapot
 
 export const PANEL = {
   hatter: 9, vastag: 21, lamella: 27, koz: 13,     // EGYEZTETENDŐ
