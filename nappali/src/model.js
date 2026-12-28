@@ -10,7 +10,30 @@ export const CSOPORT = ['Fő méretek', 'Keretek magassága', 'Belső keretek he
 export const LAMELLA = { sz: 28, koz: 12, v: 21, filc: 9 }, SZAL = 6000, VAGAS = 3;
 export const FUR = { fent: [60, 60], lent: [110, 110] };                   // csavarfuratok a keret felső és alsó szárában, a hátsó és az elülső végtől; eltolva, mert egy polcba két keret is fogódzhat
 export const NYITHATO = [[10, 7], [4, 3], [26, 0]];                         // [keret, a másik oldal polclapja, amelyikhez az elülső szár rögzíthető]
-export function epit(m = ALAP, sarok = 'bal', vanPanel = true, vanLed = true, ledMind = false, nyitott = [10]) {   // sarok: melyik oldal megy be a sarokba, a másik annak az elejéhez ér
+// laposvas rács egy rekeszben: ferde (5 cm vas, 5 cm hézag, 30°) vagy függőleges (egyenlő hézagokkal a teljes szélességben), talpakkal egy darabba hegesztve
+export const LAPOS = { sz: 50, koz: 50, v: 5, talp: 40, fok: 30 }, VASS = 7.85e-6;
+// [szám, oldal, bal széle, jobb széle, felső, alsó, lépcsős polclap, a lépcső alatti keret, irány]; u a rekesz nyitott szélétől mér, a lépcső felé
+function racsot([n, k, a, b, f, l, p, q, d], polc, keret, M, { mod, elol }, gond) {
+  const [F, A, P] = [f, l, p].map(i => polc.find(x => x.n === i)), Q = keret.find(x => x.n === q), y1 = F.y0, y0 = A.y1, ys = P.y1, v = LAPOS.v, ferde = mod !== 'fugg', rad = ferde ? LAPOS.fok * Math.PI / 180 : 0, tg = Math.tan(rad), w = LAPOS.sz / Math.cos(rad), szel = b - a, us = d > 0 ? P.x0 - a : b - P.x1, al = (u, y) => u + (y1 - y) * tg;
+  let T = [], koz = LAPOS.koz; const nem = () => { gond.push(`A(z) ${f}. polclap alá ezekkel a méretekkel nem fér be a laposvas rács.`); return null; }; if (us <= 0 || us >= szel || y1 - ys <= 60) return nem();
+  if (ferde) {   // úgy tolja el a sort, hogy minden vas vége egyetlen felületre essen, és a legtöbb férjen be
+    const hova = t => al(t + w, y0) <= us - 1 ? 'lent' : al(t, ys) >= us + 1 ? 'lepcso' : al(t, y0) >= us + 1 && al(t + w, ys - M.pv) <= us ? 'keret' : '', lep = w * 2; let jo = null;
+    for (let t0 = 0; t0 < lep; t0 += .5) { const L = []; for (let t = t0; al(t + w, ys) <= szel; t += lep) L.push([t, hova(t)]); if (!L.length) continue; const rossz = L.filter(q => !q[1]).length, pont = L.length - rossz * 2 - Math.abs(t0 - (szel - al(L.at(-1)[0] + w, ys))) / 1e4; if (!jo || pont > jo.pont) jo = { pont, L, rossz }; }
+    if (!jo || jo.L.length === jo.rossz) return nem(); if (jo.rossz) gond.push(`A(z) ${f}. polclap alatt ${jo.rossz} ferde laposvas a lépcső sarkára esne, ezért kimaradt. A keretek helyének kis módosítása segít.`); T = jo.L.filter(q => q[1]);
+  } else {       // a két szélen is ugyanakkora hézag marad; ami a lépcső széle fölé ér, az a lépcsőn áll
+    let jo = null; for (let db = 1; db * w < szel; db++) { const h = (szel - db * w) / (db + 1), L = Array.from({ length: db }, (_, i) => { const t = h + i * (w + h); return [t, t + w > us ? 'lepcso' : 'lent']; }), rossz = L.some(([t]) => t < us && t + w > us && t + w - us < 20), pont = -Math.abs(h - LAPOS.koz) - (rossz ? 25 : 0); if (!jo || pont > jo.pont) jo = { pont, L, h }; } T = jo.L; koz = jo.h;
+  }
+  const X = u => d > 0 ? a + u : b - u, zt = elol ? [M.km - LAPOS.talp, M.km] : [0, LAPOS.talp], zv = elol ? [M.km - 12.5, M.km - 7.5] : [7.5, 12.5], R = { n, k, a, b, y0, y1, ys, d, f, l, p, q, zt, zv, ferde, koz, sav: [], talp: [] }, U = { fent: [], lent: [], lepcso: [], keret: [] };
+  for (const [t, h] of T) {
+    const yt = y1 - v, J = t + w; let G; if (h === 'keret') { const m = e => y1 - (us - v - e) / tg; G = [[us - v, m(J)], [us - v, m(t)]]; U.keret.push(m(J), m(t)); } else { const yb = (h === 'lent' ? y0 : ys) + v; G = [[al(J, yb), yb], [al(t, yb), yb]]; U[h].push(G[0][0], G[1][0]); }
+    U.fent.push(al(t, yt), al(J, yt)); const pts = [[al(t, yt), yt], [al(J, yt), yt], ...G], m = pts.map(([u, y]) => u * Math.sin(rad) - y * Math.cos(rad)); R.sav.push({ hova: h, hossz: Math.round(Math.max(...m) - Math.min(...m)), P: pts.map(([u, y]) => [X(u), y]) });
+  }
+  R.sav.sort((p, q) => p.P[0][0] - q.P[0][0]);
+  for (const [h, y, le, fo] of [['fent', y1 - v, 0, szel], ['lent', y0, 0, us], ['lepcso', ys, us, szel]]) if (U[h].length) { const u0 = Math.max(le, Math.min(...U[h]) - 20), u1 = Math.min(fo, Math.max(...U[h]) + 20), x = [X(u0), X(u1)].sort((p, q) => p - q); R.talp.push({ h, hossz: Math.round(u1 - u0), csavar: Math.max(2, Math.round((u1 - u0) / 220) + 1), a: [x[0], y, zt[0]], b: [x[1], y + v, zt[1]] }); }
+  if (U.keret.length) { const g0 = Math.max(Q.y0, Math.min(...U.keret) - 20), g1 = Math.min(Q.y1, Math.max(...U.keret) + 20), x = [X(us - v), X(us)].sort((p, q) => p - q), z = elol ? [M.km - M.sz, M.km] : [0, M.sz]; R.talp.push({ h: 'keret', hossz: Math.round(g1 - g0), csavar: 2, a: [x[0], g0, z[0]], b: [x[1], g1, z[1]] }); }
+  return R;
+}
+export function epit(m = ALAP, sarok = 'bal', vanPanel = true, vanLed = true, ledMind = false, nyitott = [10], racsok = { mod: 'ferde' }) {   // sarok: melyik oldal megy be a sarokba, a másik annak az elejéhez ér
   const M = { ...ALAP, ...m }, polc = [], keret = [], panel = [], led = [], gond = [], T = M.pv, S = M.sz;
   const P = (n, k, x0, x1, y0) => { polc.push({ n, k, x0, x1, y0, y1: y0 + T }); return y0 + T; }, K = (n, k, x, y0, h, lab) => keret.push({ n, k, x, y0, y1: y0 + h, h, lab: !!lab });
   const b = M.bw, j = M.jw, bv = b - S, jv = j - S; let y;
@@ -35,11 +58,13 @@ export function epit(m = ALAP, sarok = 'bal', vanPanel = true, vanLed = true, le
   for (const [n, k, x0, x1, y0, y1, p] of R) if (x1 - x0 > 120 && y1 - y0 > 120) { if (vanPanel) panel.push({ n, k, x0, x1, y0, y1 }); if (vanLed && !ledMind) led.push({ n, k, x0: x0 + 20, x1: x1 - 20, y: y1, z: 90, polc: p }); }
   // vagy minden polclap alatt végig, az alsók kivételével; a horony a csavarok (60 és 110 mm) között fut
   if (vanLed && ledMind) for (const p of polc) if (p.y0 > M.lab) led.push({ n: p.n, k: p.k, x0: p.x0 + S + 20, x1: p.x1 - S - 20, y: p.y0, z: 90, polc: p.n });
+  const racs = racsok ? [[1, 'B', S, M.x8, 5, 9, 7, 17, 1], [2, 'J', M.j11 + S, jv, 6, 11, 8, 22, -1]].map(r => racsot(r, polc, keret, M, racsok, gond)).filter(Boolean) : [];
   // alkatrészek a 3D-hez és a rajzokhoz
   const al = [], uj = (k, nev, a, b, anyag, r, o) => al.push({ k, nev, a, b, anyag, r, ...o });
   for (const p of polc) for (const [i, c] of [[0, 0], [1, M.mely / 2]]) uj(p.k, `${p.n}. polclap`, [p.x0, p.y0, c], [p.x1, p.y1, c + M.mely / 2], 'fa', 0, { polc: p.n, i });
   for (const q of keret) { const o = { keret: q.n }, nev = `${q.n}. ${q.lab ? 'láb' : 'keret'}`, x = [q.x, q.x + S]; for (const z of q.nyit === 0 ? [0] : [0, M.km - S]) uj(q.k, nev, [x[0], q.y0, z], [x[1], z && q.nyit ? q.y0 + q.nyit : q.y1, z + S], 'fem', 1, o); for (const y of q.lab ? [q.y1 - S] : [q.y0, q.y1 - S]) uj(q.k, nev, [x[0], y, S], [x[1], y + S, q.nyit === 0 || q.nyit && y > q.y0 ? M.km : M.km - S], 'fem', 2, o); }
   for (const p of panel) { const w = p.x1 - p.x0, n = Math.max(2, Math.floor((w + LAMELLA.koz) / (LAMELLA.sz + LAMELLA.koz))), koz = (w - n * LAMELLA.sz) / (n - 1), nev = `${p.n}. lamellás panel`; p.db = n; uj(p.k, nev, [p.x0, p.y0, 0], [p.x1, p.y1, LAMELLA.filc], 'filc', 1, { panel: p.n }); for (let i = 0; i < n; i++) { const x = p.x0 + i * (LAMELLA.sz + koz); uj(p.k, nev, [x, p.y0, LAMELLA.filc], [x + LAMELLA.sz, p.y1, LAMELLA.v], 'lamella', 1, { panel: p.n }); } }
+  for (const r of racs) { const o = { racs: r.n }, nev = `R${r.n} rács`; for (const t of r.talp) uj(r.k, nev, t.a, t.b, 'fem', 0, { ...o, kg: [0, 1, 2].reduce((m, i) => m * (t.b[i] - t.a[i]), VASS) }); for (const s of r.sav) { const x = s.P.map(p => p[0]), y = s.P.map(p => p[1]); uj(r.k, nev, [Math.min(...x), Math.min(...y), r.zv[0]], [Math.max(...x), Math.max(...y), r.zv[1]], 'fem', 1, { ...o, P: s.P, kg: s.hossz * LAPOS.sz * LAPOS.v * VASS }); } }
   for (const l of led) uj(l.k, `${l.n}. LED`, [l.x0, l.y - .8, l.z - 9], [l.x1, l.y, l.z + 9], 'led', 0, { led: l.n });
   // hely a sarokban: B jobb széle, J bal széle ennyire van a saroktól
   const hely = { B: sarok === 'bal' ? 0 : M.mely, J: sarok === 'bal' ? M.mely : 0 }, veg = { B: hely.B + b, J: hely.J + j };
@@ -48,8 +73,8 @@ export function epit(m = ALAP, sarok = 'bal', vanPanel = true, vanLed = true, le
   if (M.km > M.mely) gond.push('A keretek kilógnak a polclapok alól.');
   for (const [a, x, w, s] of [[2, M.x2, b, 'bal'], [17, M.x17, b, 'bal'], [8, M.x8, b, 'bal'], [24, M.x24, b, 'bal'], [5, M.j5, j, 'jobb'], [11, M.j11, j, 'jobb'], [22, M.j22, j, 'jobb']]) if (x > w - 2 * S - 50) gond.push(`A(z) ${a}. keret kilóg a ${s} oldal széléről.`);
   for (const k of keret) { if (k.h < 2 * S + 15 && !k.lab) gond.push(`A(z) ${k.n}. keret csak ${k.h} mm magas, ez túl alacsony.`); if (!k.felett || !k.lab && !k.alatt) gond.push(`A(z) ${k.n}. keret nem ér polclaphoz.`); }
-  const suly = { fem: vag({ keret, M }).fm * 4 * M.fv * (S - M.fv) * .00785, fa: polc.reduce((s, p) => s + (p.x1 - p.x0) * M.mely * T / 1e9, 0) * 700 };
-  return { M, sarok, al, polc, keret, panel, led, gond: [...new Set(gond)], hely, veg, teto, suly };
+  const suly = { fem: vag({ keret, M }).fm * 4 * M.fv * (S - M.fv) * .00785 + al.reduce((s, p) => s + (p.kg || 0), 0), fa: polc.reduce((s, p) => s + (p.x1 - p.x0) * M.mely * T / 1e9, 0) * 700 };
+  return { M, sarok, al, polc, keret, panel, led, racs, gond: [...new Set(gond)], hely, veg, teto, suly };
 }
 /* ---------- listák ---------- */
 const lista = L => L.join(', ');
@@ -63,10 +88,14 @@ export const szalak = e => oszt(vag(e).D, SZAL), PALLO = 4000;
 export const pallok = e => oszt(e.polc.map(p => ({ hossz: p.x1 - p.x0, db: 2 })).sort((a, b) => b.hossz - a.hossz), PALLO);
 // pallók: minden polclap két egymás mellé ragasztott darab
 export function fa(e) { const s = e.M.mely / 2; return e.polc.map(p => ({ jel: String(p.n), nev: 'Polclap palló', anyag: `Fapalló, ${e.M.pv} × ${s} mm`, v: e.M.pv, h: p.x1 - p.x0, s, db: 2, elH: 0, elS: 0, hol: OLDAL[p.k], megj: `${s} mm széles darabok, párban ragasztva`, fas: true })); }
-export function fem(e) { return vag(e).D.map((d, i) => ({ jel: `Z${i + 1}`, nev: d.mi, anyag: `Zártszelvény, ${e.M.sz} × ${e.M.sz} × ${String(e.M.fv).replace('.', ',')} mm`, v: e.M.sz, h: d.hossz, s: e.M.sz, db: d.db, elH: 0, elS: 0, hol: !d.ossz ? `${lista(d.n)}. ${d.mi === 'Láb szára' ? 'láb' : 'keret'}` : 'minden keret és láb', megj: d.veg })); }
+// laposvas darabok a rácsokhoz, az egyformák összevonva
+export function lapos(e) { const m = new Map(), be = (nev, s, h, megj, n) => { const i = `${nev}|${s}|${h}|${megj}`; if (!m.has(i)) m.set(i, { nev, s, h, megj, db: 0, R: new Set() }); const d = m.get(i); d.db++; d.R.add(`R${n}`); }; for (const r of e.racs) { for (const s of r.sav) be('Rács vasa', LAPOS.sz, s.hossz, !r.ferde ? 'egyenes vágás' : s.hova === 'keret' ? `egyik vége ${LAPOS.fok}°, a másik ${90 - LAPOS.fok}°` : `mindkét vége ${LAPOS.fok}°, párhuzamos`, r.n); for (const t of r.talp) be('Rács talpa', t.h === 'keret' ? e.M.sz : LAPOS.talp, t.hossz, `egyenes vágás, ${t.csavar} db Ø6 furat`, r.n); } return [...m.values()].sort((a, b) => b.s - a.s || b.h - a.h).map((d, i) => ({ jel: `V${i + 1}`, nev: d.nev, anyag: `Laposvas, ${d.s} × ${LAPOS.v} mm`, v: LAPOS.v, h: d.h, s: d.s, db: d.db, elH: 0, elS: 0, hol: `${[...d.R].join(', ')} rács`, megj: d.megj })); }
+export function fem(e) { return [...vag(e).D.map((d, i) => ({ jel: `Z${i + 1}`, nev: d.mi, anyag: `Zártszelvény, ${e.M.sz} × ${e.M.sz} × ${String(e.M.fv).replace('.', ',')} mm`, v: e.M.sz, h: d.hossz, s: e.M.sz, db: d.db, elH: 0, elS: 0, hol: !d.ossz ? `${lista(d.n)}. ${d.mi === 'Láb szára' ? 'láb' : 'keret'}` : 'minden keret és láb', megj: d.veg })), ...lapos(e)]; }
+const racsCsavar = e => { const T = e.racs.flatMap(r => r.talp), db = L => L.reduce((s, t) => s + t.csavar, 0), f = db(T.filter(t => t.h !== 'keret')), k = db(T.filter(t => t.h === 'keret')); return [...(f ? [['Facsavar, 5 × 40 mm, süllyesztett', f, 'a rácsok talpain át a polclapokba']] : []), ...(k ? [['Szegecsanya és csavar, M5 × 16 mm', k, 'a rácsok oldalsó talpához, a keret szárába']] : [])]; };
 export function vasalat(e) {
   const ny = e.keret.filter(k => k.nyit !== undefined), ol = e.keret.filter(k => k.oldal).length, teli = e.keret.filter(k => !k.lab).length, lab = e.keret.length - teli, ledH = e.led.reduce((s, l) => s + l.x1 - l.x0, 0), kapcs = osszekotes(e);
   return [['Facsavar, 6 × 70 mm, laposfejű', teli * 4 + lab * 2 + ol, 'a keretek alsó és felső szárán át a polclapokba'], ['Alátét, M6', teli * 4 + lab * 2 + ol, 'a facsavarok feje alá'], ...(kapcs.vas ? [['Lapos összekötő vas, kb. 100 × 40 mm', kapcs.vas * 2, `a sarokban az egy magasságban lévő polclapok alá, helyenként 2 db`], ['Facsavar, 5 × 40 mm', kapcs.vas * 8, 'az összekötő vasakhoz']] : []),
+    ...[...new Set(lapos(e).map(l => l.anyag))].map(a => { const L = lapos(e).filter(l => l.anyag === a); return [a, L.reduce((s, l) => s + l.db, 0), `darab a rácsokhoz, összesen ${(L.reduce((s, l) => s + l.h * l.db, 0) / 1000).toFixed(2).replace('.', ',')} m`]; }), ...racsCsavar(e),
     ['Műanyag záródugó, 30 × 30 mm', lab * 2 + ny.length * 2, `a lábak alsó, nyitott végébe, filccel a padlóhoz${ny.length ? `; az elöl nyitott keretek (${ny.map(k => k.n).join(', ')}.) szabad végeibe 2-2 db` : ''}`], ...e.panel.map(p => [`Lamellás akusztikus falpanel, ${p.n}.`, 1, `${p.x1 - p.x0} × ${p.y1 - p.y0} mm, ${OLDAL[p.k].toLowerCase()}, ${LAMELLA.v} mm vastag`]), ...(e.led.length ? [...e.led.map((l, i) => [`LED-szalag süllyesztett profilban, ${i + 1}.`, 1, `${l.x1 - l.x0} mm, meleg fehér (3000 K), a(z) ${l.polc}. polclap aljába marva, 18 × 8 mm`]), ['LED-tápegység, 24 V', 1, `legalább ${Math.ceil(ledH / 1000 * 10 * 1.3 / 10) * 10} W, 10 W/m-es szalaghoz, összesen ${(ledH / 1000).toFixed(2).replace('.', ',')} m`]] : [])];
 }
 // egy magasságban végződő polclapok a két oldalon, ezeket a sarokban össze kell fogni
@@ -74,10 +103,10 @@ export function osszekotes(e) { const B = e.polc.filter(p => p.k === 'B' && p.x1
 // összerakási sorrend egy oldalon: ami már áll, arra jön a következő keret, amelyik polcnak minden kerete megvan, az felkerül
 export function sorrend(e, k) {
   const K = e.keret.filter(q => q.k === k), P = e.polc.filter(q => q.k === k), kesz = new Set(), van = new Set(), ki = [], also = P.find(p => K.some(q => q.lab && q.felett === p.n)); ki.push({ polc: [also.n], keret: K.filter(q => q.lab).map(q => q.n) }); kesz.add(also.n); for (const q of K) if (q.lab) van.add(q.n);
-  for (let i = 0; i < 30; i++) { const U = K.filter(q => !van.has(q.n) && kesz.has(q.alatt)); if (U.length) { ki.push({ polc: [], keret: U.map(q => q.n) }); for (const q of U) van.add(q.n); } const N = P.filter(p => !kesz.has(p.n) && K.filter(q => q.felett === p.n).every(q => van.has(q.n))); for (const p of N) { ki.push({ polc: [p.n], keret: [] }); kesz.add(p.n); } if (!U.length && !N.length) break; }
+  for (let i = 0; i < 30; i++) { const U = K.filter(q => !van.has(q.n) && kesz.has(q.alatt)); if (U.length) { ki.push({ polc: [], keret: U.map(q => q.n) }); for (const q of U) van.add(q.n); } const N = P.filter(p => !kesz.has(p.n) && K.filter(q => q.felett === p.n).every(q => van.has(q.n))); for (const p of N) { for (const r of e.racs) if (r.k === k && r.f === p.n) ki.push({ polc: [], keret: [], racs: [r.n] }); ki.push({ polc: [p.n], keret: [] }); kesz.add(p.n); } if (!U.length && !N.length) break; }
   return ki;
 }
 // egy oldal saját tengelyeiből a szobáéba: a sarok az origó, a bal fal a z = 0 sík (x negatív), a jobb fal az x = 0 sík
 export const vilag = (e, k, a, b) => k === 'B' ? [[a[0] - e.M.bw - e.hely.B, a[1], a[2]], [b[0] - e.M.bw - e.hely.B, b[1], b[2]]] : [[-b[2], a[1], a[0] + e.hely.J], [-a[2], b[1], b[0] + e.hely.J]];
 // egyszerű dobozok a vonalas rajzokhoz: polclap egyben, keret szárai, panel egyben
-export function dobozok(e, k) { const L = []; for (const p of e.polc) if (!k || p.k === k) L.push({ k: p.k, polc: p.n, jel: String(p.n), a: [p.x0, p.y0, 0], b: [p.x1, p.y1, e.M.mely], szin: '#c9a27c' }); for (const p of e.al) if (p.keret && (!k || p.k === k)) L.push({ k: p.k, keret: p.keret, jel: `${p.keret}.`, a: p.a, b: p.b, szin: '#6d6f72' }); for (const p of e.panel) if (!k || p.k === k) L.push({ k: p.k, panel: p.n, jel: `L${p.n}`, a: [p.x0, p.y0, 0], b: [p.x1, p.y1, LAMELLA.v], szin: '#e0b98d' }); return L; }
+export function dobozok(e, k) { const L = []; for (const p of e.polc) if (!k || p.k === k) L.push({ k: p.k, polc: p.n, jel: String(p.n), a: [p.x0, p.y0, 0], b: [p.x1, p.y1, e.M.mely], szin: '#c9a27c' }); for (const p of e.al) if (p.keret && (!k || p.k === k)) L.push({ k: p.k, keret: p.keret, jel: `${p.keret}.`, a: p.a, b: p.b, szin: '#6d6f72' }); for (const p of e.al) if (p.racs && (!k || p.k === k)) L.push({ k: p.k, racs: p.racs, jel: `R${p.racs}`, a: p.a, b: p.b, szin: '#6d6f72', ...(p.P ? { P: p.P.map(q => [...q, p.b[2]]) } : {}) }); for (const p of e.panel) if (!k || p.k === k) L.push({ k: p.k, panel: p.n, jel: `L${p.n}`, a: [p.x0, p.y0, 0], b: [p.x1, p.y1, LAMELLA.v], szin: '#e0b98d' }); return L; }

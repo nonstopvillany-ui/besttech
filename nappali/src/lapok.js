@@ -1,6 +1,6 @@
 // A gyártmányterv és a szerelési útmutató közös oldalai: keretek furatrajza, vágólista szálkiosztással, polclapok, lamellás panelek.
 import { W, H, B } from '../../kozos/szereles.js';
-import { OLDAL, FUR, SZAL, PALLO, VAGAS, LAMELLA, tipusok, vag, szalak, pallok, fa } from './model.js';
+import { OLDAL, FUR, SZAL, PALLO, VAGAS, LAMELLA, LAPOS, tipusok, vag, szalak, pallok, fa } from './model.js';
 const KEK = '#1f49d6', NAR = '#d95f02', HALK = '#6b655c', INK = '#26231f'; export const sz = v => String(Math.round(v * 10) / 10).replace('.', ',');
 const mfug = (o, x, y0, y1, s, c = KEK) => { o.von(x, y0, x, y1, 2, c); for (const y of [y0, y1]) o.von(x - 8, y, x + 8, y, 2, c); o.tx(s, x + 14, (y0 + y1) / 2, 28, { b: 'middle', v: 600, c }); }, mviz = (o, x0, x1, y, s, c = KEK, le = 1) => { o.von(x0, y, x1, y, 2, c); for (const x of [x0, x1]) o.von(x, y - 8, x, y + 8, 2, c); o.tx(s, (x0 + x1) / 2, y + (le ? 34 : -14), 28, { h: 'center', v: 600, c }); };
 export function keretLapok(o, e, csak) {
@@ -38,4 +38,20 @@ export function panelLap(o, e, csak) {
   const L = e.panel.filter(p => !csak || p.k === csak); if (!L.length) return; o.lap('Lamellás panelek és LED', 'A keretek közé, a falra. Vágás előtt mérd le a kész nyílást.');
   o.tabla(B, [['Jel', 110], ['Oldal', 260], ['Polclapok között', 380], ['Szélesség', 240, 1], ['Magasság', 240, 1], ['Lamella', 160, 1], ['LED-profil', 260, 1]], L.map(p => { const a = e.polc.find(q => q.k === p.k && Math.abs(q.y1 - p.y0) < 1 && q.x0 <= p.x0 && q.x1 >= p.x1 - 1), f = e.polc.find(q => q.k === p.k && Math.abs(q.y0 - p.y1) < 1 && q.x0 <= p.x0 + 1 && q.x1 >= p.x1 - 1), l = e.led.find(l => l.polc === f?.n); return [`L${p.n}`, OLDAL[p.k], `${a?.n ?? ''}. és ${f?.n ?? ''}.`, sz(p.x1 - p.x0), sz(p.y1 - p.y0), `${p.db} db`, l ? sz(l.x1 - l.x0) : '']; }));
   for (const s of [`A panel ${LAMELLA.v} mm vastag: ${LAMELLA.filc} mm fekete filc, rajta ${LAMELLA.sz} mm széles lamellák, köztük kb. ${LAMELLA.koz} mm.`, 'A panelt szerelőragasztóval a falra ragaszd, a szélét a keretek hátsó szárához igazítsd.', ...(e.led.length ? [`A LED-profil a fölötte lévő polclap aljába kerül, a horony közepe ${e.led[0].z} mm-re van a faltól. A hornyot a ragasztás után, a felületkezelés előtt marasd.`, 'A vezetéket a panel mögött vidd le a tápegységig. A hálózati bekötést villanyszerelő végezze.'] : [])]) o.pont(s, B, 1700, 32);
+}
+// a laposvas rácsok hegesztési rajza: a vasak helye a rekesz bal belső szélétől
+export function racsLap(o, e, csak) {
+  for (const r of e.racs) if (!csak || r.k === csak) {
+    o.lap(`R${r.n} laposvas rács`, `${OLDAL[r.k]}, a(z) ${r.f}. polclap alá. ${LAPOS.sz} × ${LAPOS.v} mm-es vasak, köztük ${sz(r.koz)} mm hézag, ${r.ferde ? `${LAPOS.fok}°-ban döntve` : 'függőlegesen'}.`);
+    const k = Math.min(1100 / (r.b - r.a), 1050 / (r.y1 - r.y0)), X = v => B + 130 + (v - r.a) * k, Y = v => 380 + (r.y1 - v) * k, g = o.g, fal = (x0, y0, x1, y1, c) => { g.fillStyle = c; g.fillRect(X(x0), Y(y1), (x1 - x0) * k, (y1 - y0) * k); g.strokeStyle = '#8d8678'; g.lineWidth = 2; g.strokeRect(X(x0), Y(y1), (x1 - x0) * k, (y1 - y0) * k); };
+    const P = e.polc.find(p => p.n === r.p), Q = e.keret.find(q => q.n === r.q), T = 30, px = [Math.max(r.a, P.x0), Math.min(r.b, P.x1)]; fal(r.a, r.y1, r.b, r.y1 + T, '#ecdcc6'); fal(r.a, r.y0 - T, r.b, r.y0, '#ecdcc6'); fal(px[0], P.y0, px[1], P.y1, '#ecdcc6'); fal(Q.x, r.y0, Q.x + e.M.sz, P.y0, '#c9cbce');
+    o.tx(`${r.f}. polclap`, X(r.a) + 12, Y(r.y1) - 12, 25, { v: 650 }); o.tx(`${r.l}. polclap`, X(r.a) + 12, Y(r.y0 - T) + 36, 25, { v: 650 }); o.tx(`${r.p}.`, X((px[0] + px[1]) / 2), Y((P.y0 + P.y1) / 2) + 10, 28, { v: 650, h: 'center' });
+    for (const s of r.sav) o.sik(s.P.map(p => [X(p[0]), Y(p[1])]), '#c9cbce'); for (const t of r.talp) o.sik([[t.a[0], t.a[1]], [t.b[0], t.a[1]], [t.b[0], t.b[1]], [t.a[0], t.b[1]]].map(p => [X(p[0]), Y(p[1])]), '#d9b36c', INK, 1.5);
+    r.sav.forEach((s, i) => { const c = s.P.reduce((m, p) => [m[0] + p[0] / 4, m[1] + p[1] / 4], [0, 0]); o.jel(String(i + 1), X(c[0]), Y(c[1]), 24); });
+    mfug(o, X(r.b) + 40, Y(r.y1), Y(r.y0), sz(r.y1 - r.y0)); mviz(o, X(r.a), X(r.b), Y(r.y1 + T) - 40, sz(r.b - r.a), KEK, 0); mfug(o, X(r.d > 0 ? r.b : r.a) + (r.d > 0 ? 140 : -100), Y(r.y1), Y(r.ys), sz(r.y1 - r.ys));
+    o.y = 270; const x = 1660, bal = (s, fent) => { const L = [...s.P].sort((p, q) => q[1] - p[1]); return fent ? sz(Math.min(L[0][0], L[1][0]) - r.a) : s.hova === 'keret' ? `${sz(Math.min(L[2][1], L[3][1]) - r.y0)} fel` : sz(Math.min(L[2][0], L[3][0]) - r.a); };
+    o.tabla(x, [['Vas', 80], ['Hossz', 120, 1], ['Fent', 120, 1], ['Lent', 160, 1], ['Lent ide ér', 250]], r.sav.map((s, i) => [`${i + 1}.`, s.hossz, bal(s, 1), bal(s, 0), s.hova === 'keret' ? `${r.q}. keret szára` : `${s.hova === 'lent' ? r.l : r.p}. polclap`]), null, 27);
+    o.tabla(x, [['Talp', 330], ['Hossz', 120, 1], ['Furat', 120, 1], ['Szélesség', 160, 1]], r.talp.map(t => [t.h === 'fent' ? `fent, ${r.f}. polclap` : t.h === 'keret' ? `oldalt, ${r.q}. keret` : `lent, ${t.h === 'lent' ? r.l : r.p}. polclap`, t.hossz, `${t.csavar} db`, sz(t.h === 'keret' ? e.M.sz : LAPOS.talp)]), null, 27);
+    for (const s of [`A Fent és a Lent a vas bal sarkának távolsága a rekesz bal belső szélétől.${r.sav.some(s => s.hova === 'keret') ? ' A „fel” az alsó polclap tetejétől mért magasság.' : ''}`, `A talp ${LAPOS.v} mm vastag, a vasak erre merőlegesen, a hosszú élük mellett varrva. A csavarok a vasak mellett férnek el.`, 'Az egész rács egy darab. 1–2 mm-rel alacsonyabbra hegeszd, és festés előtt próbáld a helyére.']) o.pont(s, x, W - B - x, 27);
+  }
 }

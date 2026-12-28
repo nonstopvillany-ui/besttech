@@ -1,5 +1,6 @@
 // Terhelhetőség, becslés: a polclapok gerendák, a keretek rugós támaszok, a teher a kereteken át megy polcról polcra a padlóig. N és mm.
 // Óvatos kiindulás: fenyőpalló tartós teherrel, falhoz rögzítés nélkül, a két oldal össze van csavarozva. Csak a függőleges terhet és a borulást nézi, nem statikai igazolás.
+// A laposvas rács oldalirányban merevít, függőleges teherbírásként nem számít bele.
 import { vilag } from './model.js';
 const E_FA = 6000, S_FA = 7, E_AC = 210000, S_AC = 160, CSAVAR_N = 800, CSAVAR_K = 1000, G0 = 9.81, SURU = 700, LEHAJLAS = 250;
 export function terheles(e) {
@@ -26,7 +27,7 @@ export function terheles(e) {
 }
 // üres polc: ekkora vízszintes húzás (kg) a tetejénél billentené ki a szoba felé; k: csak az egyik oldal, összecsavarozás nélkül
 export function borulas(e, k) {
-  let m = 0, sx = 0, sz = 0; const L = []; for (const a of e.al) { if (k && a.k !== k || a.anyag !== 'fa' && a.anyag !== 'fem') continue; const [p, q] = vilag(e, a.k, a.a, a.b), h = a.b.map((v, i) => v - a.a[i]), t = a.anyag === 'fa' ? h[0] * h[1] * h[2] * SURU / 1e9 : Math.max(...h) * 4 * e.M.fv * (e.M.sz - e.M.fv) * 7.85e-6; m += t; sx += t * (p[0] + q[0]) / 2; sz += t * (p[2] + q[2]) / 2; if (a.keret && p[1] < 1) for (const x of [p[0], q[0]]) for (const z of [p[2], q[2]]) L.push([x, z]); }
+  let m = 0, sx = 0, sz = 0; const L = []; for (const a of e.al) { if (k && a.k !== k || a.anyag !== 'fa' && a.anyag !== 'fem') continue; const [p, q] = vilag(e, a.k, a.a, a.b), h = a.b.map((v, i) => v - a.a[i]), t = a.kg ? a.kg : a.anyag === 'fa' ? h[0] * h[1] * h[2] * SURU / 1e9 : Math.max(...h) * 4 * e.M.fv * (e.M.sz - e.M.fv) * 7.85e-6; m += t; sx += t * (p[0] + q[0]) / 2; sz += t * (p[2] + q[2]) / 2; if (a.keret && p[1] < 1) for (const x of [p[0], q[0]]) for (const z of [p[2], q[2]]) L.push([x, z]); }
   const c = [sx / m, sz / m]; let d = Infinity; for (const a of L) for (const b of L) { const w = Math.hypot(b[0] - a[0], b[1] - a[1]); if (w < 1) continue; const n = [(b[1] - a[1]) / w, (a[0] - b[0]) / w], t = p => (p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1]; if (L.every(p => t(p) < .01) && (n[0] < -.01 || n[1] > .01)) d = Math.min(d, -t(c)); }
   return { kg: m, huzas: m * d / e.teto };
 }
