@@ -15,7 +15,7 @@ Sarokban álló polc: két oldal, 5 cm vastag fa polclapok, 30 × 30 mm-es zárt
 
 Módosítás után `npm install`, majd `npm run epites`. Az építéshez a `../kozos`, a `../kozlekedo/src` (`feny.js`, `rajz.js`), a `../eloszoba/src` és a `../butortervezo/src` néhány fájlja is kell.
 
-Az 5. és a 6. polclap alatti két rekeszbe laposvas rács kerül (`racsot()`): ferde, függőleges vagy nincs, a falnál vagy elöl.
+Az 5. és a 6. polclap alatti két rekeszbe laposvas rács kerül (`racsot()`): ferde, függőleges vagy nincs. A vasak a polclapok hátsó élére vannak csavarozva, ezért a polc `hat` mm-rel előrébb áll a faltól.
 
 Mindkét oldal a saját tengelyein van leírva: `x` a fal mentén szemből nézve balról jobbra, `y` fölfelé, `z` a faltól kifelé. A `vilag()` teszi át a szoba tengelyeire, ahol a sarok az origó. A `sarok` beállítás dönti el, melyik oldal ér a sarokig.
 
