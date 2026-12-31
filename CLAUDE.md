@@ -18,6 +18,7 @@ Bútor-, villany- és 3D látványtervek egy statikus weboldalon.
 | `eloszoba/` | Előszoba és közlekedő bútorai |
 | `kozlekedo/` | Közlekedő szekrény |
 | `nappali/` | Nappali sarokpolc |
+| `haz/` | Családi ház, a teljes épület 3D-ben |
 | `villanyterv/` | Villanyterv-tervező |
 | `butortervezo/` | Bútortervező |
 | `raktar/` | Raktár, készletlista |

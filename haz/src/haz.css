@@ -1,0 +1,6 @@
+#oldalsav{margin-left:auto;border:1px solid var(--vonal)}.szeles main{grid-template-columns:minmax(0,1fr)}.szeles aside{display:none}
+.sor{display:flex;border-bottom:1px solid var(--vonal);padding:2px 0;gap:6px}.sor button:first-child{flex:1;text-align:left}.csak{font-size:13px;color:var(--jel);padding:0 10px}
+#alkatresz{max-width:min(440px,calc(100% - 28px));display:grid;gap:3px;padding:12px 14px;box-shadow:0 2px 14px #0002}#alkatresz small{color:var(--halk)}#alkatresz .gombok{margin:8px 0 0}#sugo{top:12px;bottom:auto}#gond{color:#a3340b;margin:0 0 8px}
+#iranyok{grid-template-columns:repeat(3,52px)}#iranyok [data-i=elore]{grid-column:2;grid-row:1}#iranyok [data-i=balra]{grid-column:1;grid-row:2}#iranyok [data-i=hatra]{grid-column:2;grid-row:2}#iranyok [data-i=jobbra]{grid-column:3;grid-row:2}
+#lepes-nev{font-weight:650;font-size:17px}
+@media(max-width:820px){#oldalsav{margin:0}nav{overflow-x:auto}nav button{white-space:nowrap}}

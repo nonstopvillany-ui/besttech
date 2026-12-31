@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8">
+<script>if (/^\/besttech\/haz\/(index\.html)?$/.test(location.pathname) && localStorage.getItem('belepve') !== 'e932ee487ec60644124ae736ddc51dc03748556a1e5e7036d5918520ce27d0d5' && !(JSON.parse(localStorage.getItem('vendeg') || '{}').t || []).includes('haz')) location.replace('../');</script>
+<title>Családi ház 3D</title><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><style>/*CSS*/</style></head>
+<body>
+<header><a id="fooldal" href="../" hidden>Főoldal</a><script>document.getElementById('fooldal').hidden = !/\/haz\//.test(location.pathname);</script><h1>Családi ház</h1>
+ <nav aria-label="Nézetek"><button data-nezet="kivul">Kívülről</button><button data-nezet="utca">Utca felől</button><button data-nezet="terasz">Terasz felől</button><button data-nezet="felul">Felülről</button><button data-nezet="alulrol">Alulról</button><button id="seta" aria-pressed="false">Séta a házban</button></nav><button id="oldalsav">Panel elrejtése</button></header>
+<main>
+ <section id="ter" aria-label="3D modell"><canvas id="vaszon" tabindex="0" aria-label="A ház forgatható 3D modellje"></canvas><p id="sugo"></p>
+  <div id="alkatresz" role="status" hidden><small id="a-csop"></small><b id="a-nev"></b><span id="a-info"></span><div class="gombok"><button id="levesz">Elem levétele</button><button id="retegle">Egész csoport levétele</button><button id="a-zar">Bezárás</button></div></div>
+  <div id="iranyok" hidden><button data-i="elore" aria-label="Előre">▲</button><button data-i="balra" aria-label="Balra">◀</button><button data-i="hatra" aria-label="Hátra">▼</button><button data-i="jobbra" aria-label="Jobbra">▶</button></div>
+  <p id="betolt">A modell betöltése…</p></section>
+ <aside>
+  <div id="fulek" role="tablist"><button role="tab" id="f1" aria-controls="p1" aria-selected="true">Építés</button><button role="tab" id="f2" aria-controls="p2" aria-selected="false">Méretek</button><button role="tab" id="f3" aria-controls="p3" aria-selected="false">Beállítás</button><button role="tab" id="f4" aria-controls="p4" aria-selected="false">Egyeztetés</button></div>
+  <section role="tabpanel" id="p1" aria-labelledby="f1">
+   <h2>Építés menete</h2><label class="csu"><span id="lepes-nev"></span><input type="range" id="lepes" min="0" value="10" aria-label="Építési szakasz"></label>
+   <div class="gombok"><button class="fo" id="lejatszas">Építés lejátszása</button></div>
+   <div id="szakaszok"></div>
+   <label class="kap"><span>A szakaszhoz tartozó méretek is látszanak</span><input type="checkbox" id="automeret" checked></label>
+   <h2>Elemek egyenként</h2><div class="gombok"><button id="mind">Mind látszik</button><button id="semmi">Mind ki</button><button id="vissza" hidden></button></div><div id="retegek"></div>
+  </section>
+  <section role="tabpanel" id="p2" aria-labelledby="f2" hidden><h2>Méretek a térben</h2><div id="meretkap"></div><p class="kis">Az alapozás és a falak mérete szerkezeti méret, szigetelés és vakolat nélkül. Az ablakoknál a falnyílás szélessége × magassága centiben, a pm a parapet.</p>
+   <h2>Vízszintes vágás</h2><label class="csu"><span>Ennél magasabban minden levágva <output id="vagas-ki">nincs</output></span><input type="range" id="vagas" min="-60" max="700" step="5" value="700"></label><p class="kis">Kb. 1,50 m-nél felülről olyan, mint egy alaprajz.</p>
+   <h2>Belépés egy helyiségbe</h2><div class="gombok" id="szobak"></div></section>
+  <section role="tabpanel" id="p3" aria-labelledby="f3" hidden><h2>Tető</h2><label class="csu"><span>Hajlásszög <output id="fok-ki"></output></span><input type="range" id="k-fok" min="15" max="45" step="0.5"></label><label class="csu"><span>Ereszkinyúlás a kész faltól <output id="eresz-ki"></output></span><input type="range" id="k-eresz" min="20" max="120" step="1"></label><p id="gond" role="alert"></p><table id="tetoadat"></table>
+   <div class="gombok" style="margin-top:14px"><button id="alapert">Mért: 30°</button><button id="terv25">Eredeti terv: 25°</button></div><p class="kis">A beállítást ez a böngésző megjegyzi. A többi méretet a felmérés után az adatfájlban kell átírni.</p></section>
+  <section role="tabpanel" id="p4" aria-labelledby="f4" hidden><div id="egyeztetes"></div></section>
+ </aside>
+</main><script>/*JS*/</script></body></html>

@@ -1,0 +1,63 @@
+// A ház méretei. Minden szám centiméter. x: balról jobbra, y: a kert felől (0) az utca felé, magasság: a kész padló a 0.
+// Forrás: 2023.10.13-i építész és 2023.10.07-i statikai terv. A felmérés után itt kell átírni a számokat.
+const ALAP = { fok: 30, eresz: 64 };          // fok: a tulajdonos mérése (a terven 25). eresz: kinyúlás a kész faltól, terv szerint
+const SZ = { alapAlja: -145, savTeteje: -65, lemezAlja: -40, lemez: -25, teglaTeteje: 275, fodemAlja: 285, fodem: 300, kulso: -36 };
+// falak: ir H = x irányú, V = y irányú; a0-a1 hossz, b0-b1 vastagság, kul: melyik oldala van kívül (-1: b0, 1: b1, 0: belső fal)
+// nyílás: [kezdet, vége, parapet, felső él, típus, név, (belső ajtónál) pánt oldala a/b, nyílás iránya -1/1]
+const FALAK = [
+ { n:'Kerti fal, jobb tömb', ir:'H', a0:775,a1:2280,b0:0,b1:30,kul:-1, ny:[[818,1118,0,240,'ablak','Étkező üvegfal'],[1236,1336,0,240,'kulsoajto','Mosókonyha kültéri ajtó'],[1480,1630,90,240,'ablak','Gyerekszoba (T-04) ablak'],[2030,2180,90,240,'ablak','Gyerekszoba (T-06) ablak']] },
+ { n:'Jobb oldali végfal', ir:'V', a0:30,a1:765,b0:2250,b1:2280,kul:1, ny:[[555,705,90,240,'ablak','Gyerekszoba (T-05) ablak']] },
+ { n:'Utcai fal, jobb tömb', ir:'H', a0:805,a1:2280,b0:765,b1:795,kul:1, ny:[[975,1175,0,240,'ablak','Konyha teraszajtó'],[1298,1378,180,240,'ablak','WC ablak'],[1425,1575,0,240,'bejarat','Bejárati ajtó'],[1705,1765,90,240,'ablak','Gyerek fürdő ablak 1'],[1815,1875,90,240,'ablak','Gyerek fürdő ablak 2']] },
+ { n:'Konyhaterasz oldalfala', ir:'V', a0:765,a1:945,b0:775,b1:805,kul:1, veg:'a', ny:[[845,905,0,240,'ablak','Nappali oldalablak']] },
+ { n:'Utcai fal, bal tömb', ir:'H', a0:0,a1:805,b0:945,b1:975,kul:1, ny:[[250,330,180,240,'ablak','Szülői fürdő ablak'],[535,655,0,240,'ablak','Nappali utcai ablak']] },
+ { n:'Bal oldali végfal', ir:'V', a0:275,a1:945,b0:0,b1:30,kul:-1, ny:[[630,730,90,240,'ablak','Szülői háló ablak']] },
+ { n:'Teraszfal, bal tömb', ir:'H', a0:0,a1:775,b0:245,b1:275,kul:-1, ny:[[102,282,0,240,'ablak','Szülői háló teraszajtó'],[350,650,0,240,'ablak','Nappali teraszajtó']] },
+ { n:'Terasz oldalfala', ir:'V', a0:30,a1:275,b0:775,b1:805,kul:-1, veg:'b', ny:[[30,210,0,240,'ablak','Étkező teraszajtó']] },
+ { n:'Főfal: háló és nappali között', ir:'V', a0:275,a1:945,b0:330,b1:350,kul:0, ny:[[315,405,0,210,'ajto','Szülői háló ajtó','a',-1]] },
+ { n:'Főfal: nappali és konyha között', ir:'V', a0:455,a1:765,b0:775,b1:795,kul:0, ny:[] },
+ { n:'Főfal: étkező és mosókonyha között', ir:'V', a0:30,a1:335,b0:1155,b1:1175,kul:0, ny:[] },
+ { n:'Főfal: közlekedő mellett', ir:'H', a0:1155,a1:2250,b0:335,b1:355,kul:0, ny:[[1260,1335,0,210,'ajto','Mosókonyha ajtó','a',-1],[1660,1750,0,210,'ajto','Gyerekszoba (T-04) ajtó','b',-1],[1837,1927,0,210,'ajto','Gyerekszoba (T-06) ajtó','a',-1]] },
+ { n:'Főfal: konyha és kamra között', ir:'V', a0:465,a1:765,b0:1235,b1:1255,kul:0, ny:[] },
+ { n:'Főfal: fürdő és gyerekszoba között', ir:'V', a0:355,a1:765,b0:1935,b1:1955,kul:0, ny:[[365,455,0,210,'ajto','Gyerekszoba (T-05) ajtó','a',1]] },
+ { v:1,n:'Szülői fürdő fala', ir:'H', a0:30,a1:330,b0:785,b1:795,kul:0, ny:[[190,265,0,210,'ajto','Szülői fürdő ajtó','b',-1]] },
+ { v:1,n:'Szülői zuhany fala', ir:'V', a0:865,a1:945,b0:125,b1:135,kul:0, ny:[] },
+ { v:1,n:'Mosókonyha és T-04 között', ir:'V', a0:30,a1:335,b0:1405,b1:1415,kul:0, ny:[] },
+ { v:1,n:'T-04 és T-06 között', ir:'V', a0:30,a1:335,b0:1820,b1:1830,kul:0, ny:[] },
+ { v:1,n:'Kamra fala a közlekedőnél', ir:'H', a0:1255,a1:1425,b0:465,b1:475,kul:0, ny:[[1297.5,1372.5,0,210,'ajto','Kamra ajtó','a',-1]] },
+ { v:1,n:'Kamra és WC között', ir:'H', a0:1255,a1:1415,b0:627.5,b1:637.5,kul:0, ny:[] },
+ { v:1,n:'Előszoba bal fala', ir:'V', a0:475,a1:765,b0:1415,b1:1425,kul:0, ny:[[646,721,0,210,'ajto','WC ajtó','a',-1]] },
+ { v:1,n:'Beépített szekrény oldala', ir:'V', a0:465,a1:525,b0:1575,b1:1585,kul:0, ny:[] },
+ { v:1,n:'Beépített szekrény hátfala', ir:'H', a0:1575,a1:1745,b0:525,b1:535,kul:0, ny:[] },
+ { v:1,n:'Zuhany és szekrény közötti fal', ir:'V', a0:465,a1:590,b0:1745,b1:1755,kul:0, ny:[] },
+ { v:1,n:'Gyerek fürdő fala a közlekedőnél', ir:'H', a0:1755,a1:1935,b0:465,b1:475,kul:0, ny:[[1780,1870,0,210,'ajto','Gyerek fürdő ajtó','b',1]] },
+ { v:1,n:'Előszoba és fürdő között', ir:'V', a0:535,a1:765,b0:1635,b1:1645,kul:0, ny:[] },
+ { v:1,n:'Gyerek zuhany fala', ir:'H', a0:1645,a1:1755,b0:665,b1:675,kul:0, ny:[] },
+];
+// helyiségek: téglalapok [x0,y0,x1,y1], m2 = a terven szereplő terület
+const SZOBAK = [
+ ['T-01','Előszoba',6.17,'k',[[1425,465,1575,765],[1575,535,1635,765]]],['T-02','WC',1.98,'k',[[1255,637.5,1415,765]]],
+ ['T-03','Közlekedő',8.51,'k',[[1235,355,1935,465],[1585,465,1745,525]]],['T-04','Gyerekszoba',12.21,'l',[[1415,30,1820,335]]],
+ ['T-05','Gyerekszoba',11.95,'l',[[1955,355,2250,765]]],['T-06','Gyerekszoba',12.67,'l',[[1830,30,2250,335]]],
+ ['T-07','Gyerek fürdő',7.44,'k',[[1755,475,1935,765],[1645,535,1755,765]]],['T-08','Kamra',2.38,'k',[[1255,475,1415,627.5]]],
+ ['T-09','Mosókonyha',7.16,'k',[[1175,30,1405,335]]],['T-10','Konyha',18.43,'k',[[795,355,1235,765]]],
+ ['T-11','Étkező',12.56,'k',[[805,30,1155,355]]],['T-12','Nappali',29.83,'k',[[350,275,775,945],[775,275,805,355],[775,355,795,455]]],
+ ['T-13','Szülői háló',15.59,'l',[[30,275,330,785]]],['T-14','Szülői fürdő',4.32,'k',[[30,795,330,945]]],
+];
+// sávalapok [x0,y0,x1,y1,név]
+const SAVOK = [[775,0,2280,50,'Kerti sávalap, jobb tömb'],[2230,50,2280,745,'Jobb oldali sávalap'],[805,745,2280,795,'Utcai sávalap, jobb tömb'],[775,50,825,745,'Sávalap a két tömb között'],[755,745,805,925,'Sávalap a konyhaterasznál'],[0,925,805,975,'Utcai sávalap, bal tömb'],[0,295,50,925,'Bal oldali sávalap'],[0,245,775,295,'Terasz felőli sávalap'],[315,295,365,925,'Belső sávalap: háló és nappali'],[825,320,2230,370,'Belső sávalap: közlekedő'],[1180,50,1230,320,'Belső sávalap: mosókonyha'],[1180,370,1230,745,'Belső sávalap: konyha'],[1920,370,1970,745,'Belső sávalap: fürdő']];
+const LABAK = [[775,0,2280,30],[2250,30,2280,765],[805,765,2280,795],[785,30,815,765],[775,765,805,945],[0,945,805,975],[0,275,30,945],[0,245,785,275],[325,275,355,945],[815,330,2250,360],[1190,30,1220,330],[1190,360,1220,765],[1930,360,1960,765]];
+const HAZ = [[0,245,775,975],[775,0,805,975],[805,0,2280,795]];
+const PILLEREK = [[5,5,30,30,'Terasz pillér'],[1232.5,945,1257.5,970,'Bejárati pillér, bal'],[1655,945,1680,970,'Bejárati pillér, jobb']];
+const TELEK = [-1263,-590,2830,1496];
+const EGYEZTETES = [
+ ['Tető hajlásszöge','A terven 25 fok, a helyszínen mért érték 30 fok. A modell 30 fokkal készült. Több szarufán is mérd meg, telefonnal 1-2 fok eltérés könnyen előfordul.'],
+ ['Ereszkinyúlás','Változott, de az új méret még nincs meg. Most a terv szerinti kb. 64 cm látszik a kész faltól. A Beállítás fülön átállítható.'],
+ ['Tető magassága','30 foknál a gerinc a talpszelemen változatlan helyével számolva jön ki. A valódi gerincmagasságot meg kell mérni.'],
+ ['Terasz oszlopai','Az építész alaprajzon egy oszlop van, a statikai terven kettő. A modellben egy szerepel.'],
+ ['Szülői fürdő ablaka','A statikai terv a bal oldali végfalon is jelöl egy 80 cm-es nyílást, az építész terv nem. A modell az építész tervet követi.'],
+ ['Hőszigetelés vastagsága','A rétegrend ugyanabban a sorban 20 és 15 cm-t is ír. A modellben 20 cm van.'],
+ ['Alapozás szintje','Az építész metszeten a sávalap alja -1,45 m, a statikai terven -1,40 m. A modell az építész metszet szintjeit használja.'],
+ ['Pillérek alapja','A pillérek alatti alaptest méretét a terv nem írja ki. A modellben 50 × 50 cm-es, becsült.'],
+ ['Szelemenek és szarufák','A méretük (15/15 és 7,5/15) és a 90 cm-es kiosztás a tervből való, az egyes szarufák pontos helye közelítés.'],
+ ['Belső ajtók, burkolatok, mennyezet','A színek és minták jelképesek, a holnapi fotók alapján cserélem valódira.'],
+];
