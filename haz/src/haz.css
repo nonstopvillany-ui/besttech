@@ -5,3 +5,5 @@
 #lepes-nev{font-weight:650;font-size:17px}
 @media(max-width:820px){#oldalsav{margin:0}nav{overflow-x:auto}nav button{white-space:nowrap}}
 #alkatresz{max-height:calc(100% - 28px);overflow-y:auto}#a-tabla td{white-space:nowrap}#a-tabla th,#a-tabla td{padding:4px 0;font-size:14px}
+
+#valto{display:flex;border:1px solid var(--vonal);border-radius:9px;overflow:hidden;flex:none}#valto button{border:0;border-radius:0;white-space:nowrap}#valto [aria-pressed=true]{background:var(--jel);color:#fff}.kap[hidden],#a-red[hidden]{display:none}#a-red{margin:4px 0}

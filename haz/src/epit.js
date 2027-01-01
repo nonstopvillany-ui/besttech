@@ -4,7 +4,7 @@ const kiv=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],ker=(a,b)=>[a[1]*b[2]-a[2]*b[1]
 class Test{
  constructor(){this.p=[];this.n=[];this.u=[];this.e=[];this.fm=0;this.db=0;this.m2=0}
  lap(P,kifele){ // sík sokszög (domború), kifele: iránypont a test belsejében
-  let n=egys(ker(kiv(P[1],P[0]),kiv(P[2],P[0])));if(kifele&&pontsz(n,kiv(P[0],kifele))<0){P=[...P].reverse();n=n.map(v=>-v)}
+  let n=egys(ker(kiv(P[1],P[0]),kiv(P[2],P[0])));if(kifele&&pontsz(n,kiv(P[0],kifele))<0){P=[P[0],...P.slice(1).reverse()];n=n.map(v=>-v)}
   const ux=Math.abs(n[1])>.995?[1,0,0]:egys(ker([0,1,0],n)),uy=Math.abs(n[1])>.995?[0,0,-1]:ker(n,ux);
   for(let i=1;i<P.length-1;i++)for(const q of[P[0],P[i],P[i+1]]){this.p.push(...q);this.n.push(...n);this.u.push(pontsz(q,ux),pontsz(q,uy))}
  }
