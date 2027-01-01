@@ -2,7 +2,7 @@
 const V=(x,y,z)=>[(x-1140)/100,z/100,(y-445)/100];
 const kiv=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],ker=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],pontsz=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],egys=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
 class Test{
- constructor(){this.p=[];this.n=[];this.u=[];this.e=[]}
+ constructor(){this.p=[];this.n=[];this.u=[];this.e=[];this.fm=0;this.db=0;this.m2=0}
  lap(P,kifele){ // sík sokszög (domború), kifele: iránypont a test belsejében
   let n=egys(ker(kiv(P[1],P[0]),kiv(P[2],P[0])));if(kifele&&pontsz(n,kiv(P[0],kifele))<0){P=[...P].reverse();n=n.map(v=>-v)}
   const ux=Math.abs(n[1])>.995?[1,0,0]:egys(ker([0,1,0],n)),uy=Math.abs(n[1])>.995?[0,0,-1]:ker(n,ux);
@@ -12,9 +12,9 @@ class Test{
  hasab(A,B,elek=true){ // A alsó, B felső gyűrű
   const k=[0,1,2].map(i=>[...A,...B].reduce((s,q)=>s+q[i],0)/(A.length*2));this.lap(A,k);this.lap(B,k);
   A.forEach((q,i)=>{const j=(i+1)%A.length;this.lap([q,A[j],B[j],B[i]],k);if(elek){this.el(q,A[j]);this.el(B[i],B[j]);this.el(q,B[i])}});return this}
- doboz(x0,y0,z0,x1,y1,z1,elek=true){const g=z=>[V(x0,y0,z),V(x1,y0,z),V(x1,y1,z),V(x0,y1,z)];if(x1-x0<.01||y1-y0<.01||z1-z0<.01)return this;return this.hasab(g(z0),g(z1),elek)}
+ doboz(x0,y0,z0,x1,y1,z1,elek=true){const g=z=>[V(x0,y0,z),V(x1,y0,z),V(x1,y1,z),V(x0,y1,z)];if(x1-x0<.01||y1-y0<.01||z1-z0<.01)return this;this.m2+=(x1-x0)*(y1-y0)/1e4;return this.hasab(g(z0),g(z1),elek)}
  gerenda(a,b,sz,m,elek=true){ // a,b: [x,y,felső él magassága]
-  const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,ox=-dy/l*sz/2,oy=dx/l*sz/2,g=d=>[V(a[0]+ox,a[1]+oy,a[2]-d),V(b[0]+ox,b[1]+oy,b[2]-d),V(b[0]-ox,b[1]-oy,b[2]-d),V(a[0]-ox,a[1]-oy,a[2]-d)];return this.hasab(g(m),g(0),elek)}
+  this.fm+=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/100;this.db++;const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,ox=-dy/l*sz/2,oy=dx/l*sz/2,g=d=>[V(a[0]+ox,a[1]+oy,a[2]-d),V(b[0]+ox,b[1]+oy,b[2]-d),V(b[0]-ox,b[1]-oy,b[2]-d),V(a[0]-ox,a[1]-oy,a[2]-d)];return this.hasab(g(m),g(0),elek)}
 }
 // fal menti doboz: u hosszirány, v vastagság
 const fd=(t,w,u0,u1,v0,v1,z0,z1,e=false)=>w.ir==='H'?t.doboz(u0,v0,z0,u1,v1,z1,e):t.doboz(v0,u0,z0,v1,u1,z1,e);
@@ -32,3 +32,5 @@ function tetoAdat(fok,eresz){
  return{e,T,fok,zE,z,X0,X1,X2,Y0,Y1,Y2,rA,rB,yA,yB,a,b,c,d,A,B,C,D,E,F,lapok,ereszAlja:zE-25,gA:z(rA),gB:z(rB)}}
 // domború/homorú sokszög metszése egy tengellyel párhuzamos egyenessel
 function metsz(P,ir,k){const M=[];P.forEach((p,i)=>{const q=P[(i+1)%P.length],a=ir==='x'?p[0]:p[1],b=ir==='x'?q[0]:q[1];if((a<=k&&b>k)||(b<=k&&a>k)){const t=(k-a)/(b-a);M.push((ir==='x'?p[1]+t*(q[1]-p[1]):p[0]+t*(q[0]-p[0])))}});return M.sort((a,b)=>a-b)}
+// falfelület m²-ben, a nyílások nélkül
+function netto(a0,a1,z0,z1,ny){let m=(a1-a0)*(z1-z0);for(const o of ny)m-=Math.max(0,Math.min(a1,o[1])-Math.max(a0,o[0]))*Math.max(0,Math.min(z1,o[3])-Math.max(z0,o[2]));return m/1e4}

@@ -26,6 +26,13 @@ Bútor-, villany- és 3D látványtervek egy statikus weboldalon.
 
 Munka előtt olvasd el a `README.md`-t, és az adott terv mappájában a `CLAUDE.md`-t és a `README.md`-t, ha van.
 
+## Amit minden 3D terv tudjon
+
+A felhasználó kérése (2027-01-01), új tervnél és egy meglévő terv módosításakor is:
+
+- Minden látható elemre rá lehessen kattintani, az üvegre és a nyílászárókra is. A kattintás ne menjen át rajtuk.
+- A kattintott elem kártyáján az elem saját adatai mellett legyen „Összesítés” gomb, amely az egész csoport együttes mennyiségét írja ki (pl. összes cserép m², összes főfal, válaszfal, nyílászáró méretenként). Minta: `haz/src/app.js`, `osszeg()`.
+
 ## Módosítás és közzététel
 
 1. Kezdéskor `git pull`, mert máshonnan is érkezhet módosítás.
