@@ -1,18 +1,18 @@
 // A ház méretei. Minden szám centiméter. x: balról jobbra, y: a kert felől (0) az utca felé, magasság: a kész padló a 0.
 // Forrás: 2023.10.13-i építész és 2023.10.07-i statikai terv. A felmérés után itt kell átírni a számokat.
-const ALAP = { fok: 30, eresz: 64 };          // fok: a tulajdonos mérése (a terven 25). eresz: kinyúlás a kész faltól, terv szerint
-const SZ = { alapAlja: -145, savTeteje: -65, lemezAlja: -40, lemez: -25, teglaTeteje: 275, fodemAlja: 285, fodem: 300, kulso: -36 };
+const ALAP = { fok: 30, eresz: 87 };          // fok: a tulajdonos mérése (a terven 25). eresz: a mért 113 cm (betonoszloptól a deszka széléig) a kész faltól számolva
+const SZ = { alapAlja: -145, savTeteje: -65, lemezAlja: -40, lemez: -25, teglaTeteje: 275, fodemAlja: 285, fodem: 300, kulso: -18, jarda: -4, lamb: 268 }; // kulso: talaj (járda teteje mínusz a mért 14 cm), lamb: lambéria alja a falnál, fotóról becsülve
 // falak: ir H = x irányú, V = y irányú; a0-a1 hossz, b0-b1 vastagság, kul: melyik oldala van kívül (-1: b0, 1: b1, 0: belső fal)
 // nyílás: [kezdet, vége, parapet, felső él, típus, név, (belső ajtónál) pánt oldala a/b, nyílás iránya -1/1]
 const FALAK = [
- { n:'Kerti fal, jobb tömb', ir:'H', a0:775,a1:2280,b0:0,b1:30,kul:-1, ny:[[818,1118,0,240,'ablak','Étkező üvegfal'],[1236,1336,0,240,'kulsoajto','Mosókonyha kültéri ajtó'],[1480,1630,90,240,'ablak','Gyerekszoba (T-04) ablak'],[2030,2180,90,240,'ablak','Gyerekszoba (T-06) ablak']] },
+ { n:'Kerti fal, jobb tömb', ir:'H', a0:775,a1:2280,b0:0,b1:30,kul:-1, ny:[[818,1118,0,240,'ablak','Étkező üvegfal','zs'],[1236,1336,0,240,'kulsoajto','Mosókonyha kültéri ajtó'],[1480,1630,90,240,'ablak','Gyerekszoba (T-04) ablak','r'],[2030,2180,90,240,'ablak','Gyerekszoba (T-06) ablak']] },
  { n:'Jobb oldali végfal', ir:'V', a0:30,a1:765,b0:2250,b1:2280,kul:1, ny:[[555,705,90,240,'ablak','Gyerekszoba (T-05) ablak']] },
  { n:'Utcai fal, jobb tömb', ir:'H', a0:805,a1:2280,b0:765,b1:795,kul:1, ny:[[975,1175,0,240,'ablak','Konyha teraszajtó'],[1298,1378,180,240,'ablak','WC ablak'],[1425,1575,0,240,'bejarat','Bejárati ajtó'],[1705,1765,90,240,'ablak','Gyerek fürdő ablak 1'],[1815,1875,90,240,'ablak','Gyerek fürdő ablak 2']] },
  { n:'Konyhaterasz oldalfala', ir:'V', a0:765,a1:945,b0:775,b1:805,kul:1, veg:'a', ny:[[845,905,0,240,'ablak','Nappali oldalablak']] },
  { n:'Utcai fal, bal tömb', ir:'H', a0:0,a1:805,b0:945,b1:975,kul:1, ny:[[250,330,180,240,'ablak','Szülői fürdő ablak'],[535,655,0,240,'ablak','Nappali utcai ablak']] },
- { n:'Bal oldali végfal', ir:'V', a0:275,a1:945,b0:0,b1:30,kul:-1, ny:[[630,730,90,240,'ablak','Szülői háló ablak']] },
+ { n:'Bal oldali végfal', ir:'V', a0:275,a1:945,b0:0,b1:30,kul:-1, ny:[[630,730,0,240,'ablak','Szülői háló ablak','r']] },
  { n:'Teraszfal, bal tömb', ir:'H', a0:0,a1:775,b0:245,b1:275,kul:-1, ny:[[102,282,0,240,'ablak','Szülői háló teraszajtó'],[350,650,0,240,'ablak','Nappali teraszajtó']] },
- { n:'Terasz oldalfala', ir:'V', a0:30,a1:275,b0:775,b1:805,kul:-1, veg:'b', ny:[[30,210,0,240,'ablak','Étkező teraszajtó']] },
+ { n:'Terasz oldalfala', ir:'V', a0:30,a1:275,b0:775,b1:805,kul:-1, veg:'b', ny:[[30,210,0,240,'ablak','Étkező teraszajtó','zs']] },
  { n:'Főfal: háló és nappali között', ir:'V', a0:275,a1:945,b0:330,b1:350,kul:0, ny:[[315,405,0,210,'ajto','Szülői háló ajtó','a',-1]] },
  { n:'Főfal: nappali és konyha között', ir:'V', a0:455,a1:765,b0:775,b1:795,kul:0, ny:[] },
  { n:'Főfal: étkező és mosókonyha között', ir:'V', a0:30,a1:335,b0:1155,b1:1175,kul:0, ny:[] },
@@ -51,7 +51,9 @@ const PILLEREK = [[5,5,30,30,'Terasz pillér'],[1232.5,945,1257.5,970,'Bejárati
 const TELEK = [-1263,-590,2830,1496];
 const EGYEZTETES = [
  ['Tető hajlásszöge','A terven 25 fok, a helyszínen mért érték 30 fok. A modell 30 fokkal készült. Több szarufán is mérd meg, telefonnal 1-2 fok eltérés könnyen előfordul.'],
- ['Ereszkinyúlás','Változott, de az új méret még nincs meg. Most a terv szerinti kb. 64 cm látszik a kész faltól. A Beállítás fülön átállítható.'],
+ ['Ereszkinyúlás','A bejárati betonoszloptól a deszka széléig 113 cm a mérés szerint. Ebből a kész faltól 87 cm jön ki, és a modell körben ugyanennyivel számol.'],
+ ['Ház magassága','A terasz betonja 14 cm-rel van a szegélykő fölött, ferdén tartott szalaggal mérve. A járda a modellben 4 cm-rel van a kész padló alatt, ez becsült.'],
+ ['Lambéria magassága','A falnál a fotók alapján becsült 2,68 m. Egy mérés kellene a járdától a lambériáig.'],
  ['Tető magassága','30 foknál a gerinc a talpszelemen változatlan helyével számolva jön ki. A valódi gerincmagasságot meg kell mérni.'],
  ['Terasz oszlopai','Az építész alaprajzon egy oszlop van, a statikai terven kettő. A modellben egy szerepel.'],
  ['Szülői fürdő ablaka','A statikai terv a bal oldali végfalon is jelöl egy 80 cm-es nyílást, az építész terv nem. A modell az építész tervet követi.'],
@@ -59,5 +61,8 @@ const EGYEZTETES = [
  ['Alapozás szintje','Az építész metszeten a sávalap alja -1,45 m, a statikai terven -1,40 m. A modell az építész metszet szintjeit használja.'],
  ['Pillérek alapja','A pillérek alatti alaptest méretét a terv nem írja ki. A modellben 50 × 50 cm-es, becsült.'],
  ['Szelemenek és szarufák','A méretük (15/15 és 7,5/15) és a 90 cm-es kiosztás a tervből való, az egyes szarufák pontos helye közelítés.'],
- ['Belső ajtók, burkolatok, mennyezet','A színek és minták jelképesek, a holnapi fotók alapján cserélem valódira.'],
+ ['Szülői háló bal oldali ablaka','A terven 90 cm-es parapettel szerepel, a fotókon padlóig ér. A 100 cm-es szélesség a tervből való.'],
+ ['Parkoló, kerítés, kavicssáv','A helyük és a formájuk a fotókról, a telekhatár a kitűzési tervről való. A hosszuk és a magasságuk becsült, ezeket meg kell mérni.'],
+ ['Lefolyócsövek','A fotókon öt cső azonosítható biztosan, ezek szerepelnek. A két tető találkozásánál egyik képen sem látszik cső.'],
+ ['Belső tér','A nappali és az étkező a valóságban a tetőig nyitott, a konyha fölött galéria van, a lépcső a mosókonyhából indul. Ez még nincs a modellben, a födémet a terv szerint mutatja.'],
 ];
